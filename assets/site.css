@@ -893,6 +893,7 @@ a.inline-link:hover{
   font-size:14px;
   margin:5px 0;
 }
+.panel + .panel{margin-top:18px}
 
 /* DeployStrategies.html */
 .flow.compact{

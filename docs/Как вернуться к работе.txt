@@ -128,3 +128,57 @@ docs/                  Служебные файлы:
 - Чтобы просто посмотреть сайт, открой index.html двойным кликом.
   Для проверки из терминала можно поднять локальный сервер, но это
   не обязательно.
+
+
+ПЕРЕНОС НА MAC ЧЕРЕЗ GIT
+----------------------------------------------------------------
+Ветка проекта — develop, remote:
+https://github.com/svbelykh1/senjorDeveloper.git
+
+Если на Windows ещё нет Git:
+1. Установи Git for Windows или GitHub Desktop.
+2. Проверь, что команда git доступна в новом терминале.
+
+На Windows перед переходом на Mac:
+   cd C:\project\openCode\SenjorDeveloper
+   git status
+   git add -A
+   git commit -m "Add full study site"
+   git push origin develop
+
+На Mac:
+1. Установи инструменты разработчика (там уже есть git):
+   xcode-select --install
+2. Склонируй проект:
+   mkdir -p ~/Projects
+   cd ~/Projects
+   git clone https://github.com/svbelykh1/senjorDeveloper.git
+   cd senjorDeveloper
+   git checkout develop
+3. Открой папку в OpenCode:
+   opencode
+4. Подключи OpenCode Go:
+   /connect  → выбери OpenCode Go → вставь API key из консоли
+   /models   → выбери opencode-go/deepseek-v4.1-flash или deepseek-v4-pro
+5. В новой сессии напиши:
+   прочитай docs/PROJECT-NOTES.md, docs/PROGRESS.md
+   и docs/Как вернуться к работе.txt — продолжим
+6. Открой index.html двойным кликом или через браузер.
+
+Дальше перед каждой работой:
+   git pull --rebase origin develop
+После работы:
+   git add -A
+   git commit -m "Краткое описание"
+   git push origin develop
+
+Что не переносится через Git:
+- Сессии OpenCode: они хранятся локально на каждом компьютере.
+- Прогресс чекбоксов и выбранная тема: это localStorage браузера.
+  Перенести можно вручную: DevTools → Application → Local Storage →
+  скопировать значения ключей senior-backend-plan-v1 и
+  senior-backend-plan-v1-theme на Mac.
+- Контекст проекта переносится через docs/: PROGRESS.md и PROJECT-NOTES.md.
+
+Репозиторий лучше держать приватным: в docs есть заметки о проекте
+и рабочем контексте.
