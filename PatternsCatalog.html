@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каталог паттернов проектирования с примерами на PHP</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Компетенция 5 · Каталог паттернов</p>
+    <h1>Каталог паттернов с примерами на PHP</h1>
+    <p class="lead">
+      29 паттернов четырёх уровней: порождающие, структурные, поведенческие
+      и корпоративные. У каждого — проблема, решение, код и цена. Плюс указатель
+      «симптом → паттерн» и ответы для интервью.
+    </p>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="home" href="index.html" aria-label="На главную" title="Главная">⌂</a>
+    <a class="back" href="planSenjor.html">← К плану</a>
+    <ul>
+      <li><a href="#howto">Как читать</a></li>
+      <li><a href="#creational">Порождающие</a></li>
+      <li><a href="#structural">Структурные</a></li>
+      <li><a href="#behavioral">Поведенческие</a></li>
+      <li><a href="#enterprise">Корпоративные</a></li>
+      <li><a href="#choose">Указатель</a></li>
+      <li><a href="Patterns.html">Теория</a></li>
+      <li><a href="#check">Проверка</a></li>
+      <li><a href="Glossary.html">Словарь</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">
+      <span class="ico" id="themeIcon">☾</span><span id="themeLabel">Тёмная</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<section id="howto">
+  <div class="wrap">
+    <h2><span class="badge">1</span> Как читать каталог</h2>
+
+    <p>Каталог устроен одинаково: сначала <strong>проблема</strong> — какая боль в коде
+    приводит к паттерну, потом <strong>решение</strong> и минимальный код на PHP, затем
+    <strong>цена</strong> и случаи, когда паттерн не нужен. Примеры — из домена
+    видео-сервиса: транскодирование, CDN, публикация, тарификация.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Блок</th><th>Что означает</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Проблема</strong></td><td>Симптом в коде: ветвление, дублирование, жёсткая связь, скрытая зависимость</td></tr>
+          <tr><td><strong>Решение</strong></td><td>Схема классов и связей: кто с кем и через какой интерфейс общается</td></tr>
+          <tr><td><strong>Код</strong></td><td>Минимальный рабочий пример, а не продакшен-библиотека</td></tr>
+          <tr><td><strong>Цена</strong></td><td>Что усложнится: число классов, косвенность, конфигурация</td></tr>
+          <tr><td><strong>Когда не надо</strong></td><td>Условия, при которых проще написать прямолинейно</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Четыре группы</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Группа</th><th>Сколько</th><th>О чём</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#creational"><strong>Порождающие</strong></a></td><td>5</td><td>Как создавать объекты, не размазывая <code>new</code> по коду</td></tr>
+          <tr><td><a href="#structural"><strong>Структурные</strong></a></td><td>7</td><td>Как собрать объекты в удобную конструкцию</td></tr>
+          <tr><td><a href="#behavioral"><strong>Поведенческие</strong></a></td><td>10</td><td>Как распределить поведение и связи между объектами</td></tr>
+          <tr><td><a href="#enterprise"><strong>Корпоративные</strong></a></td><td>7</td><td>Как отделить домен от базы, транспорта и интерфейса</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Сначала теория.</strong> Если ещё не читал, начни со страницы
+      <a href="Patterns.html">«Паттерны: что это и как выбрать»</a>: там устройство
+      паттерна, группы, антипаттерны и правило трёх. Каталог — продолжение, а не замена.
+    </div>
+  </div>
+</section>
+
+<section id="creational">
+  <div class="wrap">
+    <h2><span class="badge">2</span> Порождающие паттерны</h2>
+
+    <p>Отвечают на вопрос «<strong>кто и как создаёт объект</strong>». Без них
+    <code>new</code> расползается по контроллерам, а знание о конкретных классах
+    протекает во все слои.</p>
+
+    <h3>Factory Method — создание по типу в одном месте</h3>
+    <p><strong>Проблема.</strong> Контроллер сам решает, какой транскодер создать, и
+    добавляет <code>if</code> на каждый новый формат. При добавлении формата приходится
+    править все места, где встречается <code>new</code>.</p>
+    <p><strong>Решение.</strong> Отдельный метод, который по строковому типу возвращает
+    объект за общим интерфейсом. Остальной код знает только интерфейс.</p>
+
+<pre class="cmd">interface Transcoder
+{
+    public function transcode(string $source): string;
+}
+
+final class HlsTranscoder implements Transcoder { /* ... */ }
+final class DashTranscoder implements Transcoder { /* ... */ }
+
+final class TranscoderFactory
+{
+    public function create(string $format): Transcoder
+    {
+        return match ($format) {
+            'hls'   =&gt; new HlsTranscoder(),
+            'dash'  =&gt; new DashTranscoder(),
+            default =&gt; throw new InvalidArgumentException("Unknown format: {$format}"),
+        };
+    }
+}
+
+$transcoder = $factory-&gt;create((string) $request-&gt;string('format'));
+$url = $transcoder-&gt;transcode($source);</pre>
+
+    <p><strong>Цена.</strong> Появляется дополнительный класс и точка, которую нужно
+    обновлять при добавлении реализации. <strong>Когда не надо:</strong> если класс один
+    и не планируется второй.</p>
+
+    <h3>Builder — пошаговая сборка сложного объекта</h3>
+    <p><strong>Проблема.</strong> У профиля потока десяток параметров, половина
+    необязательных. Конструктор с массивом <code>['codec' =&gt; ..., 'drm' =&gt; ...]</code>
+    не проверяет обязательные поля, а порядок аргументов легко перепутать.</p>
+    <p><strong>Решение.</strong> Строитель накапливает параметры цепочкой вызовов и в
+    <code>build()</code> проверяет инварианты.</p>
+
+<pre class="cmd">final class StreamProfile
+{
+    public function __construct(
+        public readonly string $codec,
+        public readonly array $renditions,
+        public readonly int $segmentSeconds,
+        public readonly bool $drm,
+    ) {}
+}
+
+final class StreamProfileBuilder
+{
+    private string $codec = 'h264';
+    private array $renditions = [];
+    private int $segmentSeconds = 6;
+    private bool $drm = false;
+
+    public function codec(string $codec): self
+    {
+        $this-&gt;codec = $codec;
+
+        return $this;
+    }
+
+    public function rendition(int $height, int $bitrate): self
+    {
+        $this-&gt;renditions[$height] = $bitrate;
+
+        return $this;
+    }
+
+    public function segmentSeconds(int $seconds): self
+    {
+        $this-&gt;segmentSeconds = $seconds;
+
+        return $this;
+    }
+
+    public function drm(bool $enabled = true): self
+    {
+        $this-&gt;drm = $enabled;
+
+        return $this;
+    }
+
+    public function build(): StreamProfile
+    {
+        if ($this-&gt;renditions === []) {
+            throw new LogicException('Нужен хотя бы один вариант качества');
+        }
+
+        ksort($this-&gt;renditions);
+
+        return new StreamProfile(
+            $this-&gt;codec,
+            $this-&gt;renditions,
+            $this-&gt;segmentSeconds,
+            $this-&gt;drm,
+        );
+    }
+}
+
+$profile = (new StreamProfileBuilder())
+    -&gt;codec('h265')
+    -&gt;rendition(1080, 4500)
+    -&gt;rendition(720, 2500)
+    -&gt;drm()
+    -&gt;build();</pre>
+
+    <p><strong>Цена.</strong> Ещё один класс рядом с объектом. <strong>Когда не надо:</strong>
+    если параметров три и все обязательные — хватит обычного конструктора.</p>
+
+    <h3>Остальные порождающие — коротко</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Паттерн</th><th>Проблема</th><th>Решение и когда</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Abstract Factory</strong><br><span class="expand">абстрактная фабрика</span></td>
+            <td>Нужно создавать не один объект, а семейство совместимых: плеер + DRM + аналитика для конкретной платформы</td>
+            <td>Интерфейс фабрики с несколькими методами создания. Когда семейств несколько и они не должны смешиваться</td>
+          </tr>
+          <tr>
+            <td><strong>Prototype</strong><br><span class="expand">прототип</span></td>
+            <td>Создание объекта дорогое: много вычислений или запросов, а нужна почти такая же копия</td>
+            <td>Клонирование через <code>clone</code> и <code>__clone()</code> для вложенных объектов. Когда копия дешевле создания с нуля</td>
+          </tr>
+          <tr>
+            <td><strong>Singleton</strong><br><span class="expand">одиночка</span></td>
+            <td>Нужен ровно один экземпляр: пул соединений, конфигурация</td>
+            <td>Приватный конструктор и статический доступ. Чаще лучше зарегистрировать один экземпляр в DI-контейнере</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <strong>Singleton — спорный.</strong> Он даёт не только единственность, но и
+      глобальную точку доступа: скрытые зависимости и состояние, которое переживает тест.
+      Единственность обычно обеспечивает DI-контейнер, а зависимость передаётся через
+      конструктор.
+    </div>
+  </div>
+</section>
+
+<section id="structural">
+  <div class="wrap">
+    <h2><span class="badge">3</span> Структурные паттерны</h2>
+
+    <p>Отвечают на вопрос «<strong>как собрать объекты</strong>», чтобы не менять их
+    классы и не плодить наследование. Это слои, обёртки и деревья.</p>
+
+    <h3>Adapter — свой интерфейс поверх чужого API</h3>
+    <p><strong>Проблема.</strong> Библиотека CDN диктует свои методы и типы. Если вызывать
+    её напрямую из бизнес-кода, замена провайдера превращается в правку десятка файлов.</p>
+    <p><strong>Решение.</strong> Свой узкий интерфейс и адаптер, который переводит вызовы.</p>
+
+<pre class="cmd">interface Cdn
+{
+    public function purge(string $path): void;
+    public function warm(string $path): void;
+}
+
+final class CloudCdnAdapter implements Cdn
+{
+    public function __construct(private CloudClient $client) {}
+
+    public function purge(string $path): void
+    {
+        $this-&gt;client-&gt;invalidate(['paths' =&gt; [$path]]);
+    }
+
+    public function warm(string $path): void
+    {
+        $this-&gt;client-&gt;prefetch(['paths' =&gt; [$path]]);
+    }
+}</pre>
+
+    <p><strong>Цена.</strong> Ещё один слой перевода. <strong>Когда не надо:</strong> если
+    библиотека используется в одном месте и не планируется замена.</p>
+
+    <h3>Decorator — поведение слоями, без правки класса</h3>
+    <p><strong>Проблема.</strong> Нужно логировать, замерять и кэшировать вызовы
+    репозитория. Добавлять это в сам класс — значит смешивать доступ к данным с
+    инфраструктурой. Наследование даст комбинаторный взрыв: логирование × кэш × метрики.</p>
+    <p><strong>Решение.</strong> Обёртка реализует тот же интерфейс, получает внутренний
+    объект и добавляет поведение до или после вызова.</p>
+
+<pre class="cmd">interface VideoRepository
+{
+    public function find(int $id): ?Video;
+    public function save(Video $video): void;
+}
+
+final class MetricsVideoRepository implements VideoRepository
+{
+    public function __construct(
+        private VideoRepository $inner,
+        private Metrics $metrics,
+    ) {}
+
+    public function find(int $id): ?Video
+    {
+        $start = microtime(true);
+
+        try {
+            return $this-&gt;inner-&gt;find($id);
+        } finally {
+            $this-&gt;metrics-&gt;timing('video.find', microtime(true) - $start);
+        }
+    }
+
+    public function save(Video $video): void
+    {
+        $this-&gt;inner-&gt;save($video);
+        $this-&gt;metrics-&gt;increment('video.saved');
+    }
+}</pre>
+
+    <p><strong>Цена.</strong> Больше объектов и порядок обёрток имеет значение.
+    <strong>Когда не надо:</strong> если сквозная логика нужна в одном методе — проще
+    вызвать её явно.</p>
+
+    <h3>Proxy — тот же интерфейс плюс контроль</h3>
+    <p><strong>Проблема.</strong> Клиент CDN дорогой в создании: соединение и авторизация
+    нужны не при каждом запросе. Или нужно проверить права перед вызовом.</p>
+    <p><strong>Решение.</strong> Заместитель с тем же интерфейсом: создаёт реальный объект
+    лениво или проверяет доступ.</p>
+
+<pre class="cmd">final class LazyCdn implements Cdn
+{
+    private ?CloudClient $client = null;
+
+    public function __construct(private string $apiKey) {}
+
+    public function purge(string $path): void
+    {
+        $this-&gt;client ??= new CloudClient($this-&gt;apiKey);
+        $this-&gt;client-&gt;invalidate(['paths' =&gt; [$path]]);
+    }
+
+    public function warm(string $path): void
+    {
+        $this-&gt;client ??= new CloudClient($this-&gt;apiKey);
+        $this-&gt;client-&gt;prefetch(['paths' =&gt; [$path]]);
+    }
+}</pre>
+
+    <p><strong>Отличие от Decorator.</strong> Decorator <em>добавляет</em> поведение,
+    Proxy <em>контролирует доступ</em> и часто сам создаёт объект.
+    <strong>Когда не надо:</strong> если создание дешёвое и прав нет — прокси только
+    добавит косвенности.</p>
+
+    <h3>Composite — дерево с единым интерфейсом</h3>
+    <p><strong>Проблема.</strong> Плейлист может содержать видео и другие плейлисты.
+    Клиенту приходится различать «лист» и «ветку» и писать рекурсию в каждом месте.</p>
+    <p><strong>Решение.</strong> Общий интерфейс у листа и контейнера: клиент работает
+    с деревом одинаково.</p>
+
+<pre class="cmd">interface MediaNode
+{
+    public function title(): string;
+    public function duration(): int;
+}
+
+final class VideoClip implements MediaNode
+{
+    public function __construct(
+        private string $title,
+        private int $seconds,
+    ) {}
+
+    public function title(): string { return $this-&gt;title; }
+    public function duration(): int { return $this-&gt;seconds; }
+}
+
+final class Playlist implements MediaNode
+{
+    /** @param MediaNode[] $items */
+    public function __construct(
+        private string $title,
+        private array $items = [],
+    ) {}
+
+    public function add(MediaNode $item): void
+    {
+        $this-&gt;items[] = $item;
+    }
+
+    public function title(): string { return $this-&gt;title; }
+
+    public function duration(): int
+    {
+        return array_sum(array_map(
+            fn (MediaNode $item): int =&gt; $item-&gt;duration(),
+            $this-&gt;items,
+        ));
+    }
+}</pre>
+
+    <p><strong>Цена.</strong> Общий интерфейс иногда вынуждает добавлять методы, которые
+    листу не нужны. <strong>Когда не надо:</strong> если структура плоская и вложенности
+    нет.</p>
+
+    <h3>Остальные структурные — коротко</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Паттерн</th><th>Проблема</th><th>Решение и когда</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Facade</strong><br><span class="expand">фасад</span></td>
+            <td>Публикация видео — десять вызовов в правильном порядке: транскод, CDN, поиск, уведомления</td>
+            <td>Один метод <code>publishVideo()</code> поверх подсистемы. Когда клиенту нужен простой вход, а не все детали</td>
+          </tr>
+          <tr>
+            <td><strong>Bridge</strong><br><span class="expand">мост</span></td>
+            <td>Две независимые оси изменений: тип контента и способ доставки. Наследование даёт взрыв классов</td>
+            <td>Разделить абстракцию и реализацию, связать композицией. Когда обе оси реально меняются</td>
+          </tr>
+          <tr>
+            <td><strong>Flyweight</strong><br><span class="expand">приспособленец</span></td>
+            <td>Миллион объектов хранит одинаковые данные: метаданные кодека, настройки формата</td>
+            <td>Вынести общее в разделяемый объект, в экземпляре держать только контекст. Когда память — узкое место</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="behavioral">
+  <div class="wrap">
+    <h2><span class="badge">4</span> Поведенческие паттерны</h2>
+
+    <p>Отвечают на вопрос «<strong>как объекты общаются и распределяют поведение</strong>».
+    Самая большая группа и самая частая на интервью.</p>
+
+    <h3>Strategy — подменяемый алгоритм</h3>
+    <p><strong>Проблема.</strong> Тарификация обрастает <code>if</code> по типу клиента:
+    обычный, промо, партнёрский. Каждый новый тариф правит общий метод и ломает
+    остальные ветки.</p>
+    <p><strong>Решение.</strong> Общий интерфейс и классы-реализации; контекст получает
+    стратегию снаружи.</p>
+
+<pre class="cmd">interface PricingStrategy
+{
+    public function price(Order $order): int;
+}
+
+final class RegularPricing implements PricingStrategy
+{
+    public function price(Order $order): int
+    {
+        return $order-&gt;subtotal();
+    }
+}
+
+final class PromoPricing implements PricingStrategy
+{
+    public function price(Order $order): int
+    {
+        return intdiv($order-&gt;subtotal() * 90, 100);
+    }
+}
+
+final class Checkout
+{
+    public function __construct(private PricingStrategy $pricing) {}
+
+    public function total(Order $order): int
+    {
+        return $this-&gt;pricing-&gt;price($order);
+    }
+}</pre>
+
+    <p><strong>Цена.</strong> Больше классов и выбор стратегии где-то снаружи.
+    <strong>Когда не надо:</strong> если вариантов два и они не меняются.</p>
+
+    <h3>Observer — подписка на события</h3>
+    <p><strong>Проблема.</strong> После публикации видео нужно обновить поиск, отправить
+    уведомление и прогреть CDN. Если вызывать всё напрямую, публикация знает про каждую
+    подсистему.</p>
+    <p><strong>Решение.</strong> Издатель публикует событие, подписчики реагируют.
+    Издатель не знает, кто именно слушает.</p>
+
+<pre class="cmd">interface DomainEvent {}
+
+final class VideoPublished implements DomainEvent
+{
+    public function __construct(public readonly int $videoId) {}
+}
+
+interface EventListener
+{
+    public function handle(DomainEvent $event): void;
+}
+
+final class EventBus
+{
+    /** @var array&lt;class-string, EventListener[]&gt; */
+    private array $listeners = [];
+
+    public function subscribe(string $eventClass, EventListener $listener): void
+    {
+        $this-&gt;listeners[$eventClass][] = $listener;
+    }
+
+    public function dispatch(DomainEvent $event): void
+    {
+        foreach ($this-&gt;listeners[$event::class] ?? [] as $listener) {
+            $listener-&gt;handle($event);
+        }
+    }
+}
+
+$bus-&gt;subscribe(VideoPublished::class, new SearchIndexer());
+$bus-&gt;dispatch(new VideoPublished($videoId));</pre>
+
+    <p><strong>Цена.</strong> Связи становятся неявными: по коду публикации не видно,
+    что произойдёт дальше. Нужны логи и тесты на подписчиков.
+    <strong>Когда не надо:</strong> если действие одно и вызывается в одном месте.</p>
+
+    <h3>Chain of Responsibility — обработка по цепочке</h3>
+    <p><strong>Проблема.</strong> Загрузка файла проходит проверки: размер, формат,
+    вирусы, права. Проверки добавляются и меняют порядок, а метод растёт.</p>
+    <p><strong>Решение.</strong> Каждый обработчик делает свою проверку и решает, передать
+    дальше или остановить.</p>
+
+<pre class="cmd">interface UploadHandler
+{
+    public function handle(Upload $upload): ?string;
+}
+
+abstract class BaseUploadHandler implements UploadHandler
+{
+    public function __construct(private ?UploadHandler $next = null) {}
+
+    public function handle(Upload $upload): ?string
+    {
+        $error = $this-&gt;check($upload);
+
+        if ($error !== null) {
+            return $error;
+        }
+
+        return $this-&gt;next?->handle($upload);
+    }
+
+    abstract protected function check(Upload $upload): ?string;
+}
+
+final class SizeLimitHandler extends BaseUploadHandler
+{
+    protected function check(Upload $upload): ?string
+    {
+        return $upload-&gt;size &gt; 5_000_000_000 ? 'Файл больше 5 ГБ' : null;
+    }
+}
+
+final class FormatHandler extends BaseUploadHandler
+{
+    protected function check(Upload $upload): ?string
+    {
+        return in_array($upload-&gt;mime, ['video/mp4', 'video/webm'], true)
+            ? null
+            : 'Неподдерживаемый формат';
+    }
+}
+
+$chain = new SizeLimitHandler(new FormatHandler(new VirusScanHandler()));
+$error = $chain-&gt;handle($upload);</pre>
+
+    <p><strong>Цена.</strong> Запрос может «потеряться», если ни один обработчик не
+    отвечает; отладка идёт по цепочке. <strong>Когда не надо:</strong> если проверка одна.</p>
+
+    <h3>State — поведение зависит от состояния</h3>
+    <p><strong>Проблема.</strong> У видео есть статусы: черновик, обработка, опубликовано,
+    ошибка. Разрешённые действия зависят от статуса, и проверки разбросаны по сервису.</p>
+    <p><strong>Решение.</strong> Каждое состояние — объект, который знает, какие действия
+    допустимы и куда переходить.</p>
+
+<pre class="cmd">interface VideoState
+{
+    public function publish(Video $video): void;
+    public function name(): string;
+}
+
+final class DraftState implements VideoState
+{
+    public function publish(Video $video): void
+    {
+        $video-&gt;transitionTo(new ProcessingState());
+    }
+
+    public function name(): string { return 'draft'; }
+}
+
+final class ProcessingState implements VideoState
+{
+    public function publish(Video $video): void
+    {
+        throw new LogicException('Сначала дождитесь обработки');
+    }
+
+    public function name(): string { return 'processing'; }
+}
+
+final class PublishedState implements VideoState
+{
+    public function publish(Video $video): void
+    {
+        throw new LogicException('Видео уже опубликовано');
+    }
+
+    public function name(): string { return 'published'; }
+}
+
+final class Video
+{
+    public function __construct(private VideoState $state) {}
+
+    public function transitionTo(VideoState $state): void
+    {
+        $this-&gt;state = $state;
+    }
+
+    public function publish(): void
+    {
+        $this-&gt;state-&gt;publish($this);
+    }
+
+    public function state(): string
+    {
+        return $this-&gt;state-&gt;name();
+    }
+}</pre>
+
+    <p><strong>Цена.</strong> Класс на каждое состояние. <strong>Когда не надо:</strong>
+    если состояний два и переход один — хватит <code>enum</code> и проверки.</p>
+
+    <h3>Command — действие как объект</h3>
+    <p><strong>Проблема.</strong> Публикацию нужно ставить в очередь, повторять при сбое
+    и логировать. Если это просто вызов метода, отложить его нельзя.</p>
+    <p><strong>Решение.</strong> Действие инкапсулируется в объект с данными; его можно
+    передать в очередь, выполнить позже или отменить.</p>
+
+<pre class="cmd">interface Command
+{
+    public function execute(): void;
+}
+
+final class PublishVideoCommand implements Command
+{
+    public function __construct(
+        private VideoRepository $videos,
+        private EventBus $events,
+        private int $videoId,
+    ) {}
+
+    public function execute(): void
+    {
+        $video = $this-&gt;videos-&gt;find($this-&gt;videoId)
+            ?? throw new RuntimeException('Видео не найдено');
+
+        $video-&gt;publish();
+        $this-&gt;videos-&gt;save($video);
+        $this-&gt;events-&gt;dispatch(new VideoPublished($video-&gt;id()));
+    }
+}
+
+$queue-&gt;push(new PublishVideoCommand($videos, $events, $videoId));</pre>
+
+    <p><strong>Цена.</strong> Класс на каждое действие. <strong>Когда не надо:</strong>
+    если действие выполняется сразу и повтор не нужен.</p>
+
+    <h3>Остальные поведенческие — коротко</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Паттерн</th><th>Проблема</th><th>Решение и когда</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Template Method</strong><br><span class="expand">шаблонный метод</span></td>
+            <td>Импорт каталога из разных источников: общий порядок шагов, отличаются детали</td>
+            <td>Базовый класс задаёт скелет, наследники переопределяют шаги. Когда порядок стабилен</td>
+          </tr>
+          <tr>
+            <td><strong>Iterator</strong><br><span class="expand">итератор</span></td>
+            <td>Нужно обойти коллекцию, не раскрывая её внутреннее устройство</td>
+            <td>Единый интерфейс обхода; в PHP — <code>Iterator</code> и генераторы. Почти всегда готово в языке</td>
+          </tr>
+          <tr>
+            <td><strong>Mediator</strong><br><span class="expand">посредник</span></td>
+            <td>Пять компонентов плеера общаются каждый с каждым — связи растут квадратично</td>
+            <td>Общение через посредника. Когда компонентов много и связи запутаны</td>
+          </tr>
+          <tr>
+            <td><strong>Memento</strong><br><span class="expand">снимок</span></td>
+            <td>Нужно откатить состояние: черновик редактирования, отмена действия</td>
+            <td>Снимок состояния во внешнем объекте. Когда откат — часть требований</td>
+          </tr>
+          <tr>
+            <td><strong>Visitor</strong><br><span class="expand">посетитель</span></td>
+            <td>Новая операция над деревом узлов, а менять классы узлов не хочется</td>
+            <td>Операция выносится в посетителя. Когда операции добавляются чаще, чем типы узлов</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="enterprise">
+  <div class="wrap">
+    <h2><span class="badge">5</span> Корпоративные паттерны</h2>
+
+    <p>Это не GoF, а паттерны слоя приложения: как отделить домен от базы данных,
+    транспорта и представления. Подробная теория — в
+    <a href="DDDCleanArchitecture.html#blocks">DDD и Clean Architecture</a>.</p>
+
+    <h3>Repository — коллекция сущностей вместо таблицы</h3>
+    <p><strong>Проблема.</strong> Домен знает про SQL, <code>PDO</code> и имена колонок.
+    Поменять хранилище или подменить его в тесте нельзя.</p>
+    <p><strong>Решение.</strong> Интерфейс в домене, реализация в инфраструктуре.
+    Домен работает с коллекцией сущностей.</p>
+
+<pre class="cmd">interface VideoRepository
+{
+    public function find(VideoId $id): ?Video;
+    public function save(Video $video): void;
+}
+
+final class PdoVideoRepository implements VideoRepository
+{
+    public function __construct(private PDO $pdo) {}
+
+    public function find(VideoId $id): ?Video
+    {
+        $stmt = $this-&gt;pdo-&gt;prepare(
+            'SELECT id, title, status FROM videos WHERE id = :id'
+        );
+        $stmt-&gt;execute(['id' =&gt; $id-&gt;value()]);
+        $row = $stmt-&gt;fetch(PDO::FETCH_ASSOC);
+
+        return $row === false ? null : Video::fromRow($row);
+    }
+
+    public function save(Video $video): void
+    {
+        $stmt = $this-&gt;pdo-&gt;prepare(
+            'UPDATE videos SET title = :title, status = :status WHERE id = :id'
+        );
+        $stmt-&gt;execute([
+            'id' =&gt; $video-&gt;id()-&gt;value(),
+            'title' =&gt; $video-&gt;title(),
+            'status' =&gt; $video-&gt;status(),
+        ]);
+    }
+}</pre>
+
+    <p><strong>Цена.</strong> Дополнительный слой перевода между строкой и сущностью.
+    <strong>Когда не надо:</strong> в маленьком CRUD-сервисе, где домена как такового нет.</p>
+
+    <h3>Остальные корпоративные — коротко</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Паттерн</th><th>Проблема</th><th>Решение и когда</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Unit of Work</strong><br><span class="expand">единица работы</span></td>
+            <td>Несколько изменений должны сохраниться одной транзакцией</td>
+            <td>Собирает изменения и фиксирует разом. Когда операция затрагивает несколько репозиториев</td>
+          </tr>
+          <tr>
+            <td><strong>DTO</strong><br><span class="expand">Data Transfer Object · объект переноса данных</span></td>
+            <td>Между слоями или сервисами передаётся структура без поведения</td>
+            <td>Простой неизменяемый объект с данными. На границе API и между сервисами</td>
+          </tr>
+          <tr>
+            <td><strong>Value Object</strong><br><span class="expand">объект-значение</span></td>
+            <td>Деньги, период, идентификатор: важны значение и правила, а не «идентичность»</td>
+            <td>Неизменяемый объект, сравнение по значению. Когда нужны инварианты и типобезопасность</td>
+          </tr>
+          <tr>
+            <td><strong>Service Layer</strong><br><span class="expand">слой сервисов</span></td>
+            <td>Сценарий приложения собирает несколько операций домена и инфраструктуры</td>
+            <td>Сервис-оркестратор на границе транзакции. Когда логика не помещается в одну сущность</td>
+          </tr>
+          <tr>
+            <td><strong>Specification</strong><br><span class="expand">спецификация</span></td>
+            <td>Правило отбора нужно переиспользовать и комбинировать: «опубликовано и старше недели»</td>
+            <td>Правило как объект с <code>and()</code>, <code>or()</code>, <code>not()</code>. Когда фильтры сложные и повторяются</td>
+          </tr>
+          <tr>
+            <td><strong>Null Object</strong><br><span class="expand">нулевой объект</span></td>
+            <td>Проверки <code>if ($logger !== null)</code> разбросаны по коду</td>
+            <td>Объект-заглушка с безопасным поведением. Когда отсутствие зависимости — нормальный случай</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="choose">
+  <div class="wrap">
+    <h2><span class="badge">6</span> Указатель: симптом → паттерн</h2>
+
+    <p>Короткая шпаргалка. Если узнал симптом — открой соответствующий раздел каталога
+    или страницу теории.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Симптом</th><th>Паттерн</th><th>Группа</th></tr></thead>
+        <tbody>
+          <tr><td>Растущий <code>switch</code> по типу</td><td><a href="#behavioral">Strategy</a></td><td>Поведенческие</td></tr>
+          <tr><td>Поведение зависит от статуса</td><td><a href="#behavioral">State</a></td><td>Поведенческие</td></tr>
+          <tr><td>Сквозная логика вокруг класса</td><td><a href="#structural">Decorator</a></td><td>Структурные</td></tr>
+          <tr><td>Чужой API неудобен</td><td><a href="#structural">Adapter</a></td><td>Структурные</td></tr>
+          <tr><td>Дорогой объект нужен не всегда</td><td><a href="#structural">Proxy</a></td><td>Структурные</td></tr>
+          <tr><td>Десять вызовов подряд</td><td><a href="#structural">Facade</a></td><td>Структурные</td></tr>
+          <tr><td>Дерево из листьев и контейнеров</td><td><a href="#structural">Composite</a></td><td>Структурные</td></tr>
+          <tr><td>Сложный объект с кучей параметров</td><td><a href="#creational">Builder</a></td><td>Порождающие</td></tr>
+          <tr><td><code>new</code> размазан по коду</td><td><a href="#creational">Factory Method</a></td><td>Порождающие</td></tr>
+          <tr><td>Один объект слушает другой</td><td><a href="#behavioral">Observer</a></td><td>Поведенческие</td></tr>
+          <tr><td>Обработка по шагам с передачей дальше</td><td><a href="#behavioral">Chain of Responsibility</a></td><td>Поведенческие</td></tr>
+          <tr><td>Действие нужно отложить или отменить</td><td><a href="#behavioral">Command</a></td><td>Поведенческие</td></tr>
+          <tr><td>Домен знает про SQL</td><td><a href="#enterprise">Repository</a></td><td>Корпоративные</td></tr>
+          <tr><td>Несколько изменений в одной транзакции</td><td><a href="#enterprise">Unit of Work</a></td><td>Корпоративные</td></tr>
+          <tr><td>Проверки на <code>null</code> повсюду</td><td><a href="#enterprise">Null Object</a></td><td>Корпоративные</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Порядок выбора.</strong> Сначала сформулируй боль словами. Потом проверь,
+      есть ли второй реальный случай. Затем выбери самый простой паттерн, который её
+      лечит, и назови цену. Если цена выше выгоды — оставь прямолинейный код.
+    </div>
+  </div>
+</section>
+
+<!-- glossary:start -->
+<section id="glossary">
+  <div class="wrap">
+    <h2><span class="badge">i</span> Словарь терминов</h2>
+    <p class="sub">
+      Расшифровки и перевод терминов, которые встречаются на этой странице.
+      Полный список — в <a href="Glossary.html">общем словаре проекта</a>.
+    </p>
+    <div class="table-wrap">
+      <table class="terms terms-expand">
+        <thead>
+          <tr><th>Термин</th><th>Расшифровка</th><th>По-русски</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Abstract Factory</strong></td><td>abstract factory</td><td>фабрика фабрик: создаёт семейства совместимых объектов</td></tr>
+          <tr><td><strong>Adapter</strong></td><td>adapter (wrapper)</td><td>адаптер: переводит один интерфейс в другой</td></tr>
+          <tr><td><strong>API</strong></td><td>Application Programming Interface</td><td>программный интерфейс: методы, через которые сервисы общаются</td></tr>
+          <tr><td><strong>Bridge</strong></td><td>bridge</td><td>мост: разделяет абстракцию и реализацию, чтобы менять их независимо</td></tr>
+          <tr><td><strong>Builder</strong></td><td>builder</td><td>строитель: пошаговая сборка сложного объекта</td></tr>
+          <tr><td><strong>CDN</strong></td><td>Content Delivery Network</td><td>сеть доставки контента: серверы ближе к пользователю</td></tr>
+          <tr><td><strong>Chain of Responsibility</strong></td><td>chain of responsibility</td><td>цепочка обязанностей: обработчики передают запрос дальше</td></tr>
+          <tr><td><strong>Command</strong></td><td>command</td><td>команда: действие как объект — можно отложить, поставить в очередь, отменить</td></tr>
+          <tr><td><strong>Composite</strong></td><td>composite</td><td>композиция: дерево объектов с единым интерфейсом</td></tr>
+          <tr><td><strong>DASH</strong></td><td>Dynamic Adaptive Streaming over HTTP</td><td>адаптивный стриминг через HTTP</td></tr>
+          <tr><td><strong>DDD</strong></td><td>Domain-Driven Design</td><td>предметно-ориентированное проектирование: модель вокруг бизнес-домена</td></tr>
+          <tr><td><strong>Decorator</strong></td><td>decorator (wrapper)</td><td>декоратор: добавляет поведение слоями, не меняя класс</td></tr>
+          <tr><td><strong>DI</strong></td><td>Dependency Injection</td><td>внедрение зависимостей: объект получает зависимости снаружи</td></tr>
+          <tr><td><strong>DRM</strong></td><td>Digital Rights Management</td><td>управление цифровыми правами: защита видео от копирования</td></tr>
+          <tr><td><strong>DTO</strong></td><td>Data Transfer Object</td><td>объект переноса данных: только данные, без поведения</td></tr>
+          <tr><td><strong>Facade</strong></td><td>facade</td><td>фасад: простой интерфейс к сложной подсистеме</td></tr>
+          <tr><td><strong>Factory Method</strong></td><td>factory method</td><td>фабричный метод: создание объекта по типу в одном месте</td></tr>
+          <tr><td><strong>Flyweight</strong></td><td>flyweight</td><td>приспособленец: общие данные вынесены наружу ради экономии памяти</td></tr>
+          <tr><td><strong>GoF</strong></td><td>Gang of Four</td><td>«банда четырёх»: авторы классических паттернов проектирования</td></tr>
+          <tr><td><strong>HLS</strong></td><td>HTTP Live Streaming</td><td>протокол потокового видео через HTTP-сегменты</td></tr>
+          <tr><td><strong>Iterator</strong></td><td>iterator</td><td>итератор: последовательный обход коллекции без знания её устройства</td></tr>
+          <tr><td><strong>LRU</strong></td><td>Least Recently Used</td><td>вытеснение давно использованных записей из кэша</td></tr>
+          <tr><td><strong>Mediator</strong></td><td>mediator</td><td>посредник: объекты общаются через одного посредника</td></tr>
+          <tr><td><strong>Memento</strong></td><td>memento</td><td>снимок: сохранение состояния для отката</td></tr>
+          <tr><td><strong>Null Object</strong></td><td>null object</td><td>нулевой объект: замена null объектом с безопасным поведением</td></tr>
+          <tr><td><strong>Observer</strong></td><td>observer</td><td>наблюдатель: подписчики получают уведомления об изменениях</td></tr>
+          <tr><td><strong>ORM</strong></td><td>Object-Relational Mapping</td><td>объектно-реляционное отображение: библиотека, связывающая объекты и таблицы</td></tr>
+          <tr><td><strong>Prototype</strong></td><td>prototype</td><td>прототип: копирование готового объекта вместо создания с нуля</td></tr>
+          <tr><td><strong>Proxy</strong></td><td>proxy</td><td>заместитель: тот же интерфейс плюс контроль доступа, кэш или ленивая загрузка</td></tr>
+          <tr><td><strong>Repository</strong></td><td>repository</td><td>репозиторий: доступ к коллекции сущностей, скрывает хранилище</td></tr>
+          <tr><td><strong>Service Layer</strong></td><td>service layer</td><td>слой сервисов: сценарии приложения поверх домена</td></tr>
+          <tr><td><strong>Singleton</strong></td><td>singleton</td><td>одиночка: единственный экземпляр класса и глобальная точка доступа</td></tr>
+          <tr><td><strong>Specification</strong></td><td>specification</td><td>спецификация: правило отбора как объект, который можно комбинировать</td></tr>
+          <tr><td><strong>SQL</strong></td><td>Structured Query Language</td><td>язык структурированных запросов</td></tr>
+          <tr><td><strong>State</strong></td><td>state</td><td>состояние: поведение зависит от состояния, переходы явные</td></tr>
+          <tr><td><strong>Strategy</strong></td><td>strategy</td><td>стратегия: подменяемая реализация одного действия</td></tr>
+          <tr><td><strong>Template Method</strong></td><td>template method</td><td>шаблонный метод: базовый класс задаёт скелет, наследники — шаги</td></tr>
+          <tr><td><strong>Unit of Work</strong></td><td>unit of work</td><td>единица работы: изменения собираются и фиксируются одной транзакцией</td></tr>
+          <tr><td><strong>Value Object</strong></td><td>value object</td><td>объект-значение: неизменяемый, сравнивается по значению</td></tr>
+          <tr><td><strong>Visitor</strong></td><td>visitor</td><td>посетитель: новая операция над структурой без изменения её классов</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- glossary:end -->
+
+<section id="check">
+  <div class="wrap">
+    <h2><span class="badge">7</span> Вопросы и самопроверка</h2>
+
+    <p class="sub">
+      У каждого вопроса два ответа: <strong>модельный</strong> — структура и формулировки
+      для интервью, и <strong>«своими словами»</strong> — как это звучит вживую.
+    </p>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>Чем Factory Method отличается от Abstract Factory?</span></div>
+      <p class="a">«Factory Method создаёт <strong>один</strong> продукт по типу:
+      <code>hls</code> → <code>HlsTranscoder</code>. Abstract Factory создаёт
+      <strong>семейство</strong> совместимых продуктов: плеер, DRM и аналитику для
+      конкретной платформы. Первый нужен, когда меняется один класс, второй — когда
+      несколько связанных и их нельзя смешивать».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Factory Method — один завод выпускает одну деталь по заказу. Abstract Factory —
+        целый заводской комплект, где все детали подходят друг другу.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Когда Builder лучше конструктора с массивом параметров?</span></div>
+      <p class="a">«Когда параметров много, часть необязательна и есть инварианты, которые
+      нужно проверить перед созданием. Builder даёт именованные шаги вместо позиционных
+      аргументов, проверяет обязательные поля в <code>build()</code> и позволяет
+      переиспользовать заготовку. Если параметров три и все обязательные — Builder лишний».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Это как заказ в кофейне: «большой, без сахара, с собой» понятнее, чем список
+        из десяти позиций, где легко перепутать порядок.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Чем Adapter отличается от Facade и Proxy?</span></div>
+      <p class="a">«Adapter <strong>переводит</strong> один интерфейс в другой, чтобы
+      подключить чужой код. Facade <strong>упрощает</strong> доступ к подсистеме: один
+      метод вместо десяти вызовов. Proxy <strong>контролирует</strong> доступ к объекту
+      с тем же интерфейсом: ленивая загрузка, права, кэш. Все три обёртки, но цель разная:
+      совместимость, простота, контроль».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Adapter — переходник для чужой вилки. Facade — одна кнопка вместо пульта.
+        Proxy — охранник на входе с тем же пропуском.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>Чем Strategy отличается от State?</span></div>
+      <p class="a">«Strategy выбирается снаружи и обычно не меняется во время работы
+      объекта: контекст получил алгоритм и использует его. State описывает внутреннее
+      состояние: объект сам меняет поведение и переходит в другое состояние. В Strategy
+      реализации независимы, в State они знают о переходах. Если состояние не меняется —
+      это обычный полиморфизм, паттерн не нужен».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Strategy — «каким способом считать» выбирают снаружи. State — «в каком я сейчас
+        режиме» меняется изнутри.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">05</span><span>Зачем Repository, если есть ORM?</span></div>
+      <p class="a">«ORM — инструмент доступа к данным, а Repository — граница домена.
+      Он прячет не только SQL, но и саму модель ORM: домен не знает про активные записи
+      и ленивые коллекции. Это упрощает тесты и позволяет заменить хранилище. Если домена
+      нет и приложение — CRUD, Repository часто лишний слой».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>ORM — это переводчик с SQL. Repository — правило: «бизнес-код не разговаривает
+        с базой напрямую».</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">06</span><span>Что общего у Decorator и Chain of Responsibility?</span></div>
+      <p class="a">«Оба оборачивают объект тем же интерфейсом и передают вызов дальше.
+      Разница в цели: Decorator <strong>добавляет</strong> поведение и всегда передаёт
+      вызов внутрь; Chain <strong>решает</strong>, передавать ли дальше, и может
+      остановить обработку. Поэтому цепочка используется для проверок, а декоратор —
+      для логирования, кэша и метрик».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Decorator — слои одежды: каждый добавляет тепло. Chain — очередь на проверку:
+        кто-то может развернуть вас обратно.</p>
+      </div>
+    </div>
+
+    <p class="sub" style="margin:24px 0 14px">
+      Ответь вслух, не подглядывая.
+      <span class="progress" id="checkProgress">0 / 6</span>
+    </p>
+
+    <ul class="checklist">
+      <li><input type="checkbox" class="check-item" id="patc1" data-id="patc1"><label for="patc1">Объясни разницу Factory Method и Abstract Factory</label></li>
+      <li><input type="checkbox" class="check-item" id="patc2" data-id="patc2"><label for="patc2">Собери Builder для профиля потока и проверь инварианты</label></li>
+      <li><input type="checkbox" class="check-item" id="patc3" data-id="patc3"><label for="patc3">Отличи Adapter, Facade и Proxy на одном примере</label></li>
+      <li><input type="checkbox" class="check-item" id="patc4" data-id="patc4"><label for="patc4">Сравни Strategy и State: кто выбирает поведение</label></li>
+      <li><input type="checkbox" class="check-item" id="patc5" data-id="patc5"><label for="patc5">Напиши LRU-подобный Repository и объясни границу домена</label></li>
+      <li><input type="checkbox" class="check-item" id="patc6" data-id="patc6"><label for="patc6">Подбери паттерн к пяти симптомам из указателя</label></li>
+    </ul>
+
+    <div class="callout">
+      <strong>Если запомнить одно:</strong> паттерн — это ответ на конкретную боль.
+      Сначала назови боль, потом решение, потом цену. Название без понимания проблемы
+      на интервью не помогает.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Компетенция «Паттерны разработки» ·
+    <a href="Patterns.html">Теория: что такое паттерн и как выбрать</a> ·
+    <a href="DDDCleanArchitecture.html">DDD и Clean Architecture</a> ·
+    <a href="ArchitectureStyles.html">Архитектурные стили</a> ·
+    <a href="Glossary.html">Словарь</a> · <a href="index.html">Главная</a> ·
+    <a href="planSenjor.html">Вернуться к плану</a>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+
+</body>
+</html>

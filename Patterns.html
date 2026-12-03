@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Паттерны разработки, ООП vs ФП, DI и feature toggles — простыми словами</title>
+<title>Паттерны разработки: что это, какие бывают и как выбрать</title>
 <script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -12,11 +12,11 @@
 <header class="hero">
   <div class="wrap">
     <p class="eyebrow">Компетенция 5 · Паттерны разработки</p>
-    <h1>Паттерны, ООП vs ФП, DI и feature toggles</h1>
+    <h1>Паттерны: что это, какие бывают и как выбрать</h1>
     <p class="lead">
-      Зачем нужны паттерны, чем функциональный подход отличается от ООП, как работает
-      внедрение зависимостей и как включать новые функции, не превращая код в лес
-      вечных `if`.
+      Откуда взялись паттерны, из чего состоит паттерн, чем он отличается от алгоритма
+      и фреймворка, какие группы существуют и как выбрать подходящий. Плюс ООП vs ФП,
+      внедрение зависимостей, feature toggles и антипаттерны.
     </p>
   </div>
 </header>
@@ -27,11 +27,15 @@
     <a class="back" href="planSenjor.html">← К плану</a>
     <ul>
       <li><a href="#why">Зачем</a></li>
+      <li><a href="#kinds">Виды</a></li>
+      <li><a href="#choose">Как выбрать</a></li>
       <li><a href="#oop-fp">ООП и ФП</a></li>
       <li><a href="#gof">GoF</a></li>
       <li><a href="#di">DI</a></li>
       <li><a href="#toggles">Toggles</a></li>
+      <li><a href="#anti">Антипаттерны</a></li>
       <li><a href="#balance">Баланс</a></li>
+      <li><a href="PatternsCatalog.html">Каталог</a></li>
       <li><a href="#check">Проверка</a></li>
       <li><a href="Glossary.html">Словарь</a></li>
     </ul>
@@ -45,12 +49,17 @@
 
 <section id="why">
   <div class="wrap">
-    <h2><span class="badge">1</span> Зачем нужны паттерны</h2>
+    <h2><span class="badge">1</span> Что такое паттерн и зачем он нужен</h2>
 
-    <p>Паттерн — это <strong>название для повторяющегося решения</strong>. Как «дверная ручка»
-    в разговоре с плотником: не нужно объяснять устройство, все понимают, о чём речь.
-    Паттерны нужны для общего языка и для быстрого узнавания знакомой конструкции,
-    а не как обязательный список к применению.</p>
+    <p><strong>Паттерн проектирования</strong> — это <strong>проверенное решение
+    повторяющейся задачи</strong> в устройстве кода, у которого есть имя. Это не готовая
+    библиотека и не обязательный рецепт: паттерн описывает, какая проблема, как её обычно
+    решают и чем за это приходится платить.</p>
+
+    <p>Главная ценность — <strong>имя</strong>. Вместо десяти минут объяснений «хочу,
+    чтобы тарификация подставлялась снаружи и не приходилось править оформление заказа
+    (checkout)» достаточно сказать «Strategy». Коллега сразу понимает и решение, и его
+    границы. Паттерн — это общий язык, а не ритуал.</p>
 
     <div class="idea">
       <span class="lbl">Аналогия</span>
@@ -59,10 +68,106 @@
       а не ломают ужин.
     </div>
 
+    <h3>Из чего состоит паттерн</h3>
+    <p>Классическое описание всегда содержит четыре части. Если хоть одна отсутствует,
+    это, скорее всего, не паттерн, а случайный фрагмент кода.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Элемент</th><th>Что это</th><th>Пример для Strategy</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Имя</strong></td>
+            <td>Короткое общепринятое название, по которому тему можно обсудить</td>
+            <td>Strategy — стратегия</td>
+          </tr>
+          <tr>
+            <td><strong>Задача</strong></td>
+            <td>Проблема и условия, в которых паттерн уместен</td>
+            <td>Несколько вариантов одного действия выбираются во время работы</td>
+          </tr>
+          <tr>
+            <td><strong>Решение</strong></td>
+            <td>Схема классов и связей: кто с кем и через какой интерфейс общается</td>
+            <td>Общий интерфейс и классы-реализации; контекст получает реализацию снаружи</td>
+          </tr>
+          <tr>
+            <td><strong>Последствия</strong></td>
+            <td>Что станет лучше и что станет хуже: цена решения</td>
+            <td>Легко добавить вариант, но появилось больше классов и косвенности</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Откуда они взялись</h3>
+    <p>Идею придумал не программист, а архитектор <strong>Кристофер Александер</strong>:
+    в 1977 году он описал «язык шаблонов» для проектирования зданий и городов. В 1994 году
+    Эрих Гамма, Ричард Хелм, Ральф Джонсон и Джон Влиссидес перенесли подход в
+    программирование и выпустили книгу <em>Design Patterns</em> — «Паттерны проектирования».
+    Их четверых называют <strong>«Банда четырёх»</strong> (Gang of Four, GoF). В книге —
+    23 паттерна, разделённых на три группы.</p>
+
+    <h3>Чем паттерн отличается от алгоритма и фреймворка</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Понятие</th><th>Что это</th><th>Уровень</th><th>Пример</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Алгоритм</strong></td>
+            <td>Конечная последовательность шагов для вычисления результата</td>
+            <td>Как решить задачу</td>
+            <td>Быстрая сортировка, бинарный поиск</td>
+          </tr>
+          <tr>
+            <td><strong>Паттерн</strong></td>
+            <td>Схема связей классов и объектов, проверенная практикой</td>
+            <td>Как организовать код</td>
+            <td>Strategy, Adapter, Repository</td>
+          </tr>
+          <tr>
+            <td><strong>Библиотека</strong></td>
+            <td>Готовый код, который вызывает ваш код</td>
+            <td>Набор готовых функций</td>
+            <td>Guzzle, PSR-7, Monolog</td>
+          </tr>
+          <tr>
+            <td><strong>Фреймворк</strong></td>
+            <td>Каркас, который вызывает ваш код в нужный момент</td>
+            <td>Управление приложением</td>
+            <td>Laravel, Symfony</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Отсюда важное следствие: паттерн <strong>не изобретают</strong>, а
+    <strong>узнают</strong>. Если решение уже встречалось в чужом коде и у него есть
+    название — вы применяете паттерн. Если придумали своё — это просто решение, и оно
+    может стать паттерном, когда его повторят и опишут другие.</p>
+
+    <h3>Паттерн и антипаттерн</h3>
+    <p><strong>Антипаттерн</strong> — тоже повторяющееся решение, только плохое. Оно
+    выглядит удобным сейчас и создаёт проблемы потом. Паттерн и антипаттерн легко
+    спутать, потому что оба «так принято делать» в каком-то коллективе.</p>
+
+    <div class="two">
+      <div class="plus">
+        <b>Паттерн</b>
+        Уменьшает связанность, делает изменение дешевле, объясняет границы. Цену видно
+        сразу: больше классов, но понятная схема.
+      </div>
+      <div class="minus">
+        <b>Антипаттерн</b>
+        Экономит время сегодня и переносит боль на потом: скрытые зависимости, дублирование,
+        «временные» обходные пути, которые остаются навсегда.
+      </div>
+    </div>
+
     <p>На интервью Senior обычно спрашивают не «перечисли 23 паттерна GoF», а:
     <strong>какой паттерн ты применял и почему</strong>, <strong>что он дал</strong> и
     <strong>чем пришлось заплатить</strong>. Ответ «использую Strategy, чтобы менять
-    тарификацию без правки checkout» звучит сильнее, чем заученный список.</p>
+    тарификацию без правки оформления заказа» звучит сильнее, чем заученный список.</p>
 
     <div class="callout warn">
       <strong>Паттерн ради паттерна — антипаттерн.</strong> Если задача решается в пять строк
@@ -72,9 +177,193 @@
   </div>
 </section>
 
+<section id="kinds">
+  <div class="wrap">
+    <h2><span class="badge">2</span> Какие бывают паттерны</h2>
+
+    <p>Паттерны различаются по <strong>уровню</strong>: одни описывают связи отдельных
+    классов, другие — слой приложения, третьи — устройство системы целиком. Полезно
+    держать в голове все четыре уровня: на Senior-интервью спрашивают не только GoF.</p>
+
+    <h3>Три группы GoF</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Группа</th><th>Что решает</th><th>Паттерны</th><th>Пример из видео-сервиса</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Порождающие</strong><br><span class="expand">creational</span></td>
+            <td>Как создавать объекты, не размазывая <code>new</code> по коду</td>
+            <td>Factory Method, Abstract Factory, Builder, Prototype, Singleton</td>
+            <td>Выбрать транскодер по формату, собрать профиль потока</td>
+          </tr>
+          <tr>
+            <td><strong>Структурные</strong><br><span class="expand">structural</span></td>
+            <td>Как собрать объекты в удобную конструкцию</td>
+            <td>Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy</td>
+            <td>Обернуть чужой CDN, добавить кэш и метрики слоями</td>
+          </tr>
+          <tr>
+            <td><strong>Поведенческие</strong><br><span class="expand">behavioral</span></td>
+            <td>Как распределить поведение и связи между объектами</td>
+            <td>Strategy, Observer, Command, State, Chain of Responsibility, Template Method, Iterator, Mediator, Memento, Visitor</td>
+            <td>Тарификация, события публикации, обработка заявки по шагам</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Паттерны по уровню</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Уровень</th><th>Что описывает</th><th>Примеры</th><th>Где разобрано</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>GoF</strong><br><span class="expand">объекты и классы</span></td>
+            <td>Связи отдельных классов и объектов внутри приложения</td>
+            <td>Strategy (стратегия), Adapter (адаптер), Decorator (декоратор), Observer (наблюдатель)</td>
+            <td><a href="PatternsCatalog.html">Каталог паттернов</a></td>
+          </tr>
+          <tr>
+            <td><strong>Корпоративные</strong><br><span class="expand">enterprise patterns</span></td>
+            <td>Как отделить домен от базы, транспорта и интерфейса</td>
+            <td>Repository (репозиторий), Unit of Work (единица работы), DTO (объект переноса данных), Value Object (объект-значение), Service Layer (слой сервисов)</td>
+            <td><a href="DDDCleanArchitecture.html#blocks">DDD и Clean Architecture</a></td>
+          </tr>
+          <tr>
+            <td><strong>Архитектурные</strong><br><span class="expand">architecture styles</span></td>
+            <td>Границы крупных частей и способ их взаимодействия</td>
+            <td>MVC (модель — представление — контроллер), CQRS (разделение чтения и записи), Event Sourcing (хранение событий), Saga (распределённая транзакция)</td>
+            <td><a href="ArchitectureStyles.html#cqrs">Архитектурные стили</a></td>
+          </tr>
+          <tr>
+            <td><strong>Интеграционные</strong><br><span class="expand">integration patterns</span></td>
+            <td>Устойчивость и доставка между сервисами</td>
+            <td>Circuit Breaker (предохранитель), Retry (повтор), Bulkhead (изоляция пулов), Outbox (таблица исходящих событий)</td>
+            <td><a href="Resilience.html#patterns">Отказоустойчивость</a>, <a href="EventDrivenKafka.html#outbox">Kafka и события</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Обрати внимание: <strong>Repository</strong>, <strong>CQRS</strong> и
+    <strong>Circuit Breaker</strong> — не паттерны GoF, хотя на интервью их часто ставят
+    в один ряд. Это разные уровни: GoF про классы, корпоративные — про слой приложения,
+    архитектурные — про систему, интеграционные — про общение сервисов. Путать уровни —
+    типичная ошибка в ответе.</p>
+
+    <div class="callout">
+      <strong>Сколько нужно знать.</strong> Достаточно уверенно разбирать
+      <strong>шесть-восемь</strong> паттернов: Strategy, Adapter, Decorator, Observer,
+      Factory Method, Repository, Chain of Responsibility и State. Остальные — узнавать
+      по описанию и при необходимости открывать каталог.
+    </div>
+  </div>
+</section>
+
+<section id="choose">
+  <div class="wrap">
+    <h2><span class="badge">3</span> Как выбрать паттерн</h2>
+
+    <p>Паттерн выбирают не по названию, а по <strong>симптому в коде</strong>. Сначала
+    формулируешь боль: «ветвление по типу растёт», «нужно добавить кэш вокруг класса»,
+    «чужой API неудобен». Потом смотришь, какое решение эту боль уже лечит.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Симптом в коде</th><th>Что обычно берут</th><th>Что это даёт</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>if/else</code> или <code>switch</code> по типу, который растёт с каждой фичей</td>
+            <td><strong>Strategy</strong></td>
+            <td>Новый вариант — новый класс, а не правка общего метода</td>
+          </tr>
+          <tr>
+            <td>Поведение зависит от состояния, и переходы разбросаны по методам</td>
+            <td><strong>State</strong></td>
+            <td>Состояния и переходы становятся явными и проверяемыми</td>
+          </tr>
+          <tr>
+            <td>Нужно добавить логирование, кэш или метрики вокруг готового класса</td>
+            <td><strong>Decorator</strong></td>
+            <td>Сквозная логика слоями, без правки исходного класса</td>
+          </tr>
+          <tr>
+            <td>Чужой API или библиотека неудобны, хочется заменить их позже</td>
+            <td><strong>Adapter</strong></td>
+            <td>Свой интерфейс, чужая реализация спрятана</td>
+          </tr>
+          <tr>
+            <td>Сложный объект с десятком необязательных параметров</td>
+            <td><strong>Builder</strong></td>
+            <td>Пошаговая сборка и проверка обязательных полей</td>
+          </tr>
+          <tr>
+            <td><code>new</code> размазан по коду, набор реализаций меняется</td>
+            <td><strong>Factory Method</strong></td>
+            <td>Создание в одном месте, остальной код знает только интерфейс</td>
+          </tr>
+          <tr>
+            <td>Один объект должен реагировать на изменения другого</td>
+            <td><strong>Observer</strong></td>
+            <td>Издатель не знает подписчиков, их можно добавлять</td>
+          </tr>
+          <tr>
+            <td>Запрос проходит несколько шагов, порядок может меняться</td>
+            <td><strong>Chain of Responsibility</strong></td>
+            <td>Шаги собираются в цепочку и включаются по необходимости</td>
+          </tr>
+          <tr>
+            <td>Действие нужно отложить, поставить в очередь или отменить</td>
+            <td><strong>Command</strong></td>
+            <td>Действие становится объектом с данными и историей</td>
+          </tr>
+          <tr>
+            <td>Сложная подсистема требует десяти вызовов подряд</td>
+            <td><strong>Facade</strong></td>
+            <td>Один простой метод вместо последовательности</td>
+          </tr>
+          <tr>
+            <td>Дорогой объект нужен не всегда</td>
+            <td><strong>Proxy</strong></td>
+            <td>Ленивая загрузка или контроль доступа за тем же интерфейсом</td>
+          </tr>
+          <tr>
+            <td>Код работает с коллекцией сущностей, а не с таблицей напрямую</td>
+            <td><strong>Repository</strong></td>
+            <td>Домен не знает про SQL, хранилище можно заменить</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Четыре вопроса перед введением абстракции</h3>
+    <ol>
+      <li><strong>Есть ли второй реальный случай?</strong> Если вариант один и не
+      планируется, паттерн только добавит слоёв.</li>
+      <li><strong>Что именно будет меняться?</strong> Паттерн защищает конкретную ось
+      изменений. Если не можешь назвать её — абстракция преждевременна.</li>
+      <li><strong>Кто заплатит за косвенность?</strong> Новые классы, конфигурация,
+      сложность отладки. Это приемлемо, если изменение станет дешевле.</li>
+      <li><strong>Можно ли решить проще?</strong> Иногда достаточно параметра, массива
+      конфигурации или одной чистой функции.</li>
+    </ol>
+
+    <div class="callout">
+      <strong>Ответ для интервью.</strong> «Смотрю не на паттерн, а на боль: если растёт
+      ветвление по типу — Strategy или State; если нужна сквозная логика — Decorator;
+      если чужой API — Adapter. Паттерн ввожу, когда вижу второй реальный случай, и всегда
+      могу назвать цену: больше классов и косвенности».
+    </div>
+  </div>
+</section>
+
 <section id="oop-fp">
   <div class="wrap">
-    <h2><span class="badge">2</span> ООП vs ФП: где что уместно</h2>
+    <h2><span class="badge">4</span> ООП vs ФП: где что уместно</h2>
 
     <p><strong>ООП</strong> собирает состояние и поведение вместе: у объекта есть данные
     и методы, которые с ними работают. <strong>ФП</strong> строит программу из функций:
@@ -106,27 +395,27 @@
           <tr>
             <td><strong>Чистая функция</strong></td>
             <td>Одинаковый вход даёт одинаковый выход, побочных эффектов нет</td>
-            <td>`function vat(int $sum): int { return intdiv($sum * 20, 120); }`</td>
+            <td><code>function vat(int $sum): int { return intdiv($sum * 20, 120); }</code></td>
           </tr>
           <tr>
             <td><strong>Иммутабельность</strong></td>
             <td>Объект не меняется, вместо изменения возвращается новый</td>
-            <td>`readonly`-свойства, методы `withStatus()`</td>
+            <td><code>readonly</code>-свойства, методы <code>withStatus()</code></td>
           </tr>
           <tr>
             <td><strong>Функция высшего порядка</strong></td>
             <td>Принимает или возвращает функцию</td>
-            <td>`array_map`, `array_filter`, `usort` с callback</td>
+            <td><code>array_map</code>, <code>array_filter</code>, <code>usort</code> с callback</td>
           </tr>
           <tr>
             <td><strong>Композиция</strong></td>
             <td>Собираем сложное поведение из простых функций</td>
-            <td>`compose(trim(...), strtolower(...))`</td>
+            <td><code>compose(trim(...), strtolower(...))</code></td>
           </tr>
           <tr>
             <td><strong>Мемоизация</strong></td>
             <td>Кэшируем результат функции по аргументам</td>
-            <td>Кэш тарифов по `userId` на время запроса</td>
+            <td>Кэш тарифов по <code>userId</code> на время запроса</td>
           </tr>
         </tbody>
       </table>
@@ -153,11 +442,12 @@ $unique = array_values(array_unique($emails));</pre>
 
 <section id="gof">
   <div class="wrap">
-    <h2><span class="badge">3</span> Паттерны GoF: что реально нужно</h2>
+    <h2><span class="badge">5</span> Паттерны GoF: что реально нужно</h2>
 
     <p>«Банда четырёх» описала 23 паттерна и разделила их на три группы. Запоминать все
     не нужно. Достаточно уверенно знать <strong>шесть-восемь</strong> и уметь объяснить,
-    какую проблему каждый решает.</p>
+    какую проблему каждый решает. Полный разбор с кодом — в
+    <a href="PatternsCatalog.html">каталоге паттернов</a>.</p>
 
     <div class="table-wrap">
       <table>
@@ -165,16 +455,16 @@ $unique = array_values(array_unique($emails));</pre>
           <tr><th>Группа</th><th>Паттерны</th><th>Общая идея</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Порождающие</strong></td><td>Factory Method, Abstract Factory, Builder, Singleton</td><td>Как создавать объекты, не размазывая `new` по коду</td></tr>
-          <tr><td><strong>Структурные</strong></td><td>Adapter, Decorator, Facade, Proxy, Composite</td><td>Как собрать объекты в удобную конструкцию</td></tr>
-          <tr><td><strong>Поведенческие</strong></td><td>Strategy, Observer, Command, Template Method, Chain of Responsibility, State</td><td>Как распределить поведение и связи между объектами</td></tr>
+          <tr><td><strong>Порождающие</strong></td><td>Factory Method, Abstract Factory, Builder, Prototype, Singleton</td><td>Как создавать объекты, не размазывая <code>new</code> по коду</td></tr>
+          <tr><td><strong>Структурные</strong></td><td>Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy</td><td>Как собрать объекты в удобную конструкцию</td></tr>
+          <tr><td><strong>Поведенческие</strong></td><td>Strategy, Observer, Command, State, Chain of Responsibility, Template Method, Iterator, Mediator, Memento, Visitor</td><td>Как распределить поведение и связи между объектами</td></tr>
         </tbody>
       </table>
     </div>
 
     <h3>Strategy — подменяемая логика</h3>
     <p>Когда есть несколько вариантов одного действия: тарификация, ретраи, выбор
-    транскодера. Вместо `if/else` по типу — общий интерфейс и разные реализации.</p>
+    транскодера. Вместо <code>if/else</code> по типу — общий интерфейс и разные реализации.</p>
 
 <pre class="cmd">interface PricingStrategy
 {
@@ -190,7 +480,7 @@ final class Checkout
 
     public function total(Order $order): int
     {
-        return $this->pricing->price($order);
+        return $this-&gt;pricing-&gt;price($order);
     }
 }</pre>
 
@@ -209,7 +499,7 @@ final class CloudCdnAdapter implements Cdn
 
     public function purge(string $path): void
     {
-        $this->client-&gt;invalidate(['paths' =&gt; [$path]]);
+        $this-&gt;client-&gt;invalidate(['paths' =&gt; [$path]]);
     }
 }</pre>
 
@@ -226,27 +516,22 @@ final class CloudCdnAdapter implements Cdn
 
     public function find(int $id): ?Video
     {
-        $this->log-&gt;info('video.find', ['id' =&gt; $id]);
+        $this-&gt;log-&gt;info('video.find', ['id' =&gt; $id]);
 
         return $this-&gt;inner-&gt;find($id);
     }
 }</pre>
 
-    <h3>Остальные — коротко</h3>
-    <ul>
-      <li><strong>Factory Method</strong> — создать объект по типу: `hls` → `HlsTranscoder`,
-      `dash` → `DashTranscoder`. `new` живёт в одном месте.</li>
-      <li><strong>Observer</strong> — событие домена рассылается подписчикам: «видео
-      опубликовано» → обновить поиск, отправить уведомление, прогреть CDN.</li>
-      <li><strong>Facade</strong> — простой интерфейс к сложной подсистеме: один метод
-      `publishVideo()` вместо десяти вызовов.</li>
-      <li><strong>Proxy</strong> — тот же интерфейс, но с дополнительным контролем:
-      ленивая загрузка, права, кэш.</li>
-      <li><strong>Chain of Responsibility</strong> — обработчики по цепочке: валидация →
-      обогащение → сохранение. Каждый решает, передать дальше или остановить.</li>
-      <li><strong>Template Method</strong> — базовый класс задаёт скелет процесса, наследники
-      переопределяют шаги: импорт каталога с разными источниками.</li>
-    </ul>
+    <h3>Остальные — в каталоге</h3>
+    <p>Factory Method, Builder, Observer, Facade, Proxy, Chain of Responsibility,
+    Template Method, State, Command, Composite и ещё полтора десятка паттернов разобраны
+    на отдельной странице: с кодом, правилами выбора и ответами для интервью.</p>
+
+    <div class="callout">
+      <strong>Как отвечать.</strong> Не перечисляй все 23. Назови три-четыре, которые
+      реально применял, и для каждого — проблема, решение и цена. Этого достаточно, чтобы
+      показать понимание.
+    </div>
 
     <div class="callout warn">
       <strong>Singleton — осторожно.</strong> Он удобен для «одного на всё приложение»,
@@ -258,7 +543,7 @@ final class CloudCdnAdapter implements Cdn
 
 <section id="di">
   <div class="wrap">
-    <h2><span class="badge">4</span> IoC и DI: кто кого создаёт</h2>
+    <h2><span class="badge">6</span> IoC и DI: кто кого создаёт</h2>
 
     <p><strong>Инверсия управления (IoC)</strong> — класс больше не создаёт свои зависимости
     сам, а получает их снаружи. <strong>Внедрение зависимостей (DI)</strong> — самый
@@ -267,8 +552,8 @@ final class CloudCdnAdapter implements Cdn
     <div class="two">
       <div class="minus">
         <b>Плохо: зависимость создаётся внутри</b>
-        `new RedisClient(...)` прямо в сервисе. Нельзя подменить в тесте, конфигурация
-        размазана, связанность жёсткая.
+        <code>new RedisClient(...)</code> прямо в сервисе. Нельзя подменить в тесте,
+        конфигурация размазана, связанность жёсткая.
       </div>
       <div class="plus">
         <b>Хорошо: зависимость приходит снаружи</b>
@@ -296,7 +581,7 @@ final class VideoService
     <h3>Контейнер</h3>
     <p><strong>DI-контейнер</strong> — это фабрика, которая знает, как собрать объект:
     какой класс подставить под интерфейс, какие у него зависимости, создавать один раз
-    или каждый раз новый. В Laravel это service providers, в Symfony — `services.yaml`
+    или каждый раз новый. В Laravel это service providers, в Symfony — <code>services.yaml</code>
     с autowire.</p>
 
 <pre class="cmd">// Laravel: интерфейс → реализация
@@ -309,9 +594,9 @@ $this-&gt;app-&gt;bind(Cache::class, RedisCache::class);
 
     <h3>Чем DI лучше Service Locator</h3>
     <p><strong>Service Locator</strong> — класс сам достаёт зависимости из глобального
-    контейнера: `app(Cache::class)`. Зависимости спрятаны внутри, по конструктору не видно,
-    что нужно классу. В тестах приходится поднимать весь контейнер, а замена одной
-    зависимости может неожиданно сломать другую.</p>
+    контейнера: <code>app(Cache::class)</code>. Зависимости спрятаны внутри, по конструктору
+    не видно, что нужно классу. В тестах приходится поднимать весь контейнер, а замена
+    одной зависимости может неожиданно сломать другую.</p>
 
 <pre class="cmd">// Service Locator: зависимость скрыта
 final class Report
@@ -337,7 +622,7 @@ final class Report
 
 <section id="toggles">
   <div class="wrap">
-    <h2><span class="badge">5</span> Feature toggles: включать без деплоя</h2>
+    <h2><span class="badge">7</span> Feature toggles: включать без деплоя</h2>
 
     <p><strong>Feature toggle</strong> — переключатель, который включает или выключает
     поведение без нового релиза. Это страховка: код уже в проде, но новая функция
@@ -363,12 +648,12 @@ final class Report
 
 return $this-&gt;oldPlayer-&gt;handle($request);</pre>
 
-    <h3>Как не превратить toggle в вечный `if`</h3>
+    <h3>Как не превратить toggle в вечный <code>if</code></h3>
     <ol>
       <li><strong>У каждого переключателя есть владелец и дата удаления.</strong> Записывай
       их рядом с флагом или в задаче.</li>
       <li><strong>Release toggle удаляют после раскатки.</strong> Код новой ветки становится
-      основным, старый удаляется. Иначе через год никто не помнит, зачем `if`.</li>
+      основным, старый удаляется. Иначе через год никто не помнит, зачем <code>if</code>.</li>
       <li><strong>Не вкладывай toggle в toggle.</strong> Два-три уровня условий — и
       поведение уже невозможно проверить.</li>
       <li><strong>Тестируй оба состояния.</strong> Выключенная ветка — тоже продакшен-код.
@@ -386,9 +671,96 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
   </div>
 </section>
 
+<section id="anti">
+  <div class="wrap">
+    <h2><span class="badge">8</span> Антипаттерны: как выглядит плохое решение</h2>
+
+    <p>Антипаттерн — повторяющееся решение, которое кажется удобным, но создаёт проблемы.
+    Его полезно узнавать в лицо: на интервью часто просят «приведи пример плохого кода,
+    который ты встречал» и «что с ним сделал».</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Антипаттерн</th><th>Как выглядит</th><th>Чем плохо и что делать</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>God Object</strong><br><span class="expand">божественный объект</span></td>
+            <td>Класс на две тысячи строк умеет всё: считает, сохраняет, шлёт письма
+            и форматирует ответ. Любое изменение задевает всех.</td>
+            <td>Разделить по ответственностям: домен, доступ к данным, уведомления,
+            представление. Начинать с самой жирной группы методов.</td>
+          </tr>
+          <tr>
+            <td><strong>Golden Hammer</strong><br><span class="expand">золотой молоток</span></td>
+            <td>Всё решается одним инструментом: Redis вместо любой структуры данных,
+            наследование вместо композиции, один общий сервис на все случаи.</td>
+            <td>Выбирать по задаче, а не по привычке. Спрашивать «какое свойство
+            важно: скорость, память, простота?».</td>
+          </tr>
+          <tr>
+            <td><strong>Premature Abstraction</strong><br><span class="expand">преждевременная абстракция</span></td>
+            <td>Интерфейс, фабрика и стратегия для одного класса, который пока не
+            планирует меняться.</td>
+            <td>Правило трёх: первый раз — просто, второй — терпим дублирование,
+            третий — обобщаем.</td>
+          </tr>
+          <tr>
+            <td><strong>Service Locator</strong><br><span class="expand">локатор служб</span></td>
+            <td>Класс сам достаёт зависимости из контейнера внутри метода:
+            <code>app(Cache::class)</code>.</td>
+            <td>Передавать зависимости в конструктор. Тогда связи видны и тест не требует
+            весь контейнер.</td>
+          </tr>
+          <tr>
+            <td><strong>Copy-Paste Programming</strong><br><span class="expand">копирование кода</span></td>
+            <td>Один и тот же блок продублирован в пяти местах, при исправлении
+            забывают про два.</td>
+            <td>Выносить общее после третьего повторения, а не после первого. Покрыть
+            тестом перед выносом.</td>
+          </tr>
+          <tr>
+            <td><strong>Magic Numbers and Strings</strong><br><span class="expand">магические числа и строки</span></td>
+            <td><code>if ($status === 'act')</code>, <code>sleep(86400)</code>,
+            <code>$ttl = 2592000</code> — смысл известен только автору.</td>
+            <td>Константы, enum, именованные аргументы. Число должно объяснять себя само.</td>
+          </tr>
+          <tr>
+            <td><strong>Big Ball of Mud</strong><br><span class="expand">большой грязный шар</span></td>
+            <td>В системе нет границ: любой код вызывает любой, слои перемешаны,
+            непонятно, где заканчивается домен.</td>
+            <td>Не переписывать всё сразу: выделять модули по одному и отрезать связи
+            постепенно, по шагам.</td>
+          </tr>
+          <tr>
+            <td><strong>Lava Flow</strong><br><span class="expand">застывшая лава</span></td>
+            <td>Мёртвый код и «временные» обходные пути, которые боятся удалить:
+            «а вдруг используется».</td>
+            <td>Удалять под тестами и контролем версий. Неиспользуемый код — это не
+            страховка, а стоимость поддержки.</td>
+          </tr>
+          <tr>
+            <td><strong>Anemic Domain Model</strong><br><span class="expand">анемичная модель</span></td>
+            <td>Сущности — только мешки с геттерами и сеттерами, а все правила живут
+            в сервисах.</td>
+            <td>Переносить инварианты в сущности и value object. Подробнее —
+            <a href="DDDCleanArchitecture.html#mistakes">частые ошибки DDD</a>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Как отвечать на интервью.</strong> «Встречал God Object в сервисе заказов:
+      один класс на 1800 строк. Разделил на три — расчёт, доступ к данным, уведомления —
+      и покрыл тестами до переноса. Отдельно завёл правило: не выносить общее, пока
+      не появился третий потребитель».
+    </div>
+  </div>
+</section>
+
 <section id="balance">
   <div class="wrap">
-    <h2><span class="badge">6</span> Баланс переиспользования и сложности</h2>
+    <h2><span class="badge">9</span> Баланс переиспользования и сложности</h2>
 
     <p>Переиспользование звучит как добро, но у него есть цена: <strong>связность</strong>.
     Общая библиотека связывает все проекты, которые её используют. Изменение в одном
@@ -411,7 +783,7 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
     <ul>
       <li><strong>Правило трёх.</strong> Первый раз — пиши просто. Второй — терпи дублирование.
       Третий — выделяй общее. До третьего случая ещё неизвестно, что именно общее.</li>
-      <li><strong>YAGNI.</strong> «You aren't gonna need it»: не строь механизм под
+      <li><strong>YAGNI.</strong> «You aren't gonna need it»: не строй механизм под
       гипотетическое требование. Требование изменится раньше, чем механизм пригодится.</li>
       <li><strong>Композиция вместо наследования.</strong> Наследование жёстко связывает
       классы и плохо переносит изменение иерархии. Композиция собирает поведение из
@@ -444,18 +816,45 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
           <tr><th>Термин</th><th>Расшифровка</th><th>По-русски</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>API</strong></td><td>Application Programming Interface</td><td>программный интерфейс: методы, через которые сервисы общаются</td></tr>
-          <tr><td><strong>cache</strong></td><td>cache</td><td>кэш: временное хранилище для ускорения</td></tr>
-          <tr><td><strong>CDN</strong></td><td>Content Delivery Network</td><td>сеть доставки контента: серверы ближе к пользователю</td></tr>
-          <tr><td><strong>DASH</strong></td><td>Dynamic Adaptive Streaming over HTTP</td><td>адаптивный стриминг через HTTP</td></tr>
+          <tr><td><strong>Abstract Factory</strong></td><td>abstract factory</td><td>фабрика фабрик: создаёт семейства совместимых объектов</td></tr>
+          <tr><td><strong>Adapter</strong></td><td>adapter (wrapper)</td><td>адаптер: переводит один интерфейс в другой</td></tr>
+          <tr><td><strong>Anemic Domain Model</strong></td><td>anemic domain model</td><td>анемичная модель: данные в сущностях, поведение в сервисах — антипаттерн</td></tr>
+          <tr><td><strong>Big Ball of Mud</strong></td><td>big ball of mud</td><td>«большой грязный шар»: система без границ и структуры</td></tr>
+          <tr><td><strong>Bridge</strong></td><td>bridge</td><td>мост: разделяет абстракцию и реализацию, чтобы менять их независимо</td></tr>
+          <tr><td><strong>Builder</strong></td><td>builder</td><td>строитель: пошаговая сборка сложного объекта</td></tr>
+          <tr><td><strong>Chain of Responsibility</strong></td><td>chain of responsibility</td><td>цепочка обязанностей: обработчики передают запрос дальше</td></tr>
+          <tr><td><strong>Command</strong></td><td>command</td><td>команда: действие как объект — можно отложить, поставить в очередь, отменить</td></tr>
+          <tr><td><strong>Composite</strong></td><td>composite</td><td>композиция: дерево объектов с единым интерфейсом</td></tr>
+          <tr><td><strong>Decorator</strong></td><td>decorator (wrapper)</td><td>декоратор: добавляет поведение слоями, не меняя класс</td></tr>
           <tr><td><strong>DI</strong></td><td>Dependency Injection</td><td>внедрение зависимостей: объект получает зависимости снаружи</td></tr>
+          <tr><td><strong>DTO</strong></td><td>Data Transfer Object</td><td>объект переноса данных: только данные, без поведения</td></tr>
+          <tr><td><strong>Facade</strong></td><td>facade</td><td>фасад: простой интерфейс к сложной подсистеме</td></tr>
+          <tr><td><strong>Factory Method</strong></td><td>factory method</td><td>фабричный метод: создание объекта по типу в одном месте</td></tr>
           <tr><td><strong>Feature Toggle</strong></td><td>feature toggle</td><td>переключатель функции без релиза</td></tr>
+          <tr><td><strong>Flyweight</strong></td><td>flyweight</td><td>приспособленец: общие данные вынесены наружу ради экономии памяти</td></tr>
+          <tr><td><strong>God Object</strong></td><td>god object</td><td>божественный объект: класс, который знает и делает всё</td></tr>
           <tr><td><strong>GoF</strong></td><td>Gang of Four</td><td>«банда четырёх»: авторы классических паттернов проектирования</td></tr>
-          <tr><td><strong>HLS</strong></td><td>HTTP Live Streaming</td><td>протокол потокового видео через HTTP-сегменты</td></tr>
+          <tr><td><strong>Golden Hammer</strong></td><td>golden hammer</td><td>золотой молоток: один инструмент на все задачи</td></tr>
           <tr><td><strong>IoC</strong></td><td>Inversion of Control</td><td>инверсия управления: создание зависимостей вынесено наружу</td></tr>
-          <tr><td><strong>TTL</strong></td><td>Time To Live</td><td>время жизни: сколько данных живут в кэше или сообщении</td></tr>
+          <tr><td><strong>Iterator</strong></td><td>iterator</td><td>итератор: последовательный обход коллекции без знания её устройства</td></tr>
+          <tr><td><strong>Lava Flow</strong></td><td>lava flow</td><td>застывшая лава: мёртвый код, который боятся удалить</td></tr>
+          <tr><td><strong>Mediator</strong></td><td>mediator</td><td>посредник: объекты общаются через одного посредника</td></tr>
+          <tr><td><strong>Memento</strong></td><td>memento</td><td>снимок: сохранение состояния для отката</td></tr>
+          <tr><td><strong>Observer</strong></td><td>observer</td><td>наблюдатель: подписчики получают уведомления об изменениях</td></tr>
+          <tr><td><strong>Premature Abstraction</strong></td><td>premature abstraction</td><td>преждевременная абстракция: обобщение до появления второго потребителя</td></tr>
+          <tr><td><strong>Prototype</strong></td><td>prototype</td><td>прототип: копирование готового объекта вместо создания с нуля</td></tr>
+          <tr><td><strong>Proxy</strong></td><td>proxy</td><td>заместитель: тот же интерфейс плюс контроль доступа, кэш или ленивая загрузка</td></tr>
+          <tr><td><strong>Repository</strong></td><td>repository</td><td>репозиторий: доступ к коллекции сущностей, скрывает хранилище</td></tr>
+          <tr><td><strong>Service Layer</strong></td><td>service layer</td><td>слой сервисов: сценарии приложения поверх домена</td></tr>
+          <tr><td><strong>Service Locator</strong></td><td>service locator</td><td>локатор служб: объект сам достаёт зависимости из контейнера — антипаттерн</td></tr>
+          <tr><td><strong>Singleton</strong></td><td>singleton</td><td>одиночка: единственный экземпляр класса и глобальная точка доступа</td></tr>
+          <tr><td><strong>State</strong></td><td>state</td><td>состояние: поведение зависит от состояния, переходы явные</td></tr>
+          <tr><td><strong>Strategy</strong></td><td>strategy</td><td>стратегия: подменяемая реализация одного действия</td></tr>
+          <tr><td><strong>Template Method</strong></td><td>template method</td><td>шаблонный метод: базовый класс задаёт скелет, наследники — шаги</td></tr>
+          <tr><td><strong>Unit of Work</strong></td><td>unit of work</td><td>единица работы: изменения собираются и фиксируются одной транзакцией</td></tr>
+          <tr><td><strong>Value Object</strong></td><td>value object</td><td>объект-значение: неизменяемый, сравнивается по значению</td></tr>
+          <tr><td><strong>Visitor</strong></td><td>visitor</td><td>посетитель: новая операция над структурой без изменения её классов</td></tr>
           <tr><td><strong>YAGNI</strong></td><td>You Aren't Gonna Need It</td><td>«вам это не понадобится»: не строить под гипотетическое требование</td></tr>
-          <tr><td><strong>YAML</strong></td><td>YAML Ain't Markup Language</td><td>человекочитаемый формат конфигурации</td></tr>
         </tbody>
       </table>
     </div>
@@ -465,7 +864,7 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
 
 <section id="check">
   <div class="wrap">
-    <h2><span class="badge">7</span> Вопросы и самопроверка</h2>
+    <h2><span class="badge">10</span> Вопросы и самопроверка</h2>
 
     <p class="sub">
       У каждого вопроса два ответа: <strong>модельный</strong> — структура и формулировки
@@ -473,12 +872,25 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
     </p>
 
     <div class="qa">
-      <div class="q"><span class="num">01</span><span>ООП или ФП: где что уместно в PHP-микросервисе?</span></div>
+      <div class="q"><span class="num">01</span><span>Что такое паттерн и чем он отличается от алгоритма?</span></div>
+      <p class="a">«Паттерн — это именованное решение повторяющейся задачи проектирования:
+      схема связей классов и объектов, а не последовательность шагов. Алгоритм говорит,
+      как вычислить результат; паттерн — как организовать код. У паттерна всегда есть
+      последствия: что станет проще и чем придётся заплатить».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Алгоритм — рецепт вычисления, паттерн — схема, как разложить код, чтобы его
+        было удобно менять.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>ООП или ФП: где что уместно в PHP-микросервисе?</span></div>
       <p class="a">«ООП — для предметной области, сущностей и полиморфизма: заказ, подписка,
       разные реализации за интерфейсом. ФП — для преобразований данных, расчётов и
-      валидации: чистые функции, `array_map`, композиция. В PHP они сочетаются: сервис —
-      объект, его шаги внутри — чистые функции. Главный критерий — где меньше скрытого
-      состояния и проще тестировать».</p>
+      валидации: чистые функции, <code>array_map</code>, композиция. В PHP они сочетаются:
+      сервис — объект, его шаги внутри — чистые функции. Главный критерий — где меньше
+      скрытого состояния и проще тестировать».</p>
       <div class="own">
         <span class="own-tag">Своими словами</span>
         <p>ООП — про «кто» и «что умеет», ФП — про «как преобразовать данные». Смешивать
@@ -487,7 +899,7 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
     </div>
 
     <div class="qa">
-      <div class="q"><span class="num">02</span><span>Чем DI отличается от Service Locator и почему второго избегают?</span></div>
+      <div class="q"><span class="num">03</span><span>Чем DI отличается от Service Locator и почему второго избегают?</span></div>
       <p class="a">«DI передаёт зависимости явно, обычно через конструктор: по сигнатуре
       видно, что нужно классу. Service Locator достаёт их из глобального контейнера внутри
       метода: зависимости скрыты, тест требует весь контейнер, замена одной может сломать
@@ -500,12 +912,13 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
     </div>
 
     <div class="qa">
-      <div class="q"><span class="num">03</span><span>Какие паттерны GoF ты используешь и зачем?</span></div>
+      <div class="q"><span class="num">04</span><span>Какие паттерны GoF ты используешь и зачем?</span></div>
       <p class="a">«Strategy — когда несколько вариантов одного действия, например тарификация
       или выбор транскодера. Adapter — чтобы изолировать чужой API за своим интерфейсом.
       Decorator — для логирования, кэша и метрик без правки основного класса. Observer —
-      для доменных событий. Factory — чтобы `new` жил в одном месте. Остальные применяю
-      по необходимости, а не для коллекции».</p>
+      для доменных событий. Factory Method — чтобы <code>new</code> жил в одном месте.
+      Repository — чтобы домен не знал про SQL. Остальные применяю по необходимости,
+      а не для коллекции».</p>
       <div class="own">
         <span class="own-tag">Своими словами</span>
         <p>Паттерн — это ответ на конкретную боль: много вариантов, чужой API, сквозная
@@ -514,7 +927,7 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
     </div>
 
     <div class="qa">
-      <div class="q"><span class="num">04</span><span>Как не превратить feature toggle в вечный `if`?</span></div>
+      <div class="q"><span class="num">05</span><span>Как не превратить feature toggle в вечный <code>if</code>?</span></div>
       <p class="a">«У флага есть владелец и дата удаления. Release toggle удаляется сразу
       после раскатки: новая ветка становится основной, старая вычищается. Не вкладываю
       флаги друг в друга, тестирую оба состояния и логирую вариант. Постоянные настройки
@@ -527,7 +940,7 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
     </div>
 
     <div class="qa">
-      <div class="q"><span class="num">05</span><span>Когда абстракция вредит?</span></div>
+      <div class="q"><span class="num">06</span><span>Когда абстракция вредит?</span></div>
       <p class="a">«Когда введена до появления второго реального потребителя и добавляет
       слой, который не окупается. Тогда изменение становится дороже: нужно пройти через
       интерфейс, фабрику и конфиг, чтобы поменять одну строку. До третьего случая
@@ -540,21 +953,66 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
     </div>
 
     <div class="qa">
-      <div class="q"><span class="num">06</span><span>Наследование или композиция?</span></div>
-      <p class="a">«По умолчанию композиция: класс собирает поведение из независимых частей,
-      и замена одной части не ломает иерархию. Наследование уместно, когда есть настоящая
-      связь «является» и общий контракт с шаблонными шагами. Но глубокая иерархия быстро
-      становится хрупкой: изменение базового класса задевает всех наследников».</p>
+      <div class="q"><span class="num">07</span><span>Чем паттерн отличается от библиотеки и фреймворка?</span></div>
+      <p class="a">«Паттерн — это описание схемы, а не код: его нельзя подключить
+      в <code>composer.json</code>. Библиотеку вызываем мы, фреймворк вызывает нас —
+      это инверсия управления. Паттерн же объясняет, как организовать связи, и может
+      применяться и внутри библиотеки, и внутри фреймворка. Один и тот же паттерн
+      реализуется по-разному в Laravel и Symfony».</p>
       <div class="own">
         <span class="own-tag">Своими словами</span>
-        <p>Композиция — «у меня есть двигатель», наследование — «я и есть двигатель».
-        Первое легче заменить.</p>
+        <p>Библиотека — готовый инструмент, фреймворк — каркас, паттерн — чертёж,
+        по которому собирают и то, и другое.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">08</span><span>Что такое антипаттерн? Назови два и как их лечить.</span></div>
+      <p class="a">«Антипаттерн — повторяющееся плохое решение, которое экономит время
+      сейчас и создаёт долг потом. God Object — класс, который делает всё: разбиваю по
+      ответственностям и покрываю тестами до переноса. Service Locator — скрытые
+      зависимости: перевожу на DI через конструктор. Ещё часто встречаются копирование
+      кода и магические числа: выношу после третьего повторения, заменяю константами
+      и enum».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Это «так принято», от которого потом больно. Лечится не героизмом, а
+        маленькими шагами под тестами.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">09</span><span>Strategy, State и обычный полиморфизм — в чём разница?</span></div>
+      <p class="a">«Strategy — про выбор алгоритма снаружи: контекст получает реализацию
+      и не знает, какая она. State — про поведение, которое зависит от внутреннего
+      состояния, и переходы между состояниями заданы явно; состояние само может
+      инициировать переход. Обычный полиморфизм — это механизм языка, на котором
+      строятся оба паттерна. Если поведение не меняется во время жизни объекта,
+      достаточно полиморфизма без паттерна».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Strategy выбирают снаружи, State меняется изнутри. Полиморфизм — это просто
+        «один интерфейс, разные классы».</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">10</span><span>Почему Singleton считают спорным и чем его заменить?</span></div>
+      <p class="a">«Singleton смешивает две вещи: гарантию единственного экземпляра
+      и глобальную точку доступа. Из-за второй появляются скрытые зависимости и сложности
+      в тестах: состояние переживает тест, подменить реализацию трудно. Обычно достаточно
+      создать один экземпляр в DI-контейнере и передавать его через конструктор —
+      единственность остаётся, глобального доступа нет».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Один экземпляр — нормально. Плохо, когда до него можно дотянуться откуда
+        угодно и незаметно от всех.</p>
       </div>
     </div>
 
     <p class="sub" style="margin:24px 0 14px">
       Ответь вслух, не подглядывая.
-      <span class="progress" id="checkProgress">0 / 5</span>
+      <span class="progress" id="checkProgress">0 / 8</span>
     </p>
 
     <ul class="checklist">
@@ -563,6 +1021,9 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
       <li><input type="checkbox" class="check-item" id="pat3" data-id="pat3"><label for="pat3">Чем DI отличается от Service Locator?</label></li>
       <li><input type="checkbox" class="check-item" id="pat4" data-id="pat4"><label for="pat4">Какой жизненный цикл у feature toggle и когда его удалять?</label></li>
       <li><input type="checkbox" class="check-item" id="pat5" data-id="pat5"><label for="pat5">Когда абстракция вредит и что такое правило трёх?</label></li>
+      <li><input type="checkbox" class="check-item" id="pat6" data-id="pat6"><label for="pat6">Объясни, чем паттерн отличается от алгоритма, библиотеки и фреймворка</label></li>
+      <li><input type="checkbox" class="check-item" id="pat7" data-id="pat7"><label for="pat7">Назови три антипаттерна и по одному способу лечения</label></li>
+      <li><input type="checkbox" class="check-item" id="pat8" data-id="pat8"><label for="pat8">Подбери паттерн к трём симптомам из таблицы выбора</label></li>
     </ul>
 
     <div class="callout">
@@ -578,6 +1039,7 @@ return $this-&gt;oldPlayer-&gt;handle($request);</pre>
 <footer>
   <div class="wrap">
     Компетенция «Паттерны разработки» ·
+    <a href="PatternsCatalog.html">Каталог паттернов с кодом</a> ·
     <a href="Algorithms.html">Структуры данных и алгоритмы</a> ·
     <a href="QualityAssurance.html">Обеспечение качества</a> ·
     <a href="Glossary.html">Словарь</a> · <a href="index.html">Главная</a> ·

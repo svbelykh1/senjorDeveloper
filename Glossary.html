@@ -124,28 +124,67 @@
         <thead><tr><th>Термин</th><th>Расшифровка</th><th>По-русски</th></tr></thead>
         <tbody>
           <tr><td><strong>2PC</strong></td><td>Two-Phase Commit</td><td>двухфазная фиксация: координатор и блокировки участников</td></tr>
+          <tr><td><strong>Abstract Factory</strong></td><td>abstract factory</td><td>фабрика фабрик: создаёт семейства совместимых объектов</td></tr>
+          <tr><td><strong>Adapter</strong></td><td>adapter (wrapper)</td><td>адаптер: переводит один интерфейс в другой</td></tr>
+          <tr><td><strong>Anemic Domain Model</strong></td><td>anemic domain model</td><td>анемичная модель: данные в сущностях, поведение в сервисах — антипаттерн</td></tr>
+          <tr><td><strong>Antipattern</strong></td><td>anti-pattern</td><td>антипаттерн: повторяющееся плохое решение</td></tr>
           <tr><td><strong>Backpressure</strong></td><td>backpressure</td><td>обратное давление: замедление производителя под нагрузкой</td></tr>
+          <tr><td><strong>Big Ball of Mud</strong></td><td>big ball of mud</td><td>«большой грязный шар»: система без границ и структуры</td></tr>
+          <tr><td><strong>Bridge</strong></td><td>bridge</td><td>мост: разделяет абстракцию и реализацию, чтобы менять их независимо</td></tr>
+          <tr><td><strong>Builder</strong></td><td>builder</td><td>строитель: пошаговая сборка сложного объекта</td></tr>
           <tr><td><strong>Bulkhead</strong></td><td>bulkhead</td><td>изоляция пулов ресурсов по зависимостям</td></tr>
+          <tr><td><strong>Chain of Responsibility</strong></td><td>chain of responsibility</td><td>цепочка обязанностей: обработчики передают запрос дальше</td></tr>
           <tr><td><strong>Circuit Breaker</strong></td><td>circuit breaker</td><td>предохранитель: перестаёт вызывать упавшую зависимость</td></tr>
+          <tr><td><strong>Command</strong></td><td>command</td><td>команда: действие как объект — можно отложить, поставить в очередь, отменить</td></tr>
+          <tr><td><strong>Composite</strong></td><td>composite</td><td>композиция: дерево объектов с единым интерфейсом</td></tr>
           <tr><td><strong>CQRS</strong></td><td>Command Query Responsibility Segregation</td><td>разделение команд (запись) и запросов (чтение)</td></tr>
           <tr><td><strong>DDD</strong></td><td>Domain-Driven Design</td><td>предметно-ориентированное проектирование: модель вокруг бизнес-домена</td></tr>
+          <tr><td><strong>Decorator</strong></td><td>decorator (wrapper)</td><td>декоратор: добавляет поведение слоями, не меняя класс</td></tr>
           <tr><td><strong>DI</strong></td><td>Dependency Injection</td><td>внедрение зависимостей: объект получает зависимости снаружи</td></tr>
+          <tr><td><strong>DTO</strong></td><td>Data Transfer Object</td><td>объект переноса данных: только данные, без поведения</td></tr>
           <tr><td><strong>Event Sourcing</strong></td><td>event sourcing</td><td>хранение состояния как последовательности событий</td></tr>
+          <tr><td><strong>Facade</strong></td><td>facade</td><td>фасад: простой интерфейс к сложной подсистеме</td></tr>
+          <tr><td><strong>Factory Method</strong></td><td>factory method</td><td>фабричный метод: создание объекта по типу в одном месте</td></tr>
           <tr><td><strong>Feature Toggle</strong></td><td>feature toggle</td><td>переключатель функции без релиза</td></tr>
+          <tr><td><strong>Flyweight</strong></td><td>flyweight</td><td>приспособленец: общие данные вынесены наружу ради экономии памяти</td></tr>
           <tr><td><strong>FP</strong></td><td>Functional Programming</td><td>функциональное программирование</td></tr>
+          <tr><td><strong>God Object</strong></td><td>god object</td><td>божественный объект: класс, который знает и делает всё</td></tr>
           <tr><td><strong>GoF</strong></td><td>Gang of Four</td><td>«банда четырёх»: авторы классических паттернов проектирования</td></tr>
+          <tr><td><strong>Golden Hammer</strong></td><td>golden hammer</td><td>золотой молоток: один инструмент на все задачи</td></tr>
           <tr><td><strong>Graceful shutdown</strong></td><td>graceful shutdown</td><td>корректное завершение: доработать текущие запросы</td></tr>
           <tr><td><strong>HOF</strong></td><td>Higher-Order Function</td><td>функция высшего порядка: принимает или возвращает функцию</td></tr>
           <tr><td><strong>IoC</strong></td><td>Inversion of Control</td><td>инверсия управления: создание зависимостей вынесено наружу</td></tr>
+          <tr><td><strong>Iterator</strong></td><td>iterator</td><td>итератор: последовательный обход коллекции без знания её устройства</td></tr>
+          <tr><td><strong>Lava Flow</strong></td><td>lava flow</td><td>застывшая лава: мёртвый код, который боятся удалить</td></tr>
+          <tr><td><strong>Mediator</strong></td><td>mediator</td><td>посредник: объекты общаются через одного посредника</td></tr>
+          <tr><td><strong>Memento</strong></td><td>memento</td><td>снимок: сохранение состояния для отката</td></tr>
           <tr><td><strong>Microkernel</strong></td><td>microkernel / plugin architecture</td><td>ядро с расширениями-плагинами</td></tr>
           <tr><td><strong>MVC</strong></td><td>Model-View-Controller</td><td>модель — представление — контроллер</td></tr>
           <tr><td><strong>MVP</strong></td><td>Model-View-Presenter (или Minimum Viable Product)</td><td>в архитектуре — модель — представление — презентер; в продукте — минимально жизнеспособный продукт</td></tr>
           <tr><td><strong>MVVM</strong></td><td>Model-View-ViewModel</td><td>модель — представление — модель представления</td></tr>
+          <tr><td><strong>Null Object</strong></td><td>null object</td><td>нулевой объект: замена null объектом с безопасным поведением</td></tr>
+          <tr><td><strong>Observer</strong></td><td>observer</td><td>наблюдатель: подписчики получают уведомления об изменениях</td></tr>
           <tr><td><strong>OOP</strong></td><td>Object-Oriented Programming</td><td>объектно-ориентированное программирование</td></tr>
+          <tr><td><strong>ORM</strong></td><td>Object-Relational Mapping</td><td>объектно-реляционное отображение: библиотека, связывающая объекты и таблицы</td></tr>
+          <tr><td><strong>Premature Abstraction</strong></td><td>premature abstraction</td><td>преждевременная абстракция: обобщение до появления второго потребителя</td></tr>
+          <tr><td><strong>Prototype</strong></td><td>prototype</td><td>прототип: копирование готового объекта вместо создания с нуля</td></tr>
+          <tr><td><strong>Proxy</strong></td><td>proxy</td><td>заместитель: тот же интерфейс плюс контроль доступа, кэш или ленивая загрузка</td></tr>
           <tr><td><strong>Pub-Sub</strong></td><td>Publish-Subscribe</td><td>издатель — подписчик: издатель не знает потребителей</td></tr>
           <tr><td><strong>Rate limiting</strong></td><td>rate limiting</td><td>ограничение частоты запросов</td></tr>
+          <tr><td><strong>Repository</strong></td><td>repository</td><td>репозиторий: доступ к коллекции сущностей, скрывает хранилище</td></tr>
+          <tr><td><strong>Retry</strong></td><td>retry</td><td>повтор запроса после временной ошибки, обычно с паузой</td></tr>
           <tr><td><strong>Saga</strong></td><td>saga</td><td>распределённая транзакция из шагов с компенсациями</td></tr>
+          <tr><td><strong>Service Layer</strong></td><td>service layer</td><td>слой сервисов: сценарии приложения поверх домена</td></tr>
+          <tr><td><strong>Service Locator</strong></td><td>service locator</td><td>локатор служб: объект сам достаёт зависимости из контейнера — антипаттерн</td></tr>
+          <tr><td><strong>Singleton</strong></td><td>singleton</td><td>одиночка: единственный экземпляр класса и глобальная точка доступа</td></tr>
           <tr><td><strong>SOLID</strong></td><td>five design principles</td><td>пять принципов объектного дизайна</td></tr>
+          <tr><td><strong>Specification</strong></td><td>specification</td><td>спецификация: правило отбора как объект, который можно комбинировать</td></tr>
+          <tr><td><strong>State</strong></td><td>state</td><td>состояние: поведение зависит от состояния, переходы явные</td></tr>
+          <tr><td><strong>Strategy</strong></td><td>strategy</td><td>стратегия: подменяемая реализация одного действия</td></tr>
+          <tr><td><strong>Template Method</strong></td><td>template method</td><td>шаблонный метод: базовый класс задаёт скелет, наследники — шаги</td></tr>
+          <tr><td><strong>Unit of Work</strong></td><td>unit of work</td><td>единица работы: изменения собираются и фиксируются одной транзакцией</td></tr>
+          <tr><td><strong>Value Object</strong></td><td>value object</td><td>объект-значение: неизменяемый, сравнивается по значению</td></tr>
+          <tr><td><strong>Visitor</strong></td><td>visitor</td><td>посетитель: новая операция над структурой без изменения её классов</td></tr>
           <tr><td><strong>YAGNI</strong></td><td>You Aren't Gonna Need It</td><td>«вам это не понадобится»: не строить под гипотетическое требование</td></tr>
         </tbody>
       </table>

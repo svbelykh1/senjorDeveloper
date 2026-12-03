@@ -78,7 +78,8 @@ TechDocumentation.html Неделя 1: README, ADR, runbook, OpenAPI
 QualityAssurance.html Неделя 2: тесты, нагрузка, SonarQube, CI/CD
 Algorithms.html        Блок 4: сложность, структуры, B+tree, память
 AlgorithmsPractice.html Блок 4: задачи с кодом, LRU, rate limiter, профилирование
-Patterns.html          Блок 5: ООП vs ФП, GoF, DI, feature toggles
+Patterns.html          Блок 5: паттерны, виды, антипаттерны, ООП vs ФП, DI
+PatternsCatalog.html   Блок 5: каталог 29 паттернов с кодом на PHP
 LegacyScenarios.html   Неделя 3: legacy и сложные сценарии
 AIQuality.html         Неделя 3: ИИ в процессах качества
 RAGPrompting.html      Неделя 3: RAG и Chain-of-Thought
