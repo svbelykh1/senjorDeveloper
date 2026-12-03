@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Алгоритмы на практике — задачи, код и профилирование</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Компетенция 4 · Практика: задачи и код</p>
+    <h1>Алгоритмы на практике — задачи, код и профилирование</h1>
+    <p class="lead">
+      Как решать задачу на интервью, а не вспоминать ответ: разбор типовых задач на PHP,
+      LRU-кэш за O(1), rate limiter на Redis и профилирование сервиса. Каждая задача —
+      от наивного решения к оптимальному, с оценкой сложности и объяснением.
+    </p>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="home" href="index.html" aria-label="На главную" title="Главная">⌂</a>
+    <a class="back" href="planSenjor.html">← К плану</a>
+    <ul>
+      <li><a href="#howto">Как решать</a></li>
+      <li><a href="#tasks">Задачи</a></li>
+      <li><a href="#lru">LRU</a></li>
+      <li><a href="#ratelimit">Rate limiter</a></li>
+      <li><a href="#profile">Профилирование</a></li>
+      <li><a href="Algorithms.html">Теория</a></li>
+      <li><a href="#check">Проверка</a></li>
+      <li><a href="Glossary.html">Словарь</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">
+      <span class="ico" id="themeIcon">☾</span><span id="themeLabel">Тёмная</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<section id="howto">
+  <div class="wrap">
+    <h2><span class="badge">1</span> Как решать задачу на интервью</h2>
+
+    <p>Интервьюер проверяет не «знаешь ли ты ответ», а <strong>как ты думаешь</strong>.
+    Поэтому правильный порядок важнее скорости: сначала понять задачу, потом написать
+    наивное решение, потом улучшить.</p>
+
+    <ol>
+      <li><strong>Уточни условие.</strong> Размер входа, диапазон значений, есть ли
+      отрицательные числа, можно ли менять исходный массив, что вернуть при пустом входе.
+      Это не формальность: половина задач ломается на краевых случаях.</li>
+      <li><strong>Приведи пример.</strong> Один обычный и один краевой: пустой массив,
+      один элемент, все одинаковые, очень большое значение.</li>
+      <li><strong>Скажи наивное решение.</strong> «Переберу все пары за O(n²)». Это
+      показывает, что ты умеешь решать вообще, и даёт базу для сравнения.</li>
+      <li><strong>Оцени сложность.</strong> Время и память. Назови узкое место.</li>
+      <li><strong>Улучши.</strong> Хеш-таблица, два указателя, окно, куча — выбери
+      инструмент под узкое место.</li>
+      <li><strong>Напиши код.</strong> Простой и читаемый. Имена переменных важнее
+      «оптимизаций» в одну строку.</li>
+      <li><strong>Проверь на примерах.</strong> Прогони вслух по краевому случаю и назови
+      сложность финального решения.</li>
+    </ol>
+
+    <div class="callout">
+      <strong>Что оценивают.</strong> Понимание задачи, ход рассуждения, корректность,
+      сложность, краевые случаи и качество кода. Молчаливое написание кода без объяснений
+      обычно оценивают ниже, даже если ответ верный.
+    </div>
+  </div>
+</section>
+
+<section id="tasks">
+  <div class="wrap">
+    <h2><span class="badge">2</span> Типовые задачи с кодом на PHP</h2>
+
+    <p>Ниже — задачи, которые чаще всего дают на backend-интервью. Для каждой: наивный
+    подход, оптимальный, сложность и что именно проверяют.</p>
+
+    <h3>Задача 1. Two Sum — найти пару с заданной суммой</h3>
+    <p><strong>Условие.</strong> Дан массив чисел и цель. Вернуть индексы двух чисел,
+    которые в сумме дают цель. Ровно одно решение, один элемент использовать дважды нельзя.</p>
+
+    <p><strong>Наивно.</strong> Два вложенных цикла, проверяем все пары: O(n²) времени,
+    O(1) памяти.</p>
+
+    <p><strong>Оптимально.</strong> Идём по массиву и храним в хеш-таблице «значение →
+    индекс». Для текущего числа проверяем, есть ли уже <code>target - n</code>.</p>
+
+<pre class="cmd">function twoSum(array $nums, int $target): array
+{
+    $seen = [];   // значение → индекс
+
+    foreach ($nums as $i => $n) {
+        $need = $target - $n;
+
+        if (array_key_exists($need, $seen)) {
+            return [$seen[$need], $i];
+        }
+
+        $seen[$n] = $i;
+    }
+
+    return [];
+}</pre>
+
+    <p><strong>Сложность:</strong> O(n) времени, O(n) памяти. <strong>Что проверяют:</strong>
+    умение заметить, что вложенный цикл заменяется хеш-таблицей, и аккуратность с
+    <code>null</code>: если значение может быть <code>null</code>, <code>isset</code>
+    недостаточно.</p>
+
+    <div class="callout warn">
+      <strong>Ловушка.</strong> Если массив отсортирован, ту же задачу решают двумя
+      указателями за O(n) времени и O(1) памяти. На интервью стоит спросить, отсортирован
+      ли вход, — это показывает, что ты видишь альтернативу.
+    </div>
+
+    <h3>Задача 2. Подсчёт частот и дедупликация</h3>
+    <p><strong>Условие.</strong> Дан список тегов. Нужно убрать дубликаты и посчитать,
+    сколько раз встречается каждый.</p>
+
+<pre class="cmd">$tags = ['php', 'kafka', 'php', 'postgres', 'kafka', 'php'];
+
+$freq = array_count_values($tags);   // ['php' =&gt; 3, 'kafka' =&gt; 2, 'postgres' =&gt; 1]
+$unique = array_keys($freq);         // ['php', 'kafka', 'postgres']</pre>
+
+    <p><strong>Сложность:</strong> O(n) времени и O(k) памяти, где k — число уникальных.
+    <strong>Что проверяют:</strong> знание встроенных функций и понимание, что
+    <code>array_unique</code> внутри сортирует и работает O(n log n), а не O(n). Если нужен
+    именно порядок первого появления — <code>array_unique</code> его сохраняет, но ценой
+    сортировки.</p>
+
+    <p>Ручной вариант на хеш-таблице полезно уметь написать без функций:</p>
+
+<pre class="cmd">$freq = [];
+
+foreach ($tags as $tag) {
+    $freq[$tag] = ($freq[$tag] ?? 0) + 1;
+}</pre>
+
+    <h3>Задача 3. Топ-K самых частых</h3>
+    <p><strong>Условие.</strong> Найти K слов, которые встречаются чаще всего, в огромном
+    потоке текста.</p>
+
+    <p><strong>Наивно.</strong> Посчитать частоты, отсортировать все: O(n log n) и память
+    под все уникальные слова.</p>
+
+    <p><strong>Оптимально.</strong> Куча размера K. В PHP <code>SplPriorityQueue</code> —
+    max-heap, поэтому в приоритет кладём минус частоту: сверху окажется самый редкий
+    из хранимых, его и вытесняем.</p>
+
+<pre class="cmd">function topK(array $items, int $k): array
+{
+    $counts = array_count_values($items);
+    $heap = new SplPriorityQueue();
+    $heap->setExtractFlags(SplPriorityQueue::EXTR_BOTH);
+
+    foreach ($counts as $word =&gt; $count) {
+        $heap->insert($word, -$count);   // сверху — самый редкий
+
+        if ($heap->count() &gt; $k) {
+            $heap->extract();            // вытесняем редкий
+        }
+    }
+
+    $result = [];
+
+    while (!$heap->isEmpty()) {
+        $item = $heap->extract();
+        $result[$item['data']] = -$item['priority'];
+    }
+
+    arsort($result);
+
+    return $result;
+}</pre>
+
+    <p><strong>Сложность:</strong> O(n log K) времени, O(K) памяти на кучу (плюс память
+    под подсчёт частот). <strong>Что проверяют:</strong> понимание, что полная сортировка
+    не нужна, и умение пользоваться кучей. Если K сравнимо с n, проще отсортировать —
+    и это нормальный ответ.</p>
+
+    <h3>Задача 4. Слияние интервалов</h3>
+    <p><strong>Условие.</strong> Дан список интервалов <code>[start, end]</code>. Слить
+    пересекающиеся и вернуть непересекающиеся.</p>
+
+<pre class="cmd">function mergeIntervals(array $intervals): array
+{
+    if ($intervals === []) {
+        return [];
+    }
+
+    usort($intervals, fn (array $a, array $b) =&gt; $a[0] &lt;=&gt; $b[0]);
+
+    $merged = [$intervals[0]];
+
+    foreach ($intervals as [$start, $end]) {
+        $last = count($merged) - 1;
+
+        if ($start &lt;= $merged[$last][1]) {
+            $merged[$last][1] = max($merged[$last][1], $end);
+        } else {
+            $merged[] = [$start, $end];
+        }
+    }
+
+    return $merged;
+}</pre>
+
+    <p><strong>Сложность:</strong> O(n log n) из-за сортировки, сам проход O(n).
+    <strong>Что проверяют:</strong> догадку «сначала отсортируй по началу», аккуратность
+    с вложенными интервалами (когда новый кончается раньше текущего) и краевые случаи:
+    пустой список, один интервал, касание границ.</p>
+
+    <h3>Задача 5. Скользящее окно</h3>
+    <p><strong>Условие.</strong> Найти длину самой длинной подстроки без повторяющихся
+    символов.</p>
+
+    <p><strong>Наивно.</strong> Перебрать все подстроки и проверять уникальность —
+    O(n³) или O(n²) с множеством.</p>
+
+    <p><strong>Оптимально.</strong> Окно <code>[left, right]</code>, хеш-таблица
+    «символ → последний индекс». Если символ уже в окне, сдвигаем левую границу.</p>
+
+<pre class="cmd">function longestUnique(string $s): int
+{
+    $last = [];
+    $left = 0;
+    $best = 0;
+    $len = strlen($s);
+
+    for ($right = 0; $right &lt; $len; $right++) {
+        $ch = $s[$right];
+
+        if (isset($last[$ch]) &amp;&amp; $last[$ch] &gt;= $left) {
+            $left = $last[$ch] + 1;
+        }
+
+        $last[$ch] = $right;
+        $best = max($best, $right - $left + 1);
+    }
+
+    return $best;
+}</pre>
+
+    <p><strong>Сложность:</strong> O(n) времени, O(min(n, размер алфавита)) памяти.
+    <strong>Что проверяют:</strong> умение увидеть непрерывный отрезок и не сдвигать
+    левую границу назад. Типичная ошибка — <code>$left = $last[$ch] + 1</code> без проверки
+    <code>&gt;= $left</code>: тогда граница может уехать назад.</p>
+
+    <p>Код работает с байтами: для кириллицы и эмодзи один символ занимает несколько байт,
+    поэтому в реальном проекте нужны <code>mb_strlen</code>/<code>mb_substr</code> или
+    предварительное разбиение строки на символы через <code>preg_split('//u', $s)</code>.</p>
+
+    <p>Вариант с фиксированным окном проще: максимальная сумма K подряд идущих элементов
+    считается бегущей суммой за O(n) и O(1) памяти.</p>
+
+    <h3>Задача 6. Первый уникальный символ</h3>
+    <p><strong>Условие.</strong> Вернуть индекс первого символа, который встречается в
+    строке ровно один раз, или <code>null</code>.</p>
+
+<pre class="cmd">function firstUnique(string $s): ?int
+{
+    $count = [];
+    $len = strlen($s);
+
+    for ($i = 0; $i &lt; $len; $i++) {
+        $count[$s[$i]] = ($count[$s[$i]] ?? 0) + 1;
+    }
+
+    for ($i = 0; $i &lt; $len; $i++) {
+        if ($count[$s[$i]] === 1) {
+            return $i;
+        }
+    }
+
+    return null;
+}</pre>
+
+    <p><strong>Сложность:</strong> O(n) времени, O(1) памяти для фиксированного алфавита
+    (O(k) для Unicode). <strong>Что проверяют:</strong> два прохода вместо вложенного
+    цикла и понимание, что хеш-таблица хранит счётчик, а не позицию.</p>
+
+    <h3>Задача 7. Медиана потока</h3>
+    <p><strong>Условие.</strong> Числа приходят по одному. После каждой вставки нужно уметь
+    вернуть медиану.</p>
+
+    <p><strong>Идея.</strong> Две кучи: <code>low</code> — max-heap с меньшей половиной,
+    <code>high</code> — min-heap с большей. Размеры отличаются не больше чем на единицу.
+    В PHP снова используем минус приоритет, чтобы получить min-heap из
+    <code>SplPriorityQueue</code>.</p>
+
+<pre class="cmd">final class MedianFinder
+{
+    private SplPriorityQueue $low;    // max-heap
+    private SplPriorityQueue $high;   // min-heap через минус приоритет
+
+    public function __construct()
+    {
+        $this->low = new SplPriorityQueue();
+        $this->high = new SplPriorityQueue();
+    }
+
+    public function add(int $x): void
+    {
+        $this->low->insert($x, $x);
+
+        $value = $this->low->extract();
+        $this->high->insert($value, -$value);
+
+        if ($this->high->count() &gt; $this->low->count()) {
+            $value = $this->high->extract();
+            $this->low->insert($value, $value);
+        }
+    }
+
+    public function median(): float
+    {
+        if ($this->low->count() &gt; $this->high->count()) {
+            return (float) $this->low->top();
+        }
+
+        return ($this->low->top() + $this->high->top()) / 2;
+    }
+}</pre>
+
+    <p><strong>Сложность:</strong> вставка O(log n), медиана O(1), память O(n).
+    <strong>Что проверяют:</strong> понимание, что куча даёт доступ только к краю, и
+    умение балансировать две структуры. Важно не перепутать, где max-heap, а где min-heap.</p>
+
+    <div class="callout">
+      <strong>Общий приём.</strong> Почти все задачи выше — это «заменить вложенный цикл
+      структурой»: хеш-таблицей, кучей, окном или двумя указателями. Если чувствуешь O(n²),
+      спроси себя, какую информацию можно запомнить, чтобы не пересчитывать.
+    </div>
+  </div>
+</section>
+
+<section id="lru">
+  <div class="wrap">
+    <h2><span class="badge">3</span> LRU-кэш за O(1)</h2>
+
+    <p><strong>LRU</strong> (Least Recently Used) — кэш, который вытесняет самую давно
+    использованную запись. Классический ответ на интервью: хеш-таблица «ключ → узел»
+    плюс двусвязный список, где свежие элементы в голове, а старые в хвосте. Тогда
+    <code>get</code> и <code>put</code> работают за O(1).</p>
+
+    <h3>Вариант 1: на упорядоченном array</h3>
+    <p>В PHP отдельный связный список не обязателен: <code>array</code> — упорядоченная
+    хеш-таблица. Если удалить ключ и вставить заново, он уедет в конец. Первый ключ —
+    самый старый.</p>
+
+<pre class="cmd">final class ArrayLruCache
+{
+    /** @var array&lt;string, mixed&gt; */
+    private array $items = [];
+
+    public function __construct(private int $capacity)
+    {
+        if ($capacity &lt; 1) {
+            throw new InvalidArgumentException('capacity must be positive');
+        }
+    }
+
+    public function get(string $key): mixed
+    {
+        if (!array_key_exists($key, $this->items)) {
+            return null;
+        }
+
+        $value = $this->items[$key];
+        unset($this->items[$key]);
+        $this->items[$key] = $value;   // теперь это самый свежий ключ
+
+        return $value;
+    }
+
+    public function put(string $key, mixed $value): void
+    {
+        if (array_key_exists($key, $this->items)) {
+            unset($this->items[$key]);
+        } elseif (count($this->items) &gt;= $this->capacity) {
+            $oldest = array_key_first($this->items);
+            unset($this->items[$oldest]);
+        }
+
+        $this->items[$key] = $value;
+    }
+}</pre>
+
+    <p><strong>Плюс:</strong> коротко и понятно. <strong>Минус:</strong> порядок держится
+    на внутреннем устройстве PHP-массива, а не на явной структуре. На интервью такой ответ
+    принимают, если ты можешь объяснить классический вариант.</p>
+
+    <h3>Вариант 2: хеш-таблица + двусвязный список</h3>
+    <p>Это то, что ждут в общем случае и на другом языке. Хеш-таблица находит узел за O(1),
+    список хранит порядок; при доступе узел переносится в голову, при переполнении
+    удаляется хвост.</p>
+
+<pre class="cmd">final class Node
+{
+    public ?Node $prev = null;
+    public ?Node $next = null;
+
+    public function __construct(
+        public string $key,
+        public mixed $value,
+    ) {}
+}
+
+final class LruCache
+{
+    /** @var array&lt;string, Node&gt; */
+    private array $map = [];
+    private ?Node $head = null;   // самый свежий
+    private ?Node $tail = null;   // самый старый
+
+    public function __construct(private int $capacity)
+    {
+        if ($capacity &lt; 1) {
+            throw new InvalidArgumentException('capacity must be positive');
+        }
+    }
+
+    public function get(string $key): mixed
+    {
+        if (!isset($this->map[$key])) {
+            return null;
+        }
+
+        $node = $this->map[$key];
+        $this->moveToHead($node);
+
+        return $node->value;
+    }
+
+    public function put(string $key, mixed $value): void
+    {
+        if (isset($this->map[$key])) {
+            $node = $this->map[$key];
+            $node->value = $value;
+            $this->moveToHead($node);
+
+            return;
+        }
+
+        if (count($this->map) &gt;= $this->capacity) {
+            $this->removeTail();
+        }
+
+        $node = new Node($key, $value);
+        $this->map[$key] = $node;
+        $this->pushHead($node);
+    }
+
+    private function pushHead(Node $node): void
+    {
+        $node->prev = null;
+        $node->next = $this->head;
+
+        if ($this->head !== null) {
+            $this->head->prev = $node;
+        } else {
+            $this->tail = $node;
+        }
+
+        $this->head = $node;
+    }
+
+    private function unlink(Node $node): void
+    {
+        if ($node->prev !== null) {
+            $node->prev->next = $node->next;
+        } else {
+            $this->head = $node->next;
+        }
+
+        if ($node->next !== null) {
+            $node->next->prev = $node->prev;
+        } else {
+            $this->tail = $node->prev;
+        }
+    }
+
+    private function moveToHead(Node $node): void
+    {
+        $this->unlink($node);
+        $this->pushHead($node);
+    }
+
+    private function removeTail(): void
+    {
+        if ($this->tail === null) {
+            return;
+        }
+
+        $node = $this->tail;
+        $this->unlink($node);
+        unset($this->map[$node->key]);
+    }
+}</pre>
+
+    <p>Сложность: <code>get</code> и <code>put</code> — O(1) в среднем, память —
+    O(capacity). Проверять поведение лучше тестом: заполнить кэш, обратиться к старому
+    ключу, добавить новый и убедиться, что вытеснен именно самый давний, а не только что
+    использованный.</p>
+
+    <div class="callout">
+      <strong>Что проверяют этим вопросом.</strong> Не знание синтаксиса, а понимание
+      компромисса: хеш-таблица даёт быстрый доступ, список — порядок использования.
+      Вместе они дают O(1) на обе операции. В PHP роль списка может играть порядок ключей.
+    </div>
+  </div>
+</section>
+
+<section id="ratelimit">
+  <div class="wrap">
+    <h2><span class="badge">4</span> Rate limiter</h2>
+
+    <p><strong>Rate limiter</strong> ограничивает, сколько запросов клиент может сделать
+    за период. Это как турникет в метро: пропускает по одному и не даёт толпе продавить
+    вход. Без него один клиент может занять все воркеры, и сервис ляжет для остальных.</p>
+
+    <h3>Четыре способа считать</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Алгоритм</th><th>Как работает</th><th>Плюс</th><th>Минус</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Fixed window</strong></td>
+            <td>Счётчик на минуту: <code>INCR</code>, при первом запросе <code>EXPIRE 60</code></td>
+            <td>Просто и дешево</td>
+            <td>На границе окна можно сделать двойную норму</td>
+          </tr>
+          <tr>
+            <td><strong>Sliding window log</strong></td>
+            <td>Храним время каждого запроса, считаем за последние 60 секунд</td>
+            <td>Точно</td>
+            <td>Память растёт с числом запросов</td>
+          </tr>
+          <tr>
+            <td><strong>Token bucket</strong></td>
+            <td>Ведро с токенами: пополняется с постоянной скоростью, запрос забирает токен</td>
+            <td>Разрешает всплески в пределах запаса</td>
+            <td>Чуть сложнее считать</td>
+          </tr>
+          <tr>
+            <td><strong>Leaky bucket</strong></td>
+            <td>Запросы «вытекают» с постоянной скоростью, лишние ждут или отбрасываются</td>
+            <td>Гладкий поток</td>
+            <td>Очередь добавляет задержку</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Fixed window на Redis</h3>
+    <p>Самый частый вариант для API: ключ на пользователя и окно времени. Счётчик
+    инкрементируется атомарно, при первом запросе ставится TTL.</p>
+
+<pre class="cmd">$key   = "rl:{$userId}:" . intdiv(time(), 60);
+$count = $redis->incr($key);
+
+if ($count === 1) {
+    $redis->expire($key, 61);   // чуть больше окна, чтобы ключ точно дожил
+}
+
+if ($count &gt; $limit) {
+    http_response_code(429);
+    header('Retry-After: ' . (60 - time() % 60));
+    header('X-RateLimit-Limit: ' . $limit);
+    header('X-RateLimit-Remaining: 0');
+    exit;
+}</pre>
+
+    <p>У этого кода есть тонкость: <code>INCR</code> и <code>EXPIRE</code> — две операции.
+    Если процесс упадёт между ними, ключ останется без TTL и клиент застрянет навсегда.
+    В продакшене их объединяют атомарно — Lua-скриптом или транзакцией Redis.</p>
+
+<pre class="cmd">-- KEYS[1] = ключ, ARGV[1] = TTL, ARGV[2] = лимит
+local current = redis.call('INCR', KEYS[1])
+
+if current == 1 then
+    redis.call('EXPIRE', KEYS[1], ARGV[1])
+end
+
+if current &gt; tonumber(ARGV[2]) then
+    return 0
+end
+
+return 1</pre>
+
+    <p>Lua-скрипт в Redis выполняется атомарно: между <code>INCR</code> и <code>EXPIRE</code>
+    никто не вклинится.</p>
+
+    <h3>Sliding window log</h3>
+    <p>Храним время каждого запроса в sorted set и считаем элементы за последние 60 секунд.
+    Точнее fixed window, но память растёт с числом запросов.</p>
+
+<pre class="cmd">$now = microtime(true);
+$key = 'rl:' . $userId;
+
+$redis-&gt;zRemRangeByScore($key, 0, $now - 60);   // убираем старое
+$count = $redis-&gt;zCard($key);
+
+if ($count &gt;= $limit) {
+    // 429
+}
+
+$redis-&gt;zAdd($key, $now, $now . ':' . $requestId);
+$redis-&gt;expire($key, 61);</pre>
+
+    <p>Здесь тоже несколько команд, поэтому в проде их оборачивают в Lua или транзакцию.
+    Иначе два параллельных запроса могут одновременно увидеть <code>count = limit - 1</code>
+    и оба пройти.</p>
+
+    <h3>Token bucket</h3>
+    <p>У ведра есть ёмкость и скорость пополнения. Каждый запрос забирает токен; если токенов
+    нет — отказ. Всплеск в пределах запаса разрешён, а средняя скорость ограничена.
+    Атомарная версия на Lua:</p>
+
+<pre class="cmd">-- KEYS[1] = ключ, ARGV[1] = ёмкость, ARGV[2] = сейчас, ARGV[3] = токенов в секунду
+local capacity = tonumber(ARGV[1])
+local now      = tonumber(ARGV[2])
+local rate     = tonumber(ARGV[3])
+
+local data   = redis.call('HMGET', KEYS[1], 'tokens', 'ts')
+local tokens = tonumber(data[1]) or capacity
+local ts     = tonumber(data[2]) or now
+
+tokens = math.min(capacity, tokens + (now - ts) * rate)
+
+if tokens &lt; 1 then
+    redis.call('HMSET', KEYS[1], 'tokens', tokens, 'ts', now)
+    return 0
+end
+
+redis.call('HMSET', KEYS[1], 'tokens', tokens - 1, 'ts', now)
+redis.call('EXPIRE', KEYS[1], 3600)
+
+return 1</pre>
+
+    <h3>Где ставить лимит</h3>
+    <p>Лучше на входе: nginx, API gateway или отдельный сервис. Тогда лишние запросы
+    не доходят до приложения и не занимают воркеры. Лимиты бывают на пользователя, на IP,
+    на токен, на эндпоинт и глобальные — их комбинируют.</p>
+
+    <p>Если сервис в десяти pod'ах, локальный счётчик в памяти каждого даст в десять раз
+    больше лимита. Нужен общий источник — Redis или gateway. При этом сам Redis становится
+    зависимостью: продумай, что делать, если он недоступен. Обычно выбирают «fail open»
+    для читающих запросов и «fail closed» для платежей.</p>
+
+    <div class="two">
+      <div class="minus">
+        <b>Почему sleep — плохо</b>
+        Он блокирует воркер и не ограничивает число параллельных запросов. Под нагрузкой
+        все воркеры спят, очередь растёт, таймауты множатся. Плюс sleep не различает
+        клиентов: один шумный тормозит всех.
+      </div>
+      <div class="plus">
+        <b>Что делать вместо</b>
+        Вернуть <code>429 Too Many Requests</code> с <code>Retry-After</code>, ограничить
+        на входе (nginx, API gateway), поставить очередь и backpressure. Клиент сам решит,
+        когда повторить.
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Ответ для интервью.</strong> «Беру fixed window на Redis для простых лимитов:
+      <code>INCR</code> плюс TTL, при превышении — 429 и <code>Retry-After</code>. Если
+      важен ровный поток — token bucket. Локальные счётчики не подходят для нескольких
+      инстансов, а <code>sleep</code> не решает перегрузку, а переносит её в очередь.
+      <code>INCR</code> и <code>EXPIRE</code> объединяю Lua-скриптом, чтобы ключ не остался
+      без TTL».
+    </div>
+  </div>
+</section>
+
+<section id="profile">
+  <div class="wrap">
+    <h2><span class="badge">5</span> Профилирование PHP-сервиса</h2>
+
+    <p>Оптимизация без измерения — это гадание. Профилировщик показывает, <strong>где именно</strong>
+    тратится время и память: какая функция, какой SQL, какой участок кода. Без него легко
+    ускорить то, что не тормозит, и не заметить настоящую причину.</p>
+
+    <h3>Инструменты</h3>
+    <div class="grid">
+      <div class="card">
+        <h3>Xdebug</h3>
+        <ul>
+          <li>Профилировщик и отладчик в одном</li>
+          <li>Файл cachegrind открывается в KCachegrind или PhpStorm</li>
+          <li>Замедляет приложение — только для локального разбора</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>xhprof / Tideways / Blackfire</h3>
+        <ul>
+          <li>Профилирование с меньшими накладными расходами</li>
+          <li>Можно включать выборочно на staging</li>
+          <li>Blackfire и Tideways дают готовые сравнения «до/после»</li>
+        </ul>
+      </div>
+    </div>
+
+    <p>Включение Xdebug-профиля в <code>php.ini</code>:</p>
+
+<pre class="cmd">xdebug.mode=profile
+xdebug.output_dir=/tmp/xdebug
+xdebug.profiler_output_name=cachegrind.out.%p</pre>
+
+    <p>После запроса появится файл <code>cachegrind.out.&lt;pid&gt;</code>. В нём видно
+    «inclusive» и «self» время: inclusive — сколько заняла функция со всеми вызовами,
+    self — сколько именно в ней. Оптимизировать нужно то, где большое self-время, а не
+    просто верхнюю строку списка.</p>
+
+    <h3>Порядок действий</h3>
+    <ol>
+      <li><strong>Воспроизвести.</strong> Зафиксировать сценарий и данные, на которых
+      медленно. «Иногда тормозит» — не задача.</li>
+      <li><strong>Измерить.</strong> Снять профиль и метрики: p95 latency, число SQL-запросов,
+      пик памяти, CPU.</li>
+      <li><strong>Найти горячий путь.</strong> Обычно 10% кода дают 90% времени. Смотреть
+      не на весь профиль, а на самые дорогие вызовы.</li>
+      <li><strong>Исправить одну причину.</strong> Убрать N+1, добавить индекс, закэшировать,
+      разбить тяжёлый запрос.</li>
+      <li><strong>Измерить снова.</strong> Сравнить с исходным замером. Если не помогло —
+      откатить, а не оставлять «на всякий случай».</li>
+    </ol>
+
+    <h3>N+1: самый частый гость</h3>
+<pre class="cmd">foreach ($videos as $video) {
+    $author = $authors-&gt;find($video-&gt;authorId);   // N запросов
+    $result[] = ['video' =&gt; $video, 'author' =&gt; $author];
+}</pre>
+
+    <p>Лечится одним запросом с <code>JOIN</code> или загрузкой пачкой:</p>
+
+<pre class="cmd">SELECT v.id, v.title, a.name AS author
+FROM videos v
+JOIN authors a ON a.id = v.author_id
+WHERE v.id IN (:ids);</pre>
+
+    <p>В ORM для этого есть eager loading. Важно не просто «включить жадную загрузку»,
+    а проверить по логу запросов, что их стало два, а не двести.</p>
+
+    <h3>Память</h3>
+<pre class="cmd">$before = memory_get_usage(true);
+// ... работа ...
+$peak = memory_get_peak_usage(true);
+
+printf("Было: %.1f МБ, пик: %.1f МБ\n", $before / 1048576, $peak / 1048576);</pre>
+
+    <p>Профилировщик покажет, какая функция выделила больше всего памяти. Часто это
+    <code>json_decode</code> большого ответа, загрузка всей таблицы в массив или
+    дублирование данных при <code>array_map</code>.</p>
+
+    <h3>Что находится чаще всего</h3>
+    <ul>
+      <li><strong>N+1 запросы.</strong> Один запрос в цикле на каждую строку.</li>
+      <li><strong>Отсутствующий индекс.</strong> <code>EXPLAIN (ANALYZE, BUFFERS)</code>
+      покажет Seq Scan там, где ожидался Index Scan.</li>
+      <li><strong><code>SELECT *</code> и лишние поля.</strong> Тянем мегабайты там, где
+      нужны три колонки.</li>
+      <li><strong>Сериализация больших структур.</strong> <code>json_encode</code> огромного
+      ответа заметен в профиле и по памяти.</li>
+      <li><strong>Внешние вызовы без таймаутов.</strong> Один медленный сервис держит воркер
+      и каскадно тормозит всё.</li>
+      <li><strong>Сон и ожидание.</strong> <code>sleep</code>, синхронные вызовы без
+      таймаута, блокировки — время уходит не на вычисления, а на ожидание.</li>
+    </ul>
+
+    <div class="callout warn">
+      <strong>Не оптимизируй кэшем то, что сломано.</strong> Кэш поверх N+1 и плохого SQL
+      скрывает проблему до первого промаха. Сначала запрос и индекс, потом кэш.
+    </div>
+  </div>
+</section>
+
+<!-- glossary:start -->
+<section id="glossary">
+  <div class="wrap">
+    <h2><span class="badge">i</span> Словарь терминов</h2>
+    <p class="sub">
+      Расшифровки и перевод терминов, которые встречаются на этой странице.
+      Полный список — в <a href="Glossary.html">общем словаре проекта</a>.
+    </p>
+    <div class="table-wrap">
+      <table class="terms terms-expand">
+        <thead>
+          <tr><th>Термин</th><th>Расшифровка</th><th>По-русски</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>API</strong></td><td>Application Programming Interface</td><td>программный интерфейс: методы, через которые сервисы общаются</td></tr>
+          <tr><td><strong>Backpressure</strong></td><td>backpressure</td><td>обратное давление: замедление производителя под нагрузкой</td></tr>
+          <tr><td><strong>Cache penetration</strong></td><td>cache penetration</td><td>запросы за несуществующими ключами, которые проходят мимо кэша в базу</td></tr>
+          <tr><td><strong>EXPLAIN</strong></td><td>query plan</td><td>план выполнения запроса: как база ищет данные</td></tr>
+          <tr><td><strong>LRU</strong></td><td>Least Recently Used</td><td>вытеснение давно использованных записей из кэша</td></tr>
+          <tr><td><strong>N+1</strong></td><td>N plus 1 queries</td><td>проблема лишних запросов: один запрос в цикле на каждую строку</td></tr>
+          <tr><td><strong>OOM</strong></td><td>Out Of Memory</td><td>исчерпание памяти: процесс или воркер падает</td></tr>
+          <tr><td><strong>p95</strong></td><td>95th percentile</td><td>95-й процентиль задержки: медленнее только 5% запросов</td></tr>
+          <tr><td><strong>Redis</strong></td><td>Redis</td><td>хранилище в памяти: кэш, счётчики, очереди, rate limiter</td></tr>
+          <tr><td><strong>TTL</strong></td><td>Time To Live</td><td>время жизни: сколько данных живут в кэше или сообщении</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- glossary:end -->
+
+<section id="check">
+  <div class="wrap">
+    <h2><span class="badge">6</span> Вопросы и самопроверка</h2>
+
+    <p class="sub">
+      Сначала ответь вслух, потом сверяйся с модельным ответом.
+    </p>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>Как решить Two Sum и какую сложность ты получишь?</span></div>
+      <p class="a">«Наивно — два цикла, O(n²). Оптимально — идти по массиву и хранить
+      в хеш-таблице значение и индекс; для текущего числа проверять, есть ли
+      <code>target - n</code>. Получается O(n) времени и O(n) памяти. Если массив
+      отсортирован, можно двумя указателями за O(n) времени и O(1) памяти».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Запоминаю, что уже видел, и ищу не «второй элемент», а «то, чего не хватает
+        до цели».</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Зачем для топ-K куча, если можно отсортировать?</span></div>
+      <p class="a">«Полная сортировка — O(n log n) и память под все элементы. Куча размера
+      K даёт O(n log K) и O(K) памяти: на каждом элементе одна операция O(log K). При
+      K = 10 и миллионе записей это заметно. Если K сравнимо с n, сортировка проще и
+      разумнее».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Мне не нужен весь порядок, только десять лучших. Куча хранит ровно их.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Как устроен LRU-кэш и почему операции за O(1)?</span></div>
+      <p class="a">«Хеш-таблица даёт доступ к узлу по ключу, двусвязный список хранит порядок
+      использования. При чтении узел переносится в голову, при переполнении удаляется хвост.
+      Обе операции меняют только указатели, поэтому O(1). В PHP можно использовать
+      упорядоченный array: удалить ключ и вставить заново, а первый ключ считать самым
+      старым».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Хеш-таблица отвечает «где лежит», список — «кто давно не нужен». Вместе получается
+        быстрый кэш с понятным правилом вытеснения.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>Как работает rate limiter на счётчике и чем он плох?</span></div>
+      <p class="a">«Ключ на пользователя и окно времени, <code>INCR</code> в Redis, при первом
+      запросе TTL. Если счётчик больше лимита — 429 и <code>Retry-After</code>. Слабое место
+      fixed window — граница окна: можно сделать двойную норму за секунду. Поэтому для
+      ровного потока используют token bucket или sliding window. Ещё важна атомарность
+      <code>INCR</code> и <code>EXPIRE</code> и общий счётчик для всех инстансов».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Считаем запросы в минуту и отказываем сверх лимита. Просто, но на стыке двух
+        минут клиент может проскочить дважды — это надо знать и уметь объяснить.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">05</span><span>Почему <code>sleep</code> — плохой способ ограничения?</span></div>
+      <p class="a">«Он блокирует воркер, но не уменьшает число параллельных запросов.
+      Под нагрузкой очередь растёт, таймауты множатся, а один клиент тормозит остальных.
+      Правильнее отдавать 429 с <code>Retry-After</code>, ограничивать на входе и использовать
+      очередь с backpressure. <code>sleep</code> переносит проблему, а не решает её».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Это как попросить всех подождать в коридоре: людей меньше не стало, просто
+        теперь они злятся и ждут дольше.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">06</span><span>Как профилировать PHP-сервис и найти узкое место?</span></div>
+      <p class="a">«Воспроизвожу сценарий на реальных данных, снимаю профиль Xdebug или
+      Blackfire, смотрю p95 latency, число запросов и пик памяти. Ищу самые дорогие вызовы
+      по self-времени. Чаще всего это N+1, отсутствующий индекс, <code>SELECT *</code> или
+      внешний вызов без таймаута. Исправляю одну причину и повторяю замер, чтобы подтвердить
+      эффект».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Сначала измеряю, потом чиню. Без профиля это не оптимизация, а угадывание.</p>
+      </div>
+    </div>
+
+    <p class="sub">Ответь вслух, не подглядывая. <span class="progress" id="checkProgress">0 / 5</span></p>
+
+    <ul class="checklist">
+      <li><input type="checkbox" class="check-item" id="algp1" data-id="algp1"><label for="algp1">Расскажи порядок решения задачи: уточнить, наивно, оценить, улучшить</label></li>
+      <li><input type="checkbox" class="check-item" id="algp2" data-id="algp2"><label for="algp2">Реши Two Sum и топ-K без подсказки, назови сложность</label></li>
+      <li><input type="checkbox" class="check-item" id="algp3" data-id="algp3"><label for="algp3">Собери LRU-кэш по памяти и объясни, почему O(1)</label></li>
+      <li><input type="checkbox" class="check-item" id="algp4" data-id="algp4"><label for="algp4">Опиши rate limiter на Redis, его слабое место и атомарность</label></li>
+      <li><input type="checkbox" class="check-item" id="algp5" data-id="algp5"><label for="algp5">Найди узкое место в PHP-сервисе без догадок</label></li>
+    </ul>
+
+    <div class="callout">
+      <strong>Если запомнить одно:</strong> сначала измеряй и формулируй, потом выбирай
+      структуру. Хороший ответ на интервью — это не код, а видимый ход мысли.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Компетенция «Структуры данных и алгоритмы» ·
+    <a href="Algorithms.html">Теория: сложность и структуры</a> ·
+    <a href="Patterns.html">Паттерны разработки и ООП vs ФП</a> ·
+    <a href="QualityAssurance.html">Обеспечение качества</a> ·
+    <a href="Glossary.html">Словарь</a> · <a href="index.html">Главная</a> ·
+    <a href="planSenjor.html">Вернуться к плану</a>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+
+</body>
+</html>

@@ -76,7 +76,8 @@ GitOperations.html     Неделя 1: cherry-pick, stash, rebase, bisect
 GitLabWorkflow.html    Неделя 1: protected branches, approvals, CI
 TechDocumentation.html Неделя 1: README, ADR, runbook, OpenAPI
 QualityAssurance.html Неделя 2: тесты, нагрузка, SonarQube, CI/CD
-Algorithms.html        Блок 4: структуры, сортировка, rate limiter, профилирование
+Algorithms.html        Блок 4: сложность, структуры, B+tree, память
+AlgorithmsPractice.html Блок 4: задачи с кодом, LRU, rate limiter, профилирование
 Patterns.html          Блок 5: ООП vs ФП, GoF, DI, feature toggles
 LegacyScenarios.html   Неделя 3: legacy и сложные сценарии
 AIQuality.html         Неделя 3: ИИ в процессах качества

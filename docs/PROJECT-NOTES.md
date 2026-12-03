@@ -43,7 +43,8 @@ SenjorDeveloper/
 ├── GitLabWorkflow.html
 ├── TechDocumentation.html
 ├── QualityAssurance.html   материалы недели 2
-├── Algorithms.html         компетенция 4: структуры и алгоритмы
+├── Algorithms.html         компетенция 4: структуры данных и алгоритмы, теория
+├── AlgorithmsPractice.html компетенция 4: задачи с кодом, LRU, rate limiter, профилирование
 ├── Patterns.html           компетенция 5: паттерны, ООП vs ФП, DI
 ├── LegacyScenarios.html    неделя 3: legacy и сложные сценарии
 ├── AIQuality.html          неделя 3: ИИ в процессах качества
@@ -90,7 +91,7 @@ SenjorDeveloper/
 |---|---|
 | `index.html` | **Главная сайта.** Общий прогресс, следующая неделя, карта курса, карточки материалов, поиск |
 | `planSenjor.html` | **Главный план.** 12 недель, бюджет времени, банк вопросов, mock-интервью, артефакты, чекбоксы прогресса |
-| `Glossary.html` | **Общий словарь.** 158 терминов с расшифровкой и переводом, поиск по слову, группы по темам |
+| `Glossary.html` | **Общий словарь.** 173 термина с расшифровкой и переводом, поиск по слову, группы по темам |
 | `JiraWorkflow.html` | Компетенция 1: Jira workflow, категории оценки трудозатрат, Scrum-планирование |
 | `ScrumKanban.html` | Компетенция 1, подтема: определения Scrum и Kanban, устройство, различия, ответ для интервью |
 | `DeployStrategies.html` | Компетенция 1, подтема: blue-green, canary, rolling — простыми словами, с аналогиями и правилами выбора |
@@ -98,7 +99,8 @@ SenjorDeveloper/
 | `GitLabWorkflow.html` | Компетенция 1, подтема: protected branches, MR approvals, CI pipelines — процесс, настройки, пример `.gitlab-ci.yml` |
 | `TechDocumentation.html` | Компетенция 1, подтема: виды документации (README, ADR, runbook, API), правила понятного текста, шаблон ADR, OpenAPI и Mermaid, docs-as-code |
 | `QualityAssurance.html` | Компетенция 2: пирамида тестов, integration-тесты с Postgres и Kafka, нагрузочные тесты и метрики, JMeter/Gatling, SonarQube и Quality Gate, рефакторинг, CI/CD и метрики процесса |
-| `Algorithms.html` | Компетенция 4: сложность O(n), структуры данных, сортировка и поиск, rate limiter, профилирование PHP, LRU-кэш |
+| `Algorithms.html` | Компетенция 4: сложность и амортизация, PHP array изнутри, хеш-таблицы, деревья и B+tree, куча, trie, Bloom filter, графы, поиск, сортировка, внешняя сортировка, память и генераторы |
+| `AlgorithmsPractice.html` | Компетенция 4, практика: порядок решения задачи, Two Sum, топ-K, интервалы, скользящее окно, медиана потока, LRU-кэш, rate limiter на Redis, профилирование PHP |
 | `Patterns.html` | Компетенция 5: ООП vs ФП, паттерны GoF, IoC/DI, feature toggles, баланс переиспользования и сложности |
 | `LegacyScenarios.html` | Компетенция 2, неделя 3: оценка legacy, characterization-тесты, швы, Strangler Fig, конкурентность и частичные сбои |
 | `AIQuality.html` | Компетенция 3: ИИ в тестах, ревью и разборе инцидентов, встраивание в CI, риски и метрики |
@@ -226,8 +228,9 @@ SenjorDeveloper/
 | `senior-backend-plan-v1` | JSON с состоянием чекбоксов по `data-id` |
 
 ID чекбоксов уникальны по страницам: `w1…w12`, `s1…s5`, `a1…a8` в плане, `jq1…jq6`,
-`sk1…sk5`, `ds1…ds5`, `gt1…gt5`, `gl1…gl5`, `doc1…doc5`, `qa1…qa5`, `alg1…alg5`,
-`pat1…pat5`, `lg1…lg5`, `aiq1…aiq5`, `rag1…rag5`, `gdpr1…gdpr5`, `ddd1…ddd5`,
+`sk1…sk5`, `ds1…ds5`, `gt1…gt5`, `gl1…gl5`, `doc1…doc5`, `qa1…qa5`, `alg1…alg8`,
+`algp1…algp5` (страница практики), `pat1…pat5`, `lg1…lg5`, `aiq1…aiq5`, `rag1…rag5`,
+`gdpr1…gdpr5`, `ddd1…ddd5`,
 `style1…style5`, `res1…res5`, `obs1…obs5`, `archdoc1…archdoc5`, `dist1…dist5`,
 `dbg1…dbg5`, `cdn1…cdn5`, `k8s1…k8s5`, `kafka1…kafka5`, `proto1…proto5`,
 `apirel1…apirel5`, `auth1…auth5`, `sec1…sec5`, `dbtx1…dbtx5`, `dbs1…dbs5`,
@@ -292,6 +295,7 @@ node --check assets\home.js
 ## Следующие шаги
 
 - Пройти материалы недель 1–12: устные ответы, чекбоксы, закрытие пробелов.
+- Проработать алгоритмы: `Algorithms.html` (теория), затем `AlgorithmsPractice.html` (задачи с кодом, LRU, rate limiter, профилирование).
 - Проработать дополнительные темы `PostgresInternals.html` и `EventDrivenKafka.html`.
 - Провести три mock-интервью по `MockInterviews.html`, заполнить scorecard.
 - Закрыть топ-3 пробела и повторить полный прогон.
