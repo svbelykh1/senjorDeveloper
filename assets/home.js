@@ -39,6 +39,7 @@
     observability: ['obs1', 'obs2', 'obs3', 'obs4', 'obs5'],
     archdocs: ['archdoc1', 'archdoc2', 'archdoc3', 'archdoc4', 'archdoc5'],
     distsys: ['dist1', 'dist2', 'dist3', 'dist4', 'dist5'],
+    gateway: ['gw1', 'gw2', 'gw3', 'gw4', 'gw5', 'gw6'],
     distdebug: ['dbg1', 'dbg2', 'dbg3', 'dbg4', 'dbg5'],
     cdn: ['cdn1', 'cdn2', 'cdn3', 'cdn4', 'cdn5'],
     k8s: ['k8s1', 'k8s2', 'k8s3', 'k8s4', 'k8s5'],

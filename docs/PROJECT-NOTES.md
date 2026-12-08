@@ -57,6 +57,7 @@ SenjorDeveloper/
 ├── Observability.html      неделя 6: метрики, логи, трейсы
 ├── ArchitectureDocs.html   неделя 7: C4, ADR, диаграммы
 ├── DistributedSystems.html неделя 7: LB, sidecar, 2PC
+├── ApiGateway.html         неделя 7: API Gateway, BFF, Ingress, service mesh
 ├── DistributedDebugging.html  неделя 7: отладка распределённых систем
 ├── CDNEdge.html            неделя 8: CDN и edge
 ├── ContainersKubernetes.html  неделя 8: Docker и Kubernetes
@@ -92,7 +93,7 @@ SenjorDeveloper/
 |---|---|
 | `index.html` | **Главная сайта.** Общий прогресс, следующая неделя, карта курса, карточки материалов, поиск |
 | `planSenjor.html` | **Главный план.** 12 недель, бюджет времени, банк вопросов, mock-интервью, артефакты, чекбоксы прогресса |
-| `Glossary.html` | **Общий словарь.** 212 терминов с расшифровкой и переводом, поиск по слову, группы по темам |
+| `Glossary.html` | **Общий словарь.** 225 терминов с расшифровкой и переводом, поиск по слову, группы по темам |
 | `JiraWorkflow.html` | Компетенция 1: Jira workflow, категории оценки трудозатрат, Scrum-планирование |
 | `ScrumKanban.html` | Компетенция 1, подтема: определения Scrum и Kanban, устройство, различия, ответ для интервью |
 | `DeployStrategies.html` | Компетенция 1, подтема: blue-green, canary, rolling — простыми словами, с аналогиями и правилами выбора |
@@ -114,6 +115,7 @@ SenjorDeveloper/
 | `Observability.html` | Компетенция 6: метрики, логи, трейсы, golden signals, SLO, требования к логам и безопасность |
 | `ArchitectureDocs.html` | Компетенция 6: C4, ADR, diagrams-as-code, процесс поддержки документации |
 | `DistributedSystems.html` | Компетенция 6: L4/L7, алгоритмы LB, sidecar, 2PC vs Saga, разделение запросов |
+| `ApiGateway.html` | Компетенция 6, граница: API Gateway и три подпаттерна, BFF, Ingress и Gateway API, Service Mesh, сравнение с прокси и балансировщиком, риски |
 | `DistributedDebugging.html` | Компетенция 6: трейсы, correlation id, clock skew, порядок отладки, безопасность в проде |
 | `CDNEdge.html` | Компетенция 6: content routing, origin shield, TTL и инвалидация, edge computing, HLS/DASH |
 | `ContainersKubernetes.html` | Компетенция 6: Docker, объекты K8s, probes, requests/limits, HPA, релизы |
@@ -231,7 +233,7 @@ SenjorDeveloper/
 
 ID чекбоксов уникальны по страницам: `w1…w12`, `s1…s5`, `a1…a8` в плане, `jq1…jq6`,
 `sk1…sk5`, `ds1…ds5`, `gt1…gt5`, `gl1…gl5`, `doc1…doc5`, `qa1…qa5`, `alg1…alg8`,
-`algp1…algp5` (страница практики), `pat1…pat8`, `patc1…patc6` (каталог), `lg1…lg5`, `aiq1…aiq5`, `rag1…rag5`,
+`algp1…algp5` (страница практики), `pat1…pat8`, `patc1…patc6` (каталог), `gw1…gw6` (шлюз), `lg1…lg5`, `aiq1…aiq5`, `rag1…rag5`,
 `gdpr1…gdpr5`, `ddd1…ddd5`,
 `style1…style5`, `res1…res5`, `obs1…obs5`, `archdoc1…archdoc5`, `dist1…dist5`,
 `dbg1…dbg5`, `cdn1…cdn5`, `k8s1…k8s5`, `kafka1…kafka5`, `proto1…proto5`,
@@ -299,6 +301,7 @@ node --check assets\home.js
 - Пройти материалы недель 1–12: устные ответы, чекбоксы, закрытие пробелов.
 - Проработать алгоритмы: `Algorithms.html` (теория), затем `AlgorithmsPractice.html` (задачи с кодом, LRU, rate limiter, профилирование).
 - Проработать паттерны: `Patterns.html` (что это, виды, антипаттерны), затем `PatternsCatalog.html` (29 паттернов с кодом).
+- Проработать границу: `ApiGateway.html` — маршрут запроса, три подпаттерна, BFF, ingress и mesh.
 - Проработать дополнительные темы `PostgresInternals.html` и `EventDrivenKafka.html`.
 - Провести три mock-интервью по `MockInterviews.html`, заполнить scorecard.
 - Закрыть топ-3 пробела и повторить полный прогон.

@@ -199,12 +199,20 @@
       <table class="terms terms-expand">
         <thead><tr><th>Термин</th><th>Расшифровка</th><th>По-русски</th></tr></thead>
         <tbody>
+          <tr><td><strong>API Gateway</strong></td><td>API gateway</td><td>шлюз API: единая входная точка для клиентов и сквозных функций</td></tr>
+          <tr><td><strong>BFF</strong></td><td>Backend for Frontend</td><td>бэкенд для фронтенда: шлюз под конкретный тип клиента</td></tr>
+          <tr><td><strong>Canary release</strong></td><td>canary release</td><td>канареечный релиз: новая версия сначала на малой доле трафика</td></tr>
           <tr><td><strong>CDN</strong></td><td>Content Delivery Network</td><td>сеть доставки контента: серверы ближе к пользователю</td></tr>
           <tr><td><strong>ConfigMap</strong></td><td>ConfigMap</td><td>конфигурация Kubernetes отдельно от образа</td></tr>
           <tr><td><strong>DASH</strong></td><td>Dynamic Adaptive Streaming over HTTP</td><td>адаптивный стриминг через HTTP</td></tr>
           <tr><td><strong>DNS</strong></td><td>Domain Name System</td><td>система доменных имён</td></tr>
           <tr><td><strong>Docker</strong></td><td>Docker</td><td>платформа контейнеров: образ и запущенный контейнер</td></tr>
           <tr><td><strong>DRM</strong></td><td>Digital Rights Management</td><td>управление цифровыми правами: защита видео от копирования</td></tr>
+          <tr><td><strong>East-West traffic</strong></td><td>east-west traffic</td><td>трафик между сервисами внутри системы</td></tr>
+          <tr><td><strong>Edge Gateway</strong></td><td>edge gateway</td><td>пограничный шлюз: точка входа на краю сети, ближе к пользователю</td></tr>
+          <tr><td><strong>Gateway Aggregation</strong></td><td>gateway aggregation</td><td>агрегация на шлюзе: один запрос клиента превращается в несколько вызовов</td></tr>
+          <tr><td><strong>Gateway Offloading</strong></td><td>gateway offloading</td><td>вынос сквозных задач на шлюз: TLS, авторизация, лимиты</td></tr>
+          <tr><td><strong>Gateway Routing</strong></td><td>gateway routing</td><td>маршрутизация на шлюзе по пути, хосту или заголовку</td></tr>
           <tr><td><strong>GraphQL</strong></td><td>Graph Query Language</td><td>язык запросов к API с выбором полей клиентом</td></tr>
           <tr><td><strong>gRPC</strong></td><td>Google Remote Procedure Call</td><td>удалённый вызов процедур с контрактом и HTTP/2</td></tr>
           <tr><td><strong>HLS</strong></td><td>HTTP Live Streaming</td><td>протокол потокового видео через HTTP-сегменты</td></tr>
@@ -219,14 +227,19 @@
           <tr><td><strong>L4</strong></td><td>Layer 4</td><td>балансировка на уровне TCP/UDP</td></tr>
           <tr><td><strong>L7</strong></td><td>Layer 7</td><td>балансировка на уровне HTTP: пути, заголовки, cookie</td></tr>
           <tr><td><strong>LB</strong></td><td>Load Balancer</td><td>балансировщик нагрузки</td></tr>
+          <tr><td><strong>Load Balancer</strong></td><td>load balancer</td><td>балансировщик: распределяет трафик по узлам</td></tr>
           <tr><td><strong>mTLS</strong></td><td>mutual TLS</td><td>взаимная аутентификация клиента и сервера по TLS</td></tr>
+          <tr><td><strong>North-South traffic</strong></td><td>north-south traffic</td><td>трафик снаружи внутрь системы и обратно</td></tr>
           <tr><td><strong>OOMKilled</strong></td><td>OOM killed</td><td>контейнер убит из-за превышения лимита памяти</td></tr>
           <tr><td><strong>PDB</strong></td><td>Pod Disruption Budget</td><td>бюджет прерываний: сколько pod можно погасить сразу</td></tr>
           <tr><td><strong>Pod</strong></td><td>pod</td><td>pod: минимальная единица запуска; в Kubernetes — группа контейнеров</td></tr>
           <tr><td><strong>PoP</strong></td><td>Point of Presence</td><td>точка присутствия CDN в регионе</td></tr>
           <tr><td><strong>QUIC</strong></td><td>Quick UDP Internet Connections</td><td>транспорт поверх UDP для HTTP/3</td></tr>
           <tr><td><strong>REST</strong></td><td>Representational State Transfer</td><td>архитектурный стиль API поверх HTTP</td></tr>
+          <tr><td><strong>Reverse Proxy</strong></td><td>reverse proxy</td><td>обратный прокси: принимает запрос и передаёт внутрь</td></tr>
           <tr><td><strong>Secret</strong></td><td>Secret</td><td>секрет: пароль, токен или ключ; в Kubernetes — объект Secret</td></tr>
+          <tr><td><strong>Service Mesh</strong></td><td>service mesh</td><td>сервисная сетка: sidecar-прокси для mTLS, ретраев и метрик</td></tr>
+          <tr><td><strong>Sidecar</strong></td><td>sidecar</td><td>сайдкар: процесс рядом с приложением для сетевых задач</td></tr>
           <tr><td><strong>SSE</strong></td><td>Server-Sent Events</td><td>поток событий от сервера к клиенту по HTTP</td></tr>
           <tr><td><strong>TCP</strong></td><td>Transmission Control Protocol</td><td>надёжный потоковый протокол транспортного уровня</td></tr>
           <tr><td><strong>TLS</strong></td><td>Transport Layer Security</td><td>протокол шифрования транспортного уровня</td></tr>

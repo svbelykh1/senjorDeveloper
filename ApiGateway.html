@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Gateway, BFF, Ingress и Service Mesh — паттерны границы</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Компетенция 6 · Архитектура микросервисов</p>
+    <h1>API Gateway, BFF, Ingress и Service Mesh</h1>
+    <p class="lead">
+      Паттерны границы: единая точка входа для клиентов, маршрутизация, авторизация
+      и лимиты, отдельный шлюз под каждый клиент, ingress в Kubernetes и service mesh
+      для внутреннего трафика. С кодом, сравнением и ценой решения.
+    </p>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="home" href="index.html" aria-label="На главную" title="Главная">⌂</a>
+    <a class="back" href="planSenjor.html">← К плану</a>
+    <ul>
+      <li><a href="#why">Зачем</a></li>
+      <li><a href="#gateway">Шлюз</a></li>
+      <li><a href="#subpatterns">Подпаттерны</a></li>
+      <li><a href="#bff">BFF</a></li>
+      <li><a href="#ingress">Ingress</a></li>
+      <li><a href="#mesh">Mesh</a></li>
+      <li><a href="#compare">Сравнение</a></li>
+      <li><a href="#practice">Практика</a></li>
+      <li><a href="#cost">Ошибки</a></li>
+      <li><a href="#check">Проверка</a></li>
+      <li><a href="Glossary.html">Словарь</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">
+      <span class="ico" id="themeIcon">☾</span><span id="themeLabel">Тёмная</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<section id="why">
+  <div class="wrap">
+    <h2><span class="badge">1</span> Зачем нужна граница</h2>
+
+    <p>Пока сервис один, у клиента один адрес. Когда сервисов десять, а клиентов пять,
+    начинается путаница: мобильное приложение должно знать, куда идти за каталогом,
+    куда за плеером, куда за оплатой. Каждая команда по-своему проверяет токен
+    и считает лимиты. Версии API расходятся, а логи запроса размазаны по пяти системам.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Что ломается без границы</th><th>Как это выглядит</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Клиент знает топологию</strong></td><td>В приложении зашиты адреса сервисов; переезд сервиса — релиз клиента</td></tr>
+          <tr><td><strong>Сквозные функции дублируются</strong></td><td>Проверка JWT, лимиты и CORS реализованы в каждом сервисе по-разному</td></tr>
+          <tr><td><strong>Версии расходятся</strong></td><td>У одного сервиса <code>/v1</code>, у другого <code>/v2</code>, у третьего вообще без версии</td></tr>
+          <tr><td><strong>Наблюдаемость рассыпана</strong></td><td>Нет единого <code>trace-id</code>, метрики собираются в разных форматах</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="idea">
+      <span class="lbl">Аналогия</span>
+      Ресепшн в бизнес-центре. Вы не ищете нужный офис по этажам — приходите на стойку,
+      говорите цель, вас направляют. Заодно на входе проверяют пропуск и записывают
+      в журнал. Офисы могут переезжать внутри здания — для посетителя ничего не меняется.
+    </div>
+
+    <p>Граница решает три задачи: <strong>маршрутизация</strong> (куда отправить запрос),
+    <strong>сквозные функции</strong> (авторизация, лимиты, TLS, логи) и
+    <strong>стабилизация</strong> (таймауты, ретраи, деградация). Дальше — конкретные
+    паттерны, которые это реализуют.</p>
+  </div>
+</section>
+
+<section id="gateway">
+  <div class="wrap">
+    <h2><span class="badge">2</span> API Gateway: что это</h2>
+
+    <p><strong>API Gateway</strong> (шлюз API) — архитектурный паттерн: единая входная
+    точка для внешних клиентов, которая маршрутизирует запросы к внутренним сервисам
+    и выполняет сквозные функции. Это не паттерн GoF: он живёт на уровне системы,
+    а не отдельных классов.</p>
+
+    <p>Паттерн описывают Крис Ричардсон в «Microservices Patterns» и Microsoft Azure
+    Architecture Center — там он разложен на три подпаттерна: маршрутизация, агрегация
+    и вынос сквозных задач. Все три разберём ниже.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Функция</th><th>Зачем</th><th>Пример</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Маршрутизация</strong></td><td>Один адрес вместо десяти</td><td><code>/api/v1/videos</code> → catalog, <code>/api/v1/billing</code> → billing</td></tr>
+          <tr><td><strong>Аутентификация</strong></td><td>Проверить токен до бизнес-логики</td><td>JWT, mTLS, проброс <code>X-User-Id</code> внутрь</td></tr>
+          <tr><td><strong>Ограничение частоты</strong></td><td>Защитить сервисы от одного шумного клиента</td><td>Лимит по пользователю, IP, тарифу, эндпоинту</td></tr>
+          <tr><td><strong>Трансляция протоколов</strong></td><td>Снаружи удобный REST, внутри быстрый gRPC</td><td>REST ↔ gRPC, WebSocket</td></tr>
+          <tr><td><strong>Агрегация</strong></td><td>Один запрос клиента — несколько вызовов сервисов</td><td>Экран плеера: видео + доступ + прогресс</td></tr>
+          <tr><td><strong>Кэширование</strong></td><td>Не дёргать сервис за тем же ответом</td><td>Кэш каталога на 30 секунд</td></tr>
+          <tr><td><strong>Устойчивость</strong></td><td>Не ждать упавшую зависимость вечно</td><td>Таймауты, ретраи, circuit breaker</td></tr>
+          <tr><td><strong>Наблюдаемость</strong></td><td>Один след запроса через все сервисы</td><td><code>trace-id</code>, access-логи, метрики</td></tr>
+          <tr><td><strong>Раскатка</strong></td><td>Новая версия на части трафика</td><td>Канареечный релиз, A/B, версии API</td></tr>
+          <tr><td><strong>Сжатие и CORS</strong></td><td>Меньше трафика и одна политика для браузеров</td><td>gzip/brotli, единые заголовки</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Паттерн или продукт?</strong> И то, и другое. Паттерн описывает роль,
+    а конкретных реализаций много: nginx, Envoy, Traefik, Kong, KrakenD, AWS API Gateway,
+    Azure API Management. Один и тот же продукт может выступать и reverse proxy,
+    и шлюзом, и sidecar — важно, какую роль вы ему дали.</p>
+
+    <div class="callout warn">
+      <strong>Чего шлюз не делает.</strong> В нём не должно быть бизнес-логики: расчёта
+      тарифа, правил публикации, работы с базой. Как только это появляется, шлюз
+      превращается в «божественный объект» на границе, который сложно тестировать
+      и страшно деплоить.
+    </div>
+  </div>
+</section>
+
+<section id="subpatterns">
+  <div class="wrap">
+    <h2><span class="badge">3</span> Три подпаттерна шлюза</h2>
+
+    <p>Один шлюз редко делает что-то одно. Но полезно разделять роли: так понятнее,
+    что именно вы добавили и чем за это платите.</p>
+
+    <h3>Gateway Routing — только маршрутизация</h3>
+    <p><strong>Проблема.</strong> Клиент знает адреса всех сервисов, и любой переезд
+    ломает приложение. <strong>Решение.</strong> Шлюз принимает запрос и выбирает сервис
+    по пути, хосту или заголовку.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Внешний путь</th><th>Внутренний сервис</th></tr></thead>
+        <tbody>
+          <tr><td><code>/api/v1/auth/*</code></td><td>auth-service</td></tr>
+          <tr><td><code>/api/v1/videos/*</code></td><td>catalog-service</td></tr>
+          <tr><td><code>/api/v1/playback/*</code></td><td>playback-service</td></tr>
+          <tr><td><code>/api/v1/billing/*</code></td><td>billing-service</td></tr>
+          <tr><td><code>/api/v1/search/*</code></td><td>search-service</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<pre class="cmd">upstream video_api   { server video:8080; }
+upstream billing_api { server billing:8080; }
+
+server {
+    listen 443 ssl http2;
+    server_name api.example.com;
+
+    # общие заголовки для всех маршрутов
+    proxy_set_header X-Request-Id $request_id;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+    location /api/v1/videos/ {
+        proxy_pass http://video_api;
+    }
+
+    location /api/v1/billing/ {
+        limit_req zone=per_user burst=20 nodelay;
+        proxy_pass http://billing_api;
+    }
+}</pre>
+
+    <p><strong>Цена.</strong> Один конфиг на все маршруты: нужен владелец и ревью
+    изменений. <strong>Когда не надо:</strong> если сервис один — хватит обычного
+    reverse proxy.</p>
+
+    <h3>Gateway Aggregation — один запрос вместо пяти</h3>
+    <p><strong>Проблема.</strong> Чтобы открыть экран плеера, клиент делает пять
+    запросов: видео, доступ по подписке, прогресс, рекомендации, реклама. Это пять
+    round-trip по мобильной сети и пять независимых ошибок.</p>
+    <p><strong>Решение.</strong> Шлюз (обычно BFF) сам вызывает сервисы параллельно
+    и собирает один ответ. Важно: частичный отказ не должен ломать весь экран.</p>
+
+<pre class="cmd">use GuzzleHttp\Client;
+use GuzzleHttp\Promise\Utils;
+
+final class PlaybackBff
+{
+    public function __construct(private Client $http) {}
+
+    public function session(int $videoId, string $userId): array
+    {
+        $headers = ['X-User-Id' =&gt; $userId];
+
+        $results = Utils::settle([
+            'video'    =&gt; $this-&gt;http-&gt;getAsync("/videos/{$videoId}"),
+            'access'   =&gt; $this-&gt;http-&gt;getAsync("/drm/{$videoId}/access", ['headers' =&gt; $headers]),
+            'progress' =&gt; $this-&gt;http-&gt;getAsync("/progress/{$videoId}", ['headers' =&gt; $headers]),
+        ])-&gt;wait();
+
+        return [
+            'video'    =&gt; $this-&gt;unwrap($results['video']),
+            'access'   =&gt; $this-&gt;unwrap($results['access']),
+            'progress' =&gt; $this-&gt;unwrap($results['progress']),
+        ];
+    }
+
+    private function unwrap(array $result): ?array
+    {
+        return $result['state'] === 'fulfilled'
+            ? $result['value']-&gt;json()
+            : null;
+    }
+}</pre>
+
+    <div class="callout warn">
+      <strong>Осторожно с агрегацией.</strong> Она связывает шлюз с контрактами
+      нескольких сервисов. Если начать складывать туда бизнес-правила, получится
+      распределённый монолит. Агрегация уместна для <em>композиции экрана</em>,
+      а не для доменных решений.
+    </div>
+
+    <h3>Gateway Offloading — вынести сквозные задачи</h3>
+    <p><strong>Проблема.</strong> Каждый сервис заново реализует TLS, проверку токена,
+    лимиты, сжатие и CORS — и делает это по-разному.</p>
+    <p><strong>Решение.</strong> Эти задачи берёт на себя граница. Сервисы занимаются
+    только своей логикой.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Задача</th><th>На шлюзе</th><th>В сервисе</th></tr></thead>
+        <tbody>
+          <tr><td>TLS</td><td>Терминация, сертификаты</td><td>Не нужен, если внутри доверенная сеть</td></tr>
+          <tr><td>Аутентификация</td><td>Проверка подписи JWT</td><td>Проверка прав на конкретный ресурс</td></tr>
+          <tr><td>Лимиты</td><td>Общий rate limit</td><td>Специфичные квоты (например, минуты транскодинга)</td></tr>
+          <tr><td>Сжатие</td><td>gzip/brotli</td><td>—</td></tr>
+          <tr><td>CORS</td><td>Единая политика</td><td>—</td></tr>
+          <tr><td>Логи и трейсы</td><td>Access-лог, <code>trace-id</code></td><td>Бизнес-события</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Цена.</strong> Граница становится критичной: её падение останавливает
+    всё. Нужны реплики, health checks и отсутствие состояния.
+    <strong>Когда не надо:</strong> если сервисов мало и они внутренние — достаточно
+    ingress или балансировщика.</p>
+  </div>
+</section>
+
+<section id="bff">
+  <div class="wrap">
+    <h2><span class="badge">4</span> BFF: Backend for Frontend</h2>
+
+    <p><strong>BFF</strong> (Backend for Frontend — «бэкенд для фронтенда») — отдельный
+    шлюз под конкретный тип клиента. Не один универсальный API для всех, а свой фасад
+    для мобильного приложения, телевизора и веба.</p>
+
+    <p><strong>Проблема.</strong> Мобильному нужен компактный ответ и мало запросов.
+    Телевизору — крупные порции данных и другой набор полей. Вебу — третья форма.
+    Универсальный API обрастает параметрами <code>?fields=</code>,
+    <code>?compact=</code>, <code>?for=tv</code> и всё равно кому-то не подходит.</p>
+
+    <div class="flow">
+      <span class="node">Mobile</span><span class="arrow">→</span>
+      <span class="node key">Mobile BFF</span><span class="arrow">→</span>
+      <span class="node">catalog · playback · billing</span>
+    </div>
+    <div class="flow">
+      <span class="node">TV</span><span class="arrow">→</span>
+      <span class="node key">TV BFF</span><span class="arrow">→</span>
+      <span class="node">catalog · playback · drm</span>
+    </div>
+    <p class="flow-note">
+      Каждый BFF знает потребности своего клиента и вызывает общие сервисы.
+      Домен при этом остаётся один.
+    </p>
+
+    <div class="two">
+      <div class="plus">
+        <b>Что даёт</b>
+        Меньше данных в ответе, меньше round-trip, свой темп релизов у команды клиента.
+        Можно менять форму ответа, не ломая другие приложения.
+      </div>
+      <div class="minus">
+        <b>Чем платишь</b>
+        Больше сервисов и кода. Дублирование логики между BFF. Риск, что бизнес-правила
+        расползутся по трём фасадам.
+      </div>
+    </div>
+
+    <p><strong>Когда нужен:</strong> два и больше типа клиентов с разными потребностями,
+    отдельные команды, заметная разница в размере ответа.
+    <strong>Когда не надо:</strong> один клиент или все клиенты хотят одно и то же —
+    тогда достаточно обычного шлюза.</p>
+
+    <div class="callout">
+      <strong>BFF и API Gateway — не конкуренты.</strong> Шлюз отвечает за вход,
+      безопасность и маршруты. BFF отвечает за форму ответа под клиента. Часто BFF
+      и есть шлюз, только заточенный под один интерфейс.
+    </div>
+  </div>
+</section>
+
+<section id="ingress">
+  <div class="wrap">
+    <h2><span class="badge">5</span> Ingress в Kubernetes</h2>
+
+    <p><strong>Ingress</strong> — объект Kubernetes с правилами HTTP-маршрутизации
+    снаружи в кластер. Сам по себе он ничего не делает: нужен
+    <strong>ingress-controller</strong> (nginx, Traefik, HAProxy), который читает правила
+    и настраивает прокси. Это тот же паттерн маршрутизации, но встроенный в кластер.</p>
+
+    <p>Ingress закрывает базовые потребности: маршруты по хосту и пути, TLS,
+    простые редиректы. Если нужны проверка JWT, лимиты по пользователю и агрегация —
+    это уже API Gateway, который ставят за ingress или вместо него.</p>
+
+<pre class="cmd">apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: video-api
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [api.example.com]
+      secretName: api-tls
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - path: /api/v1/videos
+            pathType: Prefix
+            backend:
+              service:
+                name: video
+                port:
+                  number: 80
+          - path: /api/v1/billing
+            pathType: Prefix
+            backend:
+              service:
+                name: billing
+                port:
+                  number: 80</pre>
+
+    <p>Сейчас на смену Ingress идёт <strong>Gateway API</strong> — более выразительный
+    набор объектов (<code>GatewayClass</code>, <code>Gateway</code>,
+    <code>HTTPRoute</code>). Идея та же: правила отдельно, реализация отдельно.</p>
+
+    <div class="callout">
+      <strong>Где искать в Kubernetes.</strong> Как устроены Service и Ingress —
+      в материале <a href="ContainersKubernetes.html#objects">об объектах Kubernetes</a>.
+      L4- и L7-балансировка — в <a href="DistributedSystems.html#lb">разделе
+      о балансировщиках и прокси</a>.
+    </div>
+  </div>
+</section>
+
+<section id="mesh">
+  <div class="wrap">
+    <h2><span class="badge">6</span> Service Mesh и sidecar</h2>
+
+    <p>Шлюз решает <strong>север-юг</strong> (North-South): трафик снаружи внутрь.
+    А внутри системы сервисы общаются между собой — это <strong>восток-запад</strong>
+    (East-West). Для этого есть отдельный паттерн — <strong>service mesh</strong>
+    (сервисная сетка).</p>
+
+    <p><strong>Sidecar</strong> (сайдкар) — процесс рядом с приложением, который берёт
+    на себя сетевые задачи: mTLS, ретраи, таймауты, метрики, трассировку. Приложение
+    про них не знает. Набор таких sidecar-прокси и управляющего слоя — это mesh
+    (Istio, Linkerd, Consul Connect).</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Задача</th><th>API Gateway</th><th>Service Mesh</th></tr></thead>
+        <tbody>
+          <tr><td>Направление трафика</td><td>Снаружи внутрь</td><td>Сервис ↔ сервис</td></tr>
+          <tr><td>Аутентификация</td><td>Пользователь, JWT</td><td>Сервис, mTLS</td></tr>
+          <tr><td>Маршрутизация</td><td>По внешнему пути</td><td>Между версиями и инстансами</td></tr>
+          <tr><td>Лимиты</td><td>По клиенту и тарифу</td><td>Обычно нет, это задача шлюза</td></tr>
+          <tr><td>Наблюдаемость</td><td>Access-логи, метрики API</td><td>Метрики и трейсы каждого вызова</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two">
+      <div class="plus">
+        <b>Когда mesh оправдан</b>
+        Много сервисов и языков, нужно нулевое доверие внутри (zero trust),
+        единые ретраи и mTLS без правок кода, тонкий контроль трафика при релизах.
+      </div>
+      <div class="minus">
+        <b>Когда это лишнее</b>
+        Пять сервисов на одном языке. Прокси на каждый под — это память, CPU
+        и лишний слой в отладке. Часто хватает библиотеки и ingress.
+      </div>
+    </div>
+
+    <p>Mesh и шлюз не заменяют друг друга: шлюз стоит на границе, mesh — внутри.
+    На практике их сочетают: gateway принимает внешний запрос, mesh обеспечивает
+    безопасные вызовы между сервисами.</p>
+
+    <p>Подробнее про sidecar и mesh — в
+    <a href="DistributedSystems.html#sidecar">распределённых системах</a>.</p>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <h2><span class="badge">7</span> Сравнение: кто есть кто</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Компонент</th><th>Уровень</th><th>Кого обслуживает</th><th>Что умеет</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Load Balancer</strong><br><span class="expand">балансировщик</span></td>
+            <td>L4</td>
+            <td>Трафик</td>
+            <td>Распределяет соединения по узлам, health checks</td>
+          </tr>
+          <tr>
+            <td><strong>Reverse Proxy</strong><br><span class="expand">обратный прокси</span></td>
+            <td>L7</td>
+            <td>Входящий HTTP</td>
+            <td>TLS, маршрутизация, кэш, сжатие</td>
+          </tr>
+          <tr>
+            <td><strong>API Gateway</strong><br><span class="expand">шлюз API</span></td>
+            <td>L7 + приложение</td>
+            <td>Внешние клиенты</td>
+            <td>Маршруты, JWT, лимиты, агрегация, версии API</td>
+          </tr>
+          <tr>
+            <td><strong>Ingress</strong><br><span class="expand">вход в кластер</span></td>
+            <td>L7 в Kubernetes</td>
+            <td>Трафик в кластер</td>
+            <td>Правила по хосту и пути, TLS через контроллер</td>
+          </tr>
+          <tr>
+            <td><strong>BFF</strong><br><span class="expand">бэкенд для фронтенда</span></td>
+            <td>Приложение</td>
+            <td>Один тип клиента</td>
+            <td>Форма ответа, композиция экрана</td>
+          </tr>
+          <tr>
+            <td><strong>Service Mesh</strong><br><span class="expand">сервисная сетка</span></td>
+            <td>L7 + sidecar</td>
+            <td>Сервис ↔ сервис</td>
+            <td>mTLS, ретраи, таймауты, трафик-шифтинг</td>
+          </tr>
+          <tr>
+            <td><strong>CDN / Edge</strong><br><span class="expand">сеть доставки</span></td>
+            <td>Геораспределённый</td>
+            <td>Статика и видео</td>
+            <td>Кэш на краю, терминация TLS, защита от DDoS</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Границы размыты.</strong> Envoy может быть и reverse proxy, и шлюзом,
+      и sidecar. nginx — и прокси, и балансировщиком, и ingress-controller. Поэтому
+      на интервью важнее назвать <em>роль</em> и <em>направление трафика</em>, а не спорить
+      о названии продукта.
+    </div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <h2><span class="badge">8</span> Практика: видео-сервис</h2>
+
+    <p>Полный маршрут запроса: клиент → CDN/edge → API Gateway → сервисы. Граница
+    терминирует TLS, проверяет токен, ограничивает частоту, добавляет
+    <code>X-Request-Id</code> и маршрутизирует по пути.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Маршрут</th><th>Сервис</th><th>Особенность</th></tr></thead>
+        <tbody>
+          <tr><td><code>/api/v1/auth/*</code></td><td>auth</td><td>Без проверки JWT: здесь её получают</td></tr>
+          <tr><td><code>/api/v1/videos/*</code></td><td>catalog</td><td>Кэш 30 секунд, лимит по IP</td></tr>
+          <tr><td><code>/api/v1/playback/*</code></td><td>playback</td><td>Проверка подписки, <code>X-User-Id</code></td></tr>
+          <tr><td><code>/api/v1/billing/*</code></td><td>billing</td><td>Строгий лимит, аудит каждого вызова</td></tr>
+          <tr><td><code>/api/v1/search/*</code></td><td>search</td><td>Короткий таймаут и деградация до пустого результата</td></tr>
+          <tr><td><code>/segments/*</code></td><td>CDN</td><td>Не идёт через шлюз: видео отдаётся с края</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<pre class="cmd">_format_version: "3.0"
+
+services:
+  - name: video
+    url: http://video:8080
+    routes:
+      - name: video-api
+        paths: ["/api/v1/videos"]
+        strip_path: false
+    plugins:
+      - name: jwt
+      - name: rate-limiting
+        config:
+          minute: 600
+          policy: redis
+
+  - name: billing
+    url: http://billing:8080
+    routes:
+      - name: billing-api
+        paths: ["/api/v1/billing"]
+        strip_path: false
+    plugins:
+      - name: jwt
+      - name: rate-limiting
+        config:
+          minute: 60
+          policy: redis</pre>
+
+    <p>Почему Redis в лимитах: шлюз в трёх репликах, локальный счётчик в памяти даст
+    тройной лимит. Общий счётчик должен быть внешним.</p>
+
+    <div class="callout">
+      <strong>Что пробрасывать внутрь.</strong> <code>X-Request-Id</code>,
+      <code>X-User-Id</code> (подписанный или из доверенного контекста),
+      <code>trace-id</code>. Не пробрасывайте сырой внешний токен во все сервисы:
+      лучше короткоживущий внутренний токен или mTLS.
+    </div>
+  </div>
+</section>
+
+<section id="cost">
+  <div class="wrap">
+    <h2><span class="badge">9</span> Цена и частые ошибки</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ошибка</th><th>Как проявляется</th><th>Что делать</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Единая точка отказа</strong></td>
+            <td>Шлюз упал — недоступен весь продукт</td>
+            <td>Минимум две реплики, health checks, отсутствие состояния, readiness/liveness</td>
+          </tr>
+          <tr>
+            <td><strong>God Gateway</strong></td>
+            <td>В шлюзе появились тарифы, работа с базой и «временные» правила</td>
+            <td>Держать только сквозные функции; домен — в сервисах</td>
+          </tr>
+          <tr>
+            <td><strong>Двойная проверка токена</strong></td>
+            <td>Шлюз проверил JWT, а сервис всё равно ходит в auth на каждый запрос</td>
+            <td>Доверять подписанному контексту или кэшировать проверку</td>
+          </tr>
+          <tr>
+            <td><strong>Буферизация видео</strong></td>
+            <td>Шлюз читает тело целиком, растёт память, ломается стриминг</td>
+            <td>Стримить тело, отключать буферизацию для <code>/segments</code></td>
+          </tr>
+          <tr>
+            <td><strong>Шторм ретраев</strong></td>
+            <td>Шлюз ретраит, сервис тоже, нагрузка умножается</td>
+            <td>Один уровень ретраев, backoff с джиттером, circuit breaker</td>
+          </tr>
+          <tr>
+            <td><strong>Расползшийся CORS</strong></td>
+            <td>Заголовки дублируются шлюзом и сервисом</td>
+            <td>Одна политика на границе, сервисы не трогают CORS</td>
+          </tr>
+          <tr>
+            <td><strong>Связанные релизы</strong></td>
+            <td>Изменили маршрут — сломали мобильное приложение</td>
+            <td>Версионирование API, контрактные тесты, канареечный трафик</td>
+          </tr>
+          <tr>
+            <td><strong>Скрытая задержка</strong></td>
+            <td>Шлюз добавляет 20–50 мс на каждый вызов, на цепочке — секунды</td>
+            <td>Мерить p95 на границе, не делать тяжёлую агрегацию синхронно</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <strong>Главное правило.</strong> Граница должна быть скучной: предсказуемой,
+      без состояния и без бизнес-логики. Всё интересное — внутри сервисов.
+    </div>
+  </div>
+</section>
+
+<section id="choose">
+  <div class="wrap">
+    <h2><span class="badge">10</span> Как выбрать</h2>
+
+    <h3>Шесть вопросов</h3>
+    <ol>
+      <li><strong>Сколько клиентов и сервисов?</strong> Один клиент и три сервиса —
+      хватит ingress или прокси.</li>
+      <li><strong>Нужны ли сквозные функции?</strong> Если JWT, лимиты и CORS
+      дублируются — пора на границу.</li>
+      <li><strong>Разные ли потребности у клиентов?</strong> Если да — BFF,
+      а не универсальный API с флагами.</li>
+      <li><strong>Что с внутренним трафиком?</strong> Нужен ли mTLS и единые ретраи
+      между сервисами — тогда mesh.</li>
+      <li><strong>Кто владеет границей?</strong> Нужна команда или явный владелец,
+      иначе конфиг превратится в свалку.</li>
+      <li><strong>Готовы ли платить за лишний хоп?</strong> Для видео и стриминга
+      это критично: сегменты лучше отдавать через CDN, минуя шлюз.</li>
+    </ol>
+
+    <div class="callout">
+      <strong>Ответ для интервью.</strong> «API Gateway — архитектурный паттерн:
+      единая точка входа для клиентов. Даёт маршрутизацию, проверку токена, лимиты,
+      трансляцию протоколов и наблюдаемость. Цена — лишний хоп, риск единой точки
+      отказа и соблазн сложить туда бизнес-логику. Поэтому держу шлюз stateless,
+      в нескольких репликах, без доменных правил. Для разных клиентов делаю BFF,
+      для внутреннего трафика — mTLS или mesh, а видео отдаю через CDN, а не через
+      шлюз».
+    </div>
+
+    <p class="sub">Связанные материалы:
+      <a href="DistributedSystems.html#lb">балансировщики и прокси</a>,
+      <a href="ContainersKubernetes.html#objects">Ingress в Kubernetes</a>,
+      <a href="ApiProtocols.html#styles">выбор архитектуры API</a>,
+      <a href="CDNEdge.html#edge">edge computing</a>.
+    </p>
+  </div>
+</section>
+
+<!-- glossary:start -->
+<section id="glossary">
+  <div class="wrap">
+    <h2><span class="badge">i</span> Словарь терминов</h2>
+    <p class="sub">
+      Расшифровки и перевод терминов, которые встречаются на этой странице.
+      Полный список — в <a href="Glossary.html">общем словаре проекта</a>.
+    </p>
+    <div class="table-wrap">
+      <table class="terms terms-expand">
+        <thead>
+          <tr><th>Термин</th><th>Расшифровка</th><th>По-русски</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>API</strong></td><td>Application Programming Interface</td><td>программный интерфейс: методы, через которые сервисы общаются</td></tr>
+          <tr><td><strong>API Gateway</strong></td><td>API gateway</td><td>шлюз API: единая входная точка для клиентов и сквозных функций</td></tr>
+          <tr><td><strong>BFF</strong></td><td>Backend for Frontend</td><td>бэкенд для фронтенда: шлюз под конкретный тип клиента</td></tr>
+          <tr><td><strong>CDN</strong></td><td>Content Delivery Network</td><td>сеть доставки контента: серверы ближе к пользователю</td></tr>
+          <tr><td><strong>Circuit Breaker</strong></td><td>circuit breaker</td><td>предохранитель: перестаёт вызывать упавшую зависимость</td></tr>
+          <tr><td><strong>CORS</strong></td><td>Cross-Origin Resource Sharing</td><td>разрешение браузеру читать ответ с другого origin</td></tr>
+          <tr><td><strong>DRM</strong></td><td>Digital Rights Management</td><td>управление цифровыми правами: защита видео от копирования</td></tr>
+          <tr><td><strong>Gateway Aggregation</strong></td><td>gateway aggregation</td><td>агрегация на шлюзе: один запрос клиента превращается в несколько вызовов</td></tr>
+          <tr><td><strong>Gateway Offloading</strong></td><td>gateway offloading</td><td>вынос сквозных задач на шлюз: TLS, авторизация, лимиты</td></tr>
+          <tr><td><strong>Gateway Routing</strong></td><td>gateway routing</td><td>маршрутизация на шлюзе по пути, хосту или заголовку</td></tr>
+          <tr><td><strong>GoF</strong></td><td>Gang of Four</td><td>«банда четырёх»: авторы классических паттернов проектирования</td></tr>
+          <tr><td><strong>gRPC</strong></td><td>Google Remote Procedure Call</td><td>удалённый вызов процедур с контрактом и HTTP/2</td></tr>
+          <tr><td><strong>Ingress</strong></td><td>Ingress</td><td>правила HTTP-маршрутизации в Kubernetes</td></tr>
+          <tr><td><strong>JSON</strong></td><td>JavaScript Object Notation</td><td>текстовый формат обмена данными</td></tr>
+          <tr><td><strong>JWT</strong></td><td>JSON Web Token</td><td>подписанный токен с набором утверждений</td></tr>
+          <tr><td><strong>K8s</strong></td><td>Kubernetes</td><td>сокращение для Kubernetes</td></tr>
+          <tr><td><strong>Kubernetes</strong></td><td>Kubernetes (K8s)</td><td>оркестратор контейнеров</td></tr>
+          <tr><td><strong>L4</strong></td><td>Layer 4</td><td>балансировка на уровне TCP/UDP</td></tr>
+          <tr><td><strong>L7</strong></td><td>Layer 7</td><td>балансировка на уровне HTTP: пути, заголовки, cookie</td></tr>
+          <tr><td><strong>Load Balancer</strong></td><td>load balancer</td><td>балансировщик: распределяет трафик по узлам</td></tr>
+          <tr><td><strong>mTLS</strong></td><td>mutual TLS</td><td>взаимная аутентификация клиента и сервера по TLS</td></tr>
+          <tr><td><strong>p95</strong></td><td>95th percentile</td><td>95-й процентиль задержки: медленнее только 5% запросов</td></tr>
+          <tr><td><strong>Proxy</strong></td><td>proxy</td><td>заместитель: тот же интерфейс плюс контроль доступа, кэш или ленивая загрузка</td></tr>
+          <tr><td><strong>REST</strong></td><td>Representational State Transfer</td><td>архитектурный стиль API поверх HTTP</td></tr>
+          <tr><td><strong>Reverse Proxy</strong></td><td>reverse proxy</td><td>обратный прокси: принимает запрос и передаёт внутрь</td></tr>
+          <tr><td><strong>Service Mesh</strong></td><td>service mesh</td><td>сервисная сетка: sidecar-прокси для mTLS, ретраев и метрик</td></tr>
+          <tr><td><strong>Sidecar</strong></td><td>sidecar</td><td>сайдкар: процесс рядом с приложением для сетевых задач</td></tr>
+          <tr><td><strong>TLS</strong></td><td>Transport Layer Security</td><td>протокол шифрования транспортного уровня</td></tr>
+          <tr><td><strong>WebSocket</strong></td><td>WebSocket</td><td>двустороннее постоянное соединение поверх HTTP-upgrade</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- glossary:end -->
+
+<section id="check">
+  <div class="wrap">
+    <h2><span class="badge">11</span> Вопросы и самопроверка</h2>
+
+    <p class="sub">
+      У каждого вопроса два ответа: <strong>модельный</strong> — структура и формулировки
+      для интервью, и <strong>«своими словами»</strong> — как это звучит вживую.
+    </p>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>API Gateway — это паттерн или компонент?</span></div>
+      <p class="a">«И то, и другое. Паттерн описывает роль: единая точка входа для
+      внешних клиентов со сквозными функциями. Компонент — конкретная реализация:
+      nginx, Envoy, Kong, AWS API Gateway. Уровень — архитектурный, не GoF:
+      он про систему, а не про связи отдельных классов».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Паттерн — это «зачем и что», продукт — «чем именно». Один продукт может
+        играть разные роли.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Чем API Gateway отличается от reverse proxy и балансировщика?</span></div>
+      <p class="a">«Балансировщик L4 распределяет соединения и не смотрит в HTTP.
+      Reverse proxy работает на L7: TLS, маршрутизация, кэш. API Gateway — тоже L7,
+      но добавляет прикладные вещи: проверку JWT, лимиты по пользователю, версии API,
+      агрегацию. Границы размыты: nginx умеет всё три, но роль определяется
+      конфигурацией».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Балансировщик — регулировщик на дороге, прокси — швейцар, шлюз — ресепшн
+        с пропусками и журналом.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Назови три подпаттерна шлюза и приведи пример.</span></div>
+      <p class="a">«Gateway Routing — маршрутизация по пути: <code>/videos</code> в каталог,
+      <code>/billing</code> в биллинг. Gateway Aggregation — один запрос клиента
+      превращается в несколько параллельных вызовов: экран плеера собирает видео,
+      доступ и прогресс. Gateway Offloading — вынос сквозных задач: TLS, JWT, лимиты,
+      сжатие, CORS. На практике они комбинируются».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Routing — «куда», Aggregation — «собрать вместе», Offloading — «избавить
+        сервисы от общей рутины».</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>Зачем нужен BFF и чем он отличается от обычного шлюза?</span></div>
+      <p class="a">«BFF — шлюз под конкретный тип клиента: мобильный, TV, веб. Он
+      формирует удобную форму ответа и уменьшает число запросов. Обычный шлюз
+      отвечает за вход, безопасность и маршруты, но не знает особенностей клиента.
+      BFF нужен, когда клиентов несколько и у них разные потребности; для одного
+      клиента это лишний слой».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Шлюз — общая проходная. BFF — администратор, который знает, что именно
+        нужно этому гостю.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">05</span><span>Gateway или service mesh — что выбрать?</span></div>
+      <p class="a">«Это разные направления. Gateway обслуживает трафик снаружи внутрь:
+      север-юг. Mesh — трафик между сервисами: восток-запад. Если нужна проверка
+      пользовательских токенов и лимиты — gateway. Если нужны mTLS, единые ретраи
+      и трафик-шифтинг между сервисами — mesh. Часто используют оба: gateway на
+      границе, mesh внутри».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Шлюз — входная дверь. Mesh — внутренние коридоры с пропускной системой
+        между кабинетами.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">06</span><span>Какие риски у API Gateway и как их снизить?</span></div>
+      <p class="a">«Главные риски: единая точка отказа, лишняя задержка, связанность
+      релизов и соблазн сложить бизнес-логику. Снижаю так: несколько stateless-реплик
+      и health checks, измеряю p95 на границе, версионирую API и держу контрактные
+      тесты, а доменные правила оставляю в сервисах. Для видео сегменты отдаю через
+      CDN, чтобы не гонять поток через шлюз».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Шлюз должен быть скучным и резервированным. Как только он стал «умным»,
+        он стал опасным.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">07</span><span>Когда API Gateway не нужен?</span></div>
+      <p class="a">«Когда сервисов два-три, клиент один и всё внутреннее: хватит
+      ingress или балансировщика. Шлюз добавляет хоп, конфиг и точку отказа, а пользы
+      при отсутствии сквозных требований немного. Решение должно окупаться: либо
+      появляются внешние клиенты, либо дублирование auth и лимитов становится дороже
+      сопровождения шлюза».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Не ставь ресепшн в квартире. Он нужен, когда через дверь ходят многие
+        и по разным делам.</p>
+      </div>
+    </div>
+
+    <p class="sub" style="margin:24px 0 14px">
+      Ответь вслух, не подглядывая.
+      <span class="progress" id="checkProgress">0 / 6</span>
+    </p>
+
+    <ul class="checklist">
+      <li><input type="checkbox" class="check-item" id="gw1" data-id="gw1"><label for="gw1">Объясни, что такое API Gateway и почему это архитектурный паттерн</label></li>
+      <li><input type="checkbox" class="check-item" id="gw2" data-id="gw2"><label for="gw2">Различи API Gateway, reverse proxy, балансировщик и ingress</label></li>
+      <li><input type="checkbox" class="check-item" id="gw3" data-id="gw3"><label for="gw3">Назови три подпаттерна шлюза и пример для каждого</label></li>
+      <li><input type="checkbox" class="check-item" id="gw4" data-id="gw4"><label for="gw4">Объясни, зачем BFF и когда он лишний</label></li>
+      <li><input type="checkbox" class="check-item" id="gw5" data-id="gw5"><label for="gw5">Сравни gateway и service mesh по направлению трафика</label></li>
+      <li><input type="checkbox" class="check-item" id="gw6" data-id="gw6"><label for="gw6">Назови три риска шлюза и способы их снизить</label></li>
+    </ul>
+
+    <div class="callout">
+      <strong>Если запомнить одно:</strong> граница нужна, чтобы клиент не знал
+      топологию, а сквозные задачи не дублировались. Держи её простой, резервируемой
+      и без бизнес-логики.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Компетенция «Архитектура» ·
+    <a href="DistributedSystems.html">Распределённые системы</a> ·
+    <a href="ContainersKubernetes.html">Kubernetes</a> ·
+    <a href="ApiProtocols.html">Протоколы API</a> ·
+    <a href="CDNEdge.html">CDN и edge</a> ·
+    <a href="Glossary.html">Словарь</a> · <a href="index.html">Главная</a> ·
+    <a href="planSenjor.html">Вернуться к плану</a>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+
+</body>
+</html>

@@ -90,6 +90,7 @@ Resilience.html        Неделя 6: отказоустойчивость и �
 Observability.html     Неделя 6: метрики, логи, трейсы
 ArchitectureDocs.html  Неделя 7: C4, ADR, диаграммы
 DistributedSystems.html Неделя 7: LB, sidecar, 2PC
+ApiGateway.html        Неделя 7: API Gateway, BFF, Ingress, service mesh
 DistributedDebugging.html Неделя 7: отладка распределённых систем
 CDNEdge.html           Неделя 8: CDN и edge computing
 ContainersKubernetes.html Неделя 8: Docker и Kubernetes

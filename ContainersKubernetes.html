@@ -125,7 +125,7 @@ CMD ["php-fpm"]</pre>
           <tr><td><strong>Pod</strong></td><td>Минимальная единица: один или несколько контейнеров</td><td>Смертный: упал — заменяется новым</td></tr>
           <tr><td><strong>Deployment</strong></td><td>Держит нужное число реплик и катит версии</td><td>Управляет ReplicaSet</td></tr>
           <tr><td><strong>Service</strong></td><td>Стабильный адрес и балансировка между pod'ами</td><td>ClusterIP, NodePort, LoadBalancer</td></tr>
-          <tr><td><strong>Ingress</strong></td><td>HTTP-маршрутизация снаружи</td><td>Нужен ingress-controller</td></tr>
+          <tr><td><strong><a href="ApiGateway.html#ingress">Ingress</a></strong></td><td>HTTP-маршрутизация снаружи</td><td>Нужен ingress-controller</td></tr>
           <tr><td><strong>ConfigMap / Secret</strong></td><td>Конфигурация и секреты отдельно от образа</td><td>Secret — не шифрование «из коробки»</td></tr>
           <tr><td><strong>HPA</strong></td><td>Автомасштабирование по метрикам</td><td>Нужны requests и metrics-server</td></tr>
           <tr><td><strong>PDB</strong></td><td>Не убивать слишком много pod'ов сразу</td><td>Защита при drain и обновлении</td></tr>
