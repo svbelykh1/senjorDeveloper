@@ -74,6 +74,14 @@
   <div class="wrap">
     <h2><span class="badge">2</span> MVC, MVP и MVVM</h2>
 
+    <div class="callout">
+      <strong>Первое чтение — на отдельной странице.</strong> Разбор с нуля: боль
+      от «всё в одном файле», маршрут запроса, аналогии (ресторан, кукловод,
+      зеркало) и код «толстый и тонкий контроллер» —
+      в <a href="PresentationPatterns.html">MVC, MVP и MVVM: экран отдельно
+      от логики</a>. Ниже — краткая выжимка для повторения.
+    </div>
+
     <p>Эти три стиля решают одну задачу: отделить <strong>состояние и правила</strong>
     от <strong>отображения</strong> и <strong>ввода</strong>. Разница — в том, кто
     связывает их и насколько «пассивно» представление.</p>
@@ -115,6 +123,14 @@
 <section id="cqrs">
   <div class="wrap">
     <h2><span class="badge">3</span> CQRS: разные модели для чтения и записи</h2>
+
+    <div class="callout">
+      <strong>Первое чтение — на отдельной странице.</strong> Разбор с нуля: боль
+      от одной модели на всё, витрина и склад, код write side / проекции / query,
+      цена согласованности и связка с Event Sourcing —
+      в <a href="CQRS.html">CQRS: запись отдельно от чтения</a>.
+      Ниже — краткая выжимка для повторения.
+    </div>
 
     <p><strong>CQRS</strong> (Command Query Responsibility Segregation) разделяет
     операции: <strong>команды</strong> меняют состояние, <strong>запросы</strong> только
@@ -163,6 +179,15 @@
   <div class="wrap">
     <h2><span class="badge">4</span> Event Sourcing и Pub-Sub</h2>
 
+    <div class="callout">
+      <strong>Первое чтение — на отдельной странице.</strong> Разбор с нуля:
+      две боли («нет памяти» и «издатель знает всех»), бухгалтерская книга
+      и радиостанция, код event store и replay, цена и таблица «хранение /
+      доставка / брокер» —
+      в <a href="EventPatterns.html">Event Sourcing и Pub-Sub</a>.
+      Ниже — краткая выжимка для повторения.
+    </div>
+
     <h3>Event Sourcing</h3>
     <p>Обычно мы храним <strong>текущее состояние</strong>: у видео статус «опубликовано».
     Event Sourcing хранит <strong>последовательность событий</strong>: создано, загружено,
@@ -210,6 +235,15 @@ VideoPublished    { id: 42, at: "2026-03-01T10:00:00Z" }</pre>
 <section id="saga">
   <div class="wrap">
     <h2><span class="badge">5</span> Saga и Microkernel</h2>
+
+    <div class="callout">
+      <strong>Первое чтение — на отдельной странице.</strong> Разбор с нуля:
+      почему 2PC не подходит между сервисами, план поездки с отменами,
+      хореография против оркестрации, код саги с компенсациями, ядро
+      и плагины транскодинга —
+      в <a href="SagaMicrokernel.html">Saga и Microkernel</a>.
+      Ниже — краткая выжимка для повторения.
+    </div>
 
     <h3>Saga: длинная операция между сервисами</h3>
     <p>Оформить подписку — это несколько шагов в разных сервисах: создать платёж,

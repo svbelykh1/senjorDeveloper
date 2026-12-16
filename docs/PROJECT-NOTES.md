@@ -53,6 +53,10 @@ SenjorDeveloper/
 ├── PrivacyGDPR.html        неделя 3: GDPR и приватность
 ├── DDDCleanArchitecture.html  неделя 5: DDD и Clean Architecture
 ├── ArchitectureStyles.html    неделя 5: MVC, CQRS, Saga, Event Sourcing
+├── PresentationPatterns.html  неделя 5: MVC, MVP, MVVM «с нуля»
+├── CQRS.html                  неделя 5: команды, проекции, цена
+├── EventPatterns.html         неделя 5: Event Sourcing, Pub-Sub
+├── SagaMicrokernel.html       неделя 5: Saga, Microkernel
 ├── Resilience.html         неделя 6: отказоустойчивость и согласованность
 ├── Observability.html      неделя 6: метрики, логи, трейсы
 ├── ArchitectureDocs.html   неделя 7: C4, ADR, диаграммы
@@ -111,6 +115,10 @@ SenjorDeveloper/
 | `PrivacyGDPR.html` | Компетенция 3: принципы GDPR, права субъекта, retention и удаление, PII в LLM, действия при утечке |
 | `DDDCleanArchitecture.html` | Компетенция 6: bounded contexts, строительные блоки DDD, Clean Architecture, порты и адаптеры, домен видео |
 | `ArchitectureStyles.html` | Компетенция 6: MVC/MVP/MVVM, CQRS, Event Sourcing, Pub-Sub, Saga, Microkernel, сравнение стилей |
+| `PresentationPatterns.html` | Компетенция 6, экран: MVC, MVP и MVVM «с нуля» — аналогии, маршрут запроса, код «толстый и тонкий контроллер», биндинг, сравнение, ответы для интервью |
+| `CQRS.html` | Компетенция 6, данные: CQRS «с нуля» — витрина и склад, маршрут команды, код write side / проекции / query, цена согласованности, связка с Event Sourcing |
+| `EventPatterns.html` | Компетенция 6, события: Event Sourcing как бухгалтерская книга (event store, replay, снапшоты), Pub-Sub как радиостанция, отличие от очереди и аудит-лога |
+| `SagaMicrokernel.html` | Компетенция 6, сценарии: Saga с компенсациями (хореография vs оркестрация, против 2PC), Microkernel с плагинами кодеков, уровни «между» и «внутри» |
 | `Resilience.html` | Компетенция 6: timeout, retry, circuit breaker, fallback, bulkhead, конкурентность, Saga vs 2PC, видео-пайплайн |
 | `Observability.html` | Компетенция 6: метрики, логи, трейсы, golden signals, SLO, требования к логам и безопасность |
 | `ArchitectureDocs.html` | Компетенция 6: C4, ADR, diagrams-as-code, процесс поддержки документации |
@@ -233,7 +241,7 @@ SenjorDeveloper/
 
 ID чекбоксов уникальны по страницам: `w1…w12`, `s1…s5`, `a1…a8` в плане, `jq1…jq6`,
 `sk1…sk5`, `ds1…ds5`, `gt1…gt5`, `gl1…gl5`, `doc1…doc5`, `qa1…qa5`, `alg1…alg8`,
-`algp1…algp5` (страница практики), `pat1…pat8`, `patc1…patc6` (каталог), `gw1…gw6` (шлюз), `lg1…lg5`, `aiq1…aiq5`, `rag1…rag5`,
+`algp1…algp5` (страница практики), `pat1…pat8`, `patc1…patc6` (каталог), `gw1…gw6` (шлюз), `pp1…pp6` (экран), `cqrs1…cqrs6` (чтение и запись), `evs1…evs6` (события), `sag1…sag6` (сага), `lg1…lg5`, `aiq1…aiq5`, `rag1…rag5`,
 `gdpr1…gdpr5`, `ddd1…ddd5`,
 `style1…style5`, `res1…res5`, `obs1…obs5`, `archdoc1…archdoc5`, `dist1…dist5`,
 `dbg1…dbg5`, `cdn1…cdn5`, `k8s1…k8s5`, `kafka1…kafka5`, `proto1…proto5`,
@@ -262,6 +270,15 @@ ID чекбоксов уникальны по страницам: `w1…w12`, `s
    `ADR (Architecture Decision Record — «запись архитектурного решения»)`. Смысл
    по-русски важнее дословного перевода. На каждой странице есть блок «Словарь
    терминов» и ссылка на общий `Glossary.html`.
+9. **Формула понятного изложения:** боль → смысл → аналогия → механизм → итог.
+   - начинать с проблемы, которую читатель узнаёт; «вход через вывод» запрещён
+     (первый абзац-итог понятен только тому, кто тему уже знает);
+   - таблица — итог после объяснения, не первый экран раздела;
+   - за каждым утверждением — механизм: не «легко тестировать», а «почему легко»;
+   - показывать маршрут одного запроса или данных по шагам;
+   - два слоя материала: «первое чтение» (объяснение, отдельная страница) и
+     «повторение» (краткий конспект на существующей странице). Первый появился
+     с `PresentationPatterns.html`, конспект остался в `ArchitectureStyles.html#ui`.
 
 ## Чек-лист новой страницы
 
@@ -301,6 +318,7 @@ node --check assets\home.js
 - Пройти материалы недель 1–12: устные ответы, чекбоксы, закрытие пробелов.
 - Проработать алгоритмы: `Algorithms.html` (теория), затем `AlgorithmsPractice.html` (задачи с кодом, LRU, rate limiter, профилирование).
 - Проработать паттерны: `Patterns.html` (что это, виды, антипаттерны), затем `PatternsCatalog.html` (29 паттернов с кодом).
+- Проработать экран и стили: `PresentationPatterns.html` (MVC/MVP/MVVM), затем `CQRS.html` (команды, проекции, цена), затем `EventPatterns.html` и `SagaMicrokernel.html`, затем `ArchitectureStyles.html` — конспект для повторения.
 - Проработать границу: `ApiGateway.html` — маршрут запроса, три подпаттерна, BFF, ingress и mesh.
 - Проработать дополнительные темы `PostgresInternals.html` и `EventDrivenKafka.html`.
 - Провести три mock-интервью по `MockInterviews.html`, заполнить scorecard.

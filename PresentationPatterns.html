@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MVC, MVP и MVVM: экран отдельно от логики — простыми словами</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Компетенция 6 · Архитектура · неделя 5</p>
+    <h1>MVC, MVP и MVVM: экран отдельно от логики</h1>
+    <p class="lead">
+      Три паттерна организации экрана, объяснённые с нуля: сначала боль от «всё в одном
+      файле», потом общий знаменатель, потом каждый паттерн с аналогией, маршрутом
+      запроса и кодом «плохо / хорошо». В конце — сравнение и готовые ответы
+      для интервью.
+    </p>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="home" href="index.html" aria-label="На главную" title="Главная">⌂</a>
+    <a class="back" href="planSenjor.html">← К плану</a>
+    <ul>
+      <li><a href="#why">Зачем</a></li>
+      <li><a href="#roles">Три роли</a></li>
+      <li><a href="#mvc">MVC</a></li>
+      <li><a href="#mvp">MVP</a></li>
+      <li><a href="#mvvm">MVVM</a></li>
+      <li><a href="#compare">Сравнение</a></li>
+      <li><a href="#interview">Интервью</a></li>
+      <li><a href="#check">Проверка</a></li>
+      <li><a href="Glossary.html">Словарь</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">
+      <span class="ico" id="themeIcon">☾</span><span id="themeLabel">Тёмная</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<section id="why">
+  <div class="wrap">
+    <h2><span class="badge">1</span> Зачем отделять экран от логики</h2>
+
+    <p>Начнём с боли, которую все видели. Типичный старый PHP-файл: сверху
+    SQL-запрос, в середине <code>if</code> с бизнес-правилами, внизу
+    <code>echo</code> с разметкой. Один файл делает всё.</p>
+
+<pre class="cmd">// «всё в одном»: запрос, правило и разметка рядом
+$video = pg_query('SELECT * FROM videos WHERE id = ' . $_GET['id']);
+
+if ($video['status'] == 2 &amp;&amp; $user['plan'] &gt; 1) {  // правило про тариф
+    echo '&lt;button&gt;Смотреть&lt;/button&gt;';              // и кнопка рядом с ним
+}</pre>
+
+    <p>Что с этим не так:</p>
+
+    <ul>
+      <li><strong>нельзя поменять дизайн, не тронув правила</strong> — и наоборот:
+      правка цвета кнопки требует редактировать файл, где живёт тариф;</li>
+      <li><strong>правило нельзя протестировать без страницы</strong>: нужен HTTP,
+      база и браузер. Юнит-тестом такое не накрыть;</li>
+      <li><strong>одно правило размазано по десяти файлам</strong> — «можно ли
+      смотреть» решается в трёх местах, и версии тихо расходятся.</li>
+    </ul>
+
+    <p>MVC, MVP и MVVM — <strong>три способа одного и того же разделения</strong>:
+    «состояние и правила» отдельно от «как это выглядит на экране». Модель — правила
+    и данные. Представление — внешний вид. Посредник — связывает первое со вторым.</p>
+
+    <div class="callout warn">
+      <strong>Все три — про экран, а не про весь сервис.</strong> Они не отвечают
+      на вопросы транзакций, очередей и границ домена. «У нас MVC» ничего не говорит
+      о качестве архитектуры бэкенда.
+    </div>
+  </div>
+</section>
+
+<section id="roles">
+  <div class="wrap">
+    <h2><span class="badge">2</span> Три роли и один вопрос</h2>
+
+    <p>У всех трёх паттернов одни и те же роли, и <strong>модель везде
+    одинаковая</strong>: сущности, правила, доступ к данным. Представление — тоже
+    похожее: разметка, шаблон, экран. Различие прячется в середине: кто посредник
+    и <strong>кто как двигает экран</strong>.</p>
+
+    <div class="flow">
+      <span class="node key">Model: правила и данные</span><span class="arrow">←</span>
+      <span class="node">Посредник: C / P / VM</span><span class="arrow">→</span>
+      <span class="node">View: экран</span>
+    </div>
+    <p class="flow-note">C — контроллер, P — презентер, VM — ViewModel. Паттерны
+    отличаются только серединой: кто активен, кто кого знает, кто обновляет экран.</p>
+
+    <div class="idea">
+      <span class="lbl">Три аналогии</span>
+      <strong>MVC — ресторан.</strong> Официант (контроллер) принимает заказ и
+      передаёт на кухню, кухня (модель) готовит, подача (представление) — как
+      блюдо выглядит на столе.
+      <strong>MVP — кукловод.</strong> Презентер дёргает за верёвочки, экран —
+      марионетка: сама ничего не решает.
+      <strong>MVVM — зеркало.</strong> ViewModel меняет состояние, экран отражает
+      его сам: предмет сдвинулся — отражение обновилось.
+    </div>
+  </div>
+</section>
+
+<section id="mvc">
+  <div class="wrap">
+    <h2><span class="badge">3</span> MVC: контроллер координирует</h2>
+
+    <p><strong>MVC</strong> (Model-View-Controller — «модель — представление —
+    контроллер») — контроллер принимает действие пользователя, модель делает работу,
+    представление показывает результат.</p>
+
+    <div class="flow">
+      <span class="node">Пользователь</span><span class="arrow">→</span>
+      <span class="node">Роутер</span><span class="arrow">→</span>
+      <span class="node key">Контроллер</span><span class="arrow">→</span>
+      <span class="node">Модель</span><span class="arrow">→</span>
+      <span class="node">Представление</span>
+    </div>
+    <p class="flow-note">Пример: <code>POST /videos/42/publish</code>. Роутер находит
+    метод, контроллер переводит HTTP-запрос в вызов модели, модель применяет правило
+    «удалённое видео публиковать нельзя», контроллер возвращает ответ — HTML-шаблон
+    или JSON для мобильного приложения.</p>
+
+    <div class="idea">
+      <span class="lbl">Аналогия</span>
+      Официант не готовит еду и не решает, что можно приготовить: он принимает
+      заказ, передаёт на кухню и приносит готовое. Хороший официант — быстрый
+      переводчик, а не повар.
+    </div>
+
+    <h3>Толстый контроллер — плохо</h3>
+
+<pre class="cmd">public function publish(string $id): Response
+{
+    $video = Video::findOrFail($id);
+
+    if ($video-&gt;status === 'removed') {        // бизнес-правило...
+        abort(422);                            // ...в HTTP-слое
+    }
+    if ($video-&gt;channelId !== user()-&gt;channelId) {
+        abort(403);
+    }
+
+    $video-&gt;status = 'published';
+    $video-&gt;save();
+
+    Cache::forget("video:{$id}");
+    Mail::to($video-&gt;author)-&gt;send(new VideoPublishedMail($video));
+
+    return view('videos.show', ['video' =&gt; $video]);
+}</pre>
+
+    <p>Правила «удалённое не публикуем» и «публикует только владелец канала»
+    оказались в HTTP-слое. Их нельзя вызвать из консольной команды, очереди или
+    импорта — только продублировав. И их нельзя протестировать без HTTP.</p>
+
+    <h3>Тонкий контроллер — хорошо</h3>
+
+<pre class="cmd">public function publish(PublishVideoRequest $request, string $id): Response
+{
+    $this-&gt;publisher-&gt;publish(new PublishVideoCommand(
+        videoId: new VideoId($id),
+        userId: new UserId($request-&gt;user()-&gt;id),
+    ));
+
+    return $request-&gt;wantsJson()
+        ? new JsonResponse(null, 204)
+        : redirect()-&gt;route('videos.show', ['video' =&gt; $id]);
+}</pre>
+
+    <p>Контроллер делает ровно три вещи: <strong>взял вход → отдал модели →
+    сформировал ответ</strong>. Правило теперь внутри модели, и работает из любой
+    точки входа. Отсюда классическое правило: <strong>тонкий контроллер, толстая
+    модель</strong>.</p>
+
+    <div class="two">
+      <div class="plus">
+        <b>Формат запроса — в объекте запроса</b>
+        «id — число», «поле обязательное». Это про интерфейс: меняется вместе
+        с формой входа. Живёт в <code>PublishVideoRequest</code>.
+      </div>
+      <div class="plus">
+        <b>Бизнес-правило — в модели</b>
+        «Удалённое видео нельзя публиковать». Действует везде: в API, в консоли,
+        в импорте. Живёт в сущности или доменном сервисе.
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Модель — это не Eloquent-класс.</strong> Eloquent-модель — доступ
+      к таблице. Модель в MVC — весь слой предметной области: сущности, сервисы,
+      репозитории. Для CRUD они совпадают, для сложных правил — нет.
+    </div>
+
+    <p><strong>Где живёт:</strong> серверный веб — Laravel, Symfony, Rails. Это
+    серверная разновидность MVC, «Model 2». В классическом MVC (Smalltalk, 1979)
+    представление было активным: подписывалось на модель и обновлялось само
+    через механизм наблюдателя. На сервере страницы живут один запрос, поэтому
+    представление пассивное и рендерится по явному вызову.</p>
+  </div>
+</section>
+
+<section id="mvp">
+  <div class="wrap">
+    <h2><span class="badge">4</span> MVP: презентер — кукловод</h2>
+
+    <p><strong>MVP</strong> (Model-View-Presenter — «модель — представление —
+    презентер») отличается одним: представление <strong>глупое и пассивное</strong>.
+    Все решения принимает презентер, и общается он с экраном только через
+    <strong>интерфейс</strong>.</p>
+
+    <div class="flow">
+      <span class="node">Пользователь</span><span class="arrow">→</span>
+      <span class="node">View (событие)</span><span class="arrow">→</span>
+      <span class="node key">Presenter</span><span class="arrow">→</span>
+      <span class="node">Model</span>
+    </div>
+    <p class="flow-note">Обратный путь: презентер получает данные и сам, явно,
+    командует экраном через интерфейс: «покажи кнопку», «спряти загрузку».</p>
+
+    <div class="idea">
+      <span class="lbl">Аналогия</span>
+      Кукловод и марионетка. Верёвочки — интерфейс: какие движения вообще возможны.
+      Что и когда дёргать, решает только кукловод. Марионетка ничего не знает
+      про спектакль.
+    </div>
+
+<pre class="cmd">interface VideoView
+{
+    public function showTitle(string $title): void;
+    public function showPlayButton(): void;
+    public function hidePlayButton(): void;
+}
+
+final class VideoPresenter
+{
+    public function __construct(
+        private VideoView $view,
+        private Subscriptions $subscriptions,
+    ) {}
+
+    public function onSubscriptionChecked(UserId $user): void
+    {
+        if ($this-&gt;subscriptions-&gt;hasActive($user)) {
+            $this-&gt;view-&gt;showPlayButton();   // решение и «верёвочка»
+        } else {
+            $this-&gt;view-&gt;hidePlayButton();
+        }
+    }
+}</pre>
+
+    <p><strong>Зачем так усложнять?</strong> Тестирование. Вместо экрана подставь
+    фейк с тем же интерфейсом — и логика представления проверяется юнит-тестами
+    без UI: «подписка активна → кнопка показана». Представление при этом
+    <strong>не знает модель вообще</strong> — оно вообще ничего не знает, кроме
+    интерфейса.</p>
+
+    <div class="callout warn">
+      <strong>Не путать MVP-паттерн и MVP-продукт.</strong> Minimum Viable Product
+      (минимально жизнеспособный продукт) — другая аббревиатура с теми же буквами.
+      Услышав «MVP», уточняй контекст: паттерн или продукт.
+    </div>
+
+    <p><strong>Где живёт:</strong> десктоп и мобильные приложения, где экраны
+    сложные, а фреймворк не умеет связывать данные автоматически, но важно гонять
+    быстрые тесты на логике экрана.</p>
+  </div>
+</section>
+
+<section id="mvvm">
+  <div class="wrap">
+    <h2><span class="badge">5</span> MVVM: ViewModel — зеркало</h2>
+
+    <p><strong>MVVM</strong> (Model-View-ViewModel — «модель — представление —
+    модель представления») ставит между экраном и моделью <strong>ViewModel —
+    «модель экрана»</strong>: объект, который держит состояние одного экрана.
+    Экран <strong>подписан</strong> на ViewModel и обновляется сам, через
+    биндинг.</p>
+
+    <p><strong>Биндинг</strong> (binding — привязка) — соответствие «поле экрана ↔ поле
+    ViewModel»: изменилось поле — экран перерисовался сам, без единой строчки
+    «обнови кнопку».</p>
+
+    <div class="flow">
+      <span class="node">Пользователь</span><span class="arrow">→</span>
+      <span class="node">View (событие)</span><span class="arrow">→</span>
+      <span class="node key">ViewModel</span><span class="arrow">→</span>
+      <span class="node">Model</span>
+    </div>
+    <p class="flow-note">Обратный путь: модель отдала данные → ViewModel обновил
+    поля → экран перерисовался сам. Никто его явно не обновлял.</p>
+
+    <div class="idea">
+      <span class="lbl">Аналогия</span>
+      Зеркало. ViewModel — предмет перед ним, экран — отражение. Предмет
+      сдвинулся — отражение обновилось само. Никто не «дёргает зеркало
+      за верёвочки».
+    </div>
+
+<pre class="cmd">// состояние экрана — единственный источник правды
+const player = reactive({
+    title: '',
+    canPlay: false,
+});
+
+async function load(videoId) {
+    const video = await api.getVideo(videoId);
+    player.title = video.title;        // заголовок обновился сам
+    player.canPlay = video.accessible; // и кнопка появилась сама
+}</pre>
+
+<pre class="cmd">&lt;button v-if="player.canPlay"&gt;Смотреть&lt;/button&gt;</pre>
+
+    <p>Обрати внимание: <strong>нет</strong> кода «покажи кнопку» и «спрячь
+    кнопку». Есть состояние — а видимость кнопки привязана к нему. ViewModel
+    при этом <strong>не знает про экран вообще</strong>: она просто меняет поля,
+    а перерисовка — забота фреймворка.</p>
+
+    <p><strong>Где живёт:</strong> клиентские приложения с реактивностью —
+    WPF (Windows Presentation Foundation, родина паттерна), Vue, Knockout.
+    Типичный пример — SPA (Single-Page Application, одностраничное приложение):
+    экран живёт и обновляется без перезагрузки. На бэкенде MVVM
+    практически не встречается, но часто звучит на интервью рядом с MVC —
+    поэтому важно уметь их различать.</p>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <h2><span class="badge">6</span> Сравнение: одна таблица вместо трёх глав</h2>
+
+    <p>Теперь таблица — как итог, когда механика уже понятна. Читаешь любую
+    строку и узнаёшь то, что только что прошёл по шагам.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th></th><th>MVC</th><th>MVP</th><th>MVVM</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Посредник</strong></td>
+            <td>Controller</td><td>Presenter</td><td>ViewModel</td>
+          </tr>
+          <tr>
+            <td><strong>Кто главный</strong></td>
+            <td>контроллер</td><td>презентер</td><td>состояние экрана</td>
+          </tr>
+          <tr>
+            <td><strong>Кто обновляет экран</strong></td>
+            <td>контроллер отдаёт готовый шаблон</td>
+            <td>презентер, явно, через интерфейс</td>
+            <td>экран сам, через биндинг</td>
+          </tr>
+          <tr>
+            <td><strong>View знает Model?</strong></td>
+            <td>да, читает её</td>
+            <td>нет</td>
+            <td>нет, только ViewModel</td>
+          </tr>
+          <tr>
+            <td><strong>Связь с экраном</strong></td>
+            <td>прямая</td>
+            <td>через интерфейс — можно подменить фейком</td>
+            <td>через подписку — экрана может не быть</td>
+          </tr>
+          <tr>
+            <td><strong>Тестирование посредника</strong></td>
+            <td>среднее</td>
+            <td>отличное, без UI</td>
+            <td>отличное, без UI</td>
+          </tr>
+          <tr>
+            <td><strong>Типичное место</strong></td>
+            <td>серверный веб</td>
+            <td>десктоп и мобайл</td>
+            <td>реактивный фронтенд</td>
+          </tr>
+          <tr>
+            <td><strong>Возраст</strong></td>
+            <td>1979, Smalltalk</td>
+            <td>1990-е, Taligent</td>
+            <td>~2005, WPF</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Шпаргалка.</strong> C — координатор, P — кукловод, VM — зеркало.
+      Или одним вопросом: «кто двигает экран?»
+    </div>
+  </div>
+</section>
+
+<section id="interview">
+  <div class="wrap">
+    <h2><span class="badge">7</span> Как звучать на интервью</h2>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>В чём разница между MVC, MVP и MVVM?</span></div>
+      <p class="a">«Это три способа разделить экран и логику, отличаются тем, кто
+      обновляет представление. В MVC контроллер принимает запросы, а представление
+      читает модель — стандарт серверного веба. В MVP представление пассивное,
+      презентер обновляет его явно через интерфейс — это про тестируемость без UI.
+      В MVVM между ними стоит ViewModel с состоянием экрана, а представление
+      подписано на неё и обновляется само через биндинг — мир реактивных
+      фронтендов».</p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Почему для фронтенда выбирают MVVM, а не MVC?</span></div>
+      <p class="a">«Экран клиента живёт долго и меняется сам, без перезагрузки.
+      MVVM даёт однонаправленный поток: UI-событие меняет ViewModel, экран
+      перерисовывается по подписке. Не нужно вручную обновлять десятки мест
+      после каждого изменения данных — и появляется одно место, где лежит
+      состояние экрана».</p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Что такое биндинг?</span></div>
+      <p class="a">«Соответствие „поле экрана ↔ поле ViewModel“, при котором
+      изменение поля автоматически отражается на экране. Прямой биндинг — экран
+      читает, обратный (two-way) — экран ещё и пишет обратно, как поле ввода».
+      </p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>А как MVC устроен в Laravel?</span></div>
+      <p class="a">«Роутер → контроллер → модель/сервисы → шаблон или JSON. Плюс
+      уточню: модель — это не Eloquent-класс, а слой: сущности, сервисы,
+      репозитории. И главное правило — контроллер тонкий: он переводит HTTP
+      в вызовы и формирует ответ, а бизнес-правила живут в модели».</p>
+    </div>
+
+    <h3>Чего не говорить</h3>
+    <ul>
+      <li><strong>«MVC — архитектура всего приложения».</strong> Нет, это
+      организация экранной части; вся система описывается слоями и границами
+      доменов.</li>
+      <li><strong>«MVP — это минимально жизнеспособный продукт»</strong> — только
+      если вопрос не про паттерны. Уточняй контекст.</li>
+      <li><strong>«MVVM изобрели для Vue».</strong> Родина паттерна — WPF;
+      Vue — одна из реализаций идеи.</li>
+      <li><strong>«В MVVM экран обновляет ViewModel».</strong> Наоборот: экран
+      подписан, ViewModel просто меняет поля.</li>
+      <li><strong>Путать Presenter и ViewModel.</strong> Презентер дёргает экран
+      за верёвочки явно; ViewModel не знает про экран вообще.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Если запомнить одно:</strong> все три — про разделение «состояние
+      и правила» от «как это выглядит». Отличие — только в том, кто двигает экран:
+      контроллер отдаёт готовый ответ, презентер руководит экраном напрямую,
+      ViewModel меняет состояние, а экран отражает его сам.
+    </div>
+  </div>
+</section>
+
+<!-- glossary:start -->
+<section id="glossary">
+  <div class="wrap">
+    <h2><span class="badge">i</span> Словарь терминов</h2>
+    <p class="sub">
+      Расшифровки и перевод терминов, которые встречаются на этой странице.
+      Полный список — в <a href="Glossary.html">общем словаре проекта</a>.
+    </p>
+    <div class="table-wrap">
+      <table class="terms terms-expand">
+        <thead>
+          <tr><th>Термин</th><th>Расшифровка</th><th>По-русски</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>API</strong></td><td>Application Programming Interface</td><td>программный интерфейс: методы, через которые сервисы общаются</td></tr>
+          <tr><td><strong>Binding</strong></td><td>binding (data binding)</td><td>биндинг: привязка поля экрана к полю ViewModel, обновляет экран автоматически</td></tr>
+          <tr><td><strong>cache</strong></td><td>cache</td><td>кэш: временное хранилище для ускорения</td></tr>
+          <tr><td><strong>JSON</strong></td><td>JavaScript Object Notation</td><td>текстовый формат обмена данными</td></tr>
+          <tr><td><strong>MVC</strong></td><td>Model-View-Controller</td><td>модель — представление — контроллер</td></tr>
+          <tr><td><strong>MVP</strong></td><td>Model-View-Presenter (или Minimum Viable Product)</td><td>в архитектуре — модель — представление — презентер; в продукте — минимально жизнеспособный продукт</td></tr>
+          <tr><td><strong>MVVM</strong></td><td>Model-View-ViewModel</td><td>модель — представление — модель представления</td></tr>
+          <tr><td><strong>SPA</strong></td><td>Single-Page Application</td><td>одностраничное приложение: экран живёт и обновляется без перезагрузки</td></tr>
+          <tr><td><strong>SQL</strong></td><td>Structured Query Language</td><td>язык структурированных запросов</td></tr>
+          <tr><td><strong>UI</strong></td><td>User Interface</td><td>пользовательский интерфейс: экраны, кнопки, шаблоны</td></tr>
+          <tr><td><strong>WPF</strong></td><td>Windows Presentation Foundation</td><td>оконный фреймворк Microsoft, родина паттерна MVVM</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- glossary:end -->
+
+<section id="check">
+  <div class="wrap">
+    <h2><span class="badge">8</span> Вопросы и самопроверка</h2>
+
+    <p class="sub">
+      У каждого вопроса два ответа: <strong>модельный</strong> — структура и
+      формулировки для интервью, и <strong>«своими словами»</strong> — как это
+      звучит вживую.
+    </p>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>Зачем отделять экран от логики?</span></div>
+      <p class="a">«У них разные причины изменений: дизайн меняют дизайнеры, правила
+      — аналитики. Если они в одном коде, каждая правка опасна. Плюс разделённые
+      правила можно тестировать без интерфейса и переиспользовать из других
+      точек входа».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Смешанный код — это кухня в зрительном зале: и готовить мешают,
+        и смотреть неприятно.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Проведи HTTP-запрос по шагам через серверный MVC.</span></div>
+      <p class="a">«POST /videos/42/publish: роутер находит метод контроллера,
+      контроллер переводит HTTP в вызов модели, модель применяет правило и меняет
+      состояние, контроллер формирует ответ — шаблон или JSON».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Официант принял заказ, кухня приготовила, подали блюдо. Официант
+        на кухню не лезет.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Почему контроллер должен быть тонким?</span></div>
+      <p class="a">«У контроллера одна причина для изменений — формат входа и
+      выхода. Если в нём живут правила, они недоступны из очередей, команд и
+      импорта, а их тестирование требует HTTP. Правило в модели написано один
+      раз и работает во всех точках входа».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Переводчик не должен решать, что говорить. Он только переводит.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>Чем MVP отличается от MVC и почему его легко тестировать?</span></div>
+      <p class="a">«В MVP представление пассивное и не знает модель: все решения
+      в презентере, который командует экраном через интерфейс. Для теста подставляю
+      фейк с тем же интерфейсом — и логика экрана проверяется без UI. В MVC
+      представление читает модель напрямую, такой подмены нет».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Кукловода репетируют с картонной марионеткой — спектакль от этого
+        не страдает.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">05</span><span>Кто обновляет экран в MVVM и что такое биндинг?</span></div>
+      <p class="a">«Экран обновляется сам: он подписан на ViewModel. Биндинг —
+      привязка поля экрана к полю ViewModel, при которой изменение поля
+      автоматически отражается на экране. ViewModel при этом не знает про
+      конкретный экран».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Никто не протирает зеркало — оно отражает само.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">06</span><span>Скажи разницу трёх паттернов одним предложением.</span></div>
+      <p class="a">«Кто двигает экран: в MVC контроллер отдаёт готовый ответ,
+      в MVP презентер явно руководит экраном через интерфейс, в MVVM ViewModel
+      меняет состояние, а экран отражает его сам через биндинг».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Координатор, кукловод, зеркало.</p>
+      </div>
+    </div>
+
+    <p class="sub" style="margin:24px 0 14px">
+      Ответь вслух, не подглядывая.
+      <span class="progress" id="checkProgress">0 / 6</span>
+    </p>
+
+    <ul class="checklist">
+      <li><input type="checkbox" class="check-item" id="pp1" data-id="pp1"><label for="pp1">Объясни, зачем отделять экран от логики и что ломается без этого</label></li>
+      <li><input type="checkbox" class="check-item" id="pp2" data-id="pp2"><label for="pp2">Проведи HTTP-запрос по шагам через серверный MVC</label></li>
+      <li><input type="checkbox" class="check-item" id="pp3" data-id="pp3"><label for="pp3">Расскажи, почему контроллер тонкий и куда класть бизнес-правило</label></li>
+      <li><input type="checkbox" class="check-item" id="pp4" data-id="pp4"><label for="pp4">Объясни, чем MVP отличается от MVC и как его тестировать без UI</label></li>
+      <li><input type="checkbox" class="check-item" id="pp5" data-id="pp5"><label for="pp5">Расскажи, как MVVM обновляет экран и что такое биндинг</label></li>
+      <li><input type="checkbox" class="check-item" id="pp6" data-id="pp6"><label for="pp6">Назови разницу трёх паттернов одним предложением</label></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Компетенция «Архитектура» ·
+    <a href="ArchitectureStyles.html">CQRS, Saga и Event Sourcing</a> ·
+    <a href="DDDCleanArchitecture.html">DDD и Clean Architecture</a> ·
+    <a href="Glossary.html">Словарь</a> · <a href="index.html">Главная</a> ·
+    <a href="planSenjor.html">Вернуться к плану</a>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+
+</body>
+</html>

@@ -188,6 +188,10 @@
                 <li><a class="topic noarrow" href="Patterns.html#balance">Баланс переиспользования и сложности</a></li>
                 <li><a class="topic noarrow" href="PatternsCatalog.html#enterprise">Корпоративные паттерны: Repository, Unit of Work, DTO</a></li>
                 <li><a class="topic noarrow" href="DDDCleanArchitecture.html">DDD и Clean Architecture</a></li>
+                <li><a class="topic noarrow" href="PresentationPatterns.html">MVC, MVP и MVVM: экран отдельно от логики</a></li>
+                <li><a class="topic noarrow" href="CQRS.html">CQRS: запись отдельно от чтения — проекции и цена</a></li>
+                <li><a class="topic noarrow" href="EventPatterns.html">Event Sourcing и Pub-Sub: память и доставка</a></li>
+                <li><a class="topic noarrow" href="SagaMicrokernel.html">Saga и Microkernel: компенсации и плагины</a></li>
                 <li><a class="topic noarrow" href="ArchitectureStyles.html">MVC / MVVM / MVP / CQRS / Saga / Pub-Sub / Event Sourcing / Microkernel — различия и цена</a></li>
               </ol>
             </td>
@@ -371,7 +375,12 @@
         <h3>Архитектура</h3>
         <ul>
           <li><a class="topic noarrow" href="DDDCleanArchitecture.html">Что такое bounded context и как его выделить? Где проходят границы агрегатов?</a></li>
+          <li><a class="topic noarrow" href="PresentationPatterns.html">В чём разница MVC, MVP и MVVM — и кто в каждом обновляет экран?</a></li>
+          <li><a class="topic noarrow" href="PresentationPatterns.html#mvc">Почему контроллер должен быть тонким и куда девать бизнес-логику?</a></li>
           <li><a class="topic noarrow" href="ArchitectureStyles.html">Чем CQRS отличается от Event Sourcing и когда это оправдано?</a></li>
+          <li><a class="topic noarrow" href="CQRS.html#price">Какую цену платишь за CQRS и как живёшь с eventual consistency?</a></li>
+          <li><a class="topic noarrow" href="SagaMicrokernel.html#saga">Хореография или оркестрация — как выбираешь для саги?</a></li>
+          <li><a class="topic noarrow" href="EventPatterns.html#es">Чем Event Sourcing отличается от аудит-лога?</a></li>
           <li><a class="topic noarrow" href="Resilience.html#consistency">Saga vs two-phase commit — когда что?</a></li>
           <li><a class="topic noarrow" href="Resilience.html#patterns">Circuit breaker, retry, timeout, bulkhead: как взаимодействуют и где легко сделать хуже?</a></li>
           <li><a class="topic noarrow" href="Resilience.html#consistency">Как обеспечиваешь согласованность при конкурентном доступе?</a></li>

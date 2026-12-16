@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Sourcing и Pub-Sub — простыми словами</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Компетенция 6 · Архитектура · неделя 5</p>
+    <h1>Event Sourcing и Pub-Sub: события как память и как почта</h1>
+    <p class="lead">
+      Два паттерна про события, которые постоянно путают. Event Sourcing хранит
+      историю состояния — как бухгалтерская книга. Pub-Sub доставляет сообщения
+      тем, о ком издатель не знает — как радиостанция. Разбор с нуля: боли,
+      аналогии, код, цена и готовые ответы для интервью.
+    </p>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="home" href="index.html" aria-label="На главную" title="Главная">⌂</a>
+    <a class="back" href="planSenjor.html">← К плану</a>
+    <ul>
+      <li><a href="#why">Зачем</a></li>
+      <li><a href="#es">Event Sourcing</a></li>
+      <li><a href="#pubsub">Pub-Sub</a></li>
+      <li><a href="#difference">Не одно и то же</a></li>
+      <li><a href="#interview">Интервью</a></li>
+      <li><a href="#check">Проверка</a></li>
+      <li><a href="Glossary.html">Словарь</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">
+      <span class="ico" id="themeIcon">☾</span><span id="themeLabel">Тёмная</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<section id="why">
+  <div class="wrap">
+    <h2><span class="badge">1</span> Две боли и одно слово «события»</h2>
+
+    <p><strong>Боль первая — «у нас нет памяти».</strong> Приходит вопрос: «Почему
+    у пользователя подписка активна, если он отменял её в марте?» Таблица подписок
+    хранит только <em>сейчас</em>: <code>status = 'active'</code>,
+    <code>updated_at</code>. Что происходило между созданием и сейчас — неизвестно.
+    Аудит-лог пишется отдельным кодом и часто врёт: при ручной правке в базу в него
+    забыли записать. Воспроизвести баг нельзя — последовательность действий
+    потеряна. Вопрос «сколько людей отменили подписку после смены тарифа?»
+    нечем считать: истории нет.</p>
+
+    <p><strong>Боль вторая — «издатель знает всех».</strong> После публикации
+    видео сервис каталога должен сообщить транскодингу, рекомендациям и playback.
+    Он вызывает каждый напрямую: три зависимости в коде, сбой любого валит запрос,
+    а новый потребитель — это правка в издателе и его релиз. Каждое «скажите
+    ещё и нам» — новый импорт, новый цикл, новый риск.</p>
+
+    <p>Обе боли лечатся событиями, но <strong>по-разному</strong>: Event Sourcing —
+    про <strong>хранение</strong> («помнить всё»), Pub-Sub — про
+    <strong>доставку</strong> («сказать всем, не зная кого»). Это два разных
+    паттерна, и дальше — каждый по отдельности.</p>
+  </div>
+</section>
+
+<section id="es">
+  <div class="wrap">
+    <h2><span class="badge">2</span> Event Sourcing: бухгалтерская книга</h2>
+
+    <p><strong>Event Sourcing</strong> (событийное происхождение состояния)
+    хранит не текущее состояние, а <strong>цепочку событий</strong>. Состояние —
+    производная, которую вычисляют.</p>
+
+    <div class="idea">
+      <span class="lbl">Аналогия</span>
+      Бухгалтерия хранит не «баланс = 5000», а проводки. Баланс — это сумма
+      проводок: пересчитай и получишь. Любой вопрос «почему столько?» имеет ответ,
+      состояние можно восстановить на любую дату. У таблицы «баланс = 5000» ответа
+      нет: неизвестно, откуда он взялся.
+    </div>
+
+    <h3>Механизм по шагам</h3>
+
+    <ol>
+      <li>Каждое изменение — событие в <strong>event store</strong> (журнал
+      событий): хранилище «только добавление» — записи не стираются
+      и не правятся.</li>
+      <li>Текущее состояние = <strong>replay</strong> («проигрывание») всех
+      событий агрегата по порядку.</li>
+      <li>Экраны читают не журнал, а <strong>проекции</strong> — таблицы,
+      собранные из событий. Как именно — разобрано
+      в <a href="CQRS.html#how">CQRS: маршрут команды и запроса</a>.</li>
+      <li>Для скорости — <strong>снапшот</strong> (snapshot): сохранённое
+      состояние «на дату», с которого продолжается проигрывание. Без него
+      переигрывать тысячу событий на каждый запрос — дорого.</li>
+    </ol>
+
+<pre class="cmd">CREATE TABLE event_store (
+    aggregate_id UUID        NOT NULL,
+    seq          BIGINT      NOT NULL,   -- версия: 1, 2, 3...
+    type         TEXT        NOT NULL,   -- 'VideoPublished'
+    payload      JSONB       NOT NULL,
+    occurred_at  TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (aggregate_id, seq)     -- порядок и уникальность
+);</pre>
+
+<pre class="cmd">final class VideoFromEvents
+{
+    public static function replay(array $events): VideoStatus
+    {
+        $status = VideoStatus::Draft;
+
+        foreach ($events as $event) {            // события идут по seq
+            $status = match ($event['type']) {
+                'VideoPublished' => VideoStatus::Published,
+                'VideoRemoved'    => VideoStatus::Removed,
+                default           => $status,    // неизвестное событие не рушим
+            };
+        }
+
+        return $status;
+    }
+}</pre>
+
+    <p>Ответ на вопрос из первого раздела теперь есть: статус «активна» получен
+    проигрыванием событий «оформлена → отменена в марте → оформлена заново».
+    Каждый шаг виден, датирован и воспроизводим.</p>
+
+    <div class="two">
+      <div class="plus">
+        <b>Окупается, когда…</b>
+        Нужен настоящий аудит и «как было на 1 января»: биллинг, финансы, права.
+        Важна отладка последовательностей. Хочется строить новые проекции задним
+        числом: появился новый экран — пересобрал из событий и готово.
+      </div>
+      <div class="minus">
+        <b>Вредит, когда…</b>
+        Домен простой, живёт по CRUD. Команда не готова к дисциплине
+        версионирования. Данные требуют стирания: журнал не стирается,
+        и удаление персональных данных (GDPR) превращается в отдельную задачу —
+        анонимизация или крипто-удаление.
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <strong>Цена, о которой спрашивают.</strong> Версии событий: payload
+      меняется со временем, старые события надо уметь читать (upcast — «поднять
+      версию» при чтении). Снапшоты обязательны. Запросы требуют проекций —
+      «голым» журналом экраны не кормят. И согласованность проекций —
+      «в конечном счёте», как в <a href="CQRS.html#price">цене CQRS</a>.
+    </div>
+  </div>
+</section>
+
+<section id="pubsub">
+  <div class="wrap">
+    <h2><span class="badge">3</span> Pub-Sub: радиостанция</h2>
+
+    <p><strong>Pub-Sub</strong> (Publish-Subscribe — «издатель — подписчик»)
+    меняет главное: издатель публикует событие в <strong>топик</strong>
+    (тематический канал) и <strong>не знает, кто его читает</strong>. Потребители
+    подписываются сами.</p>
+
+    <div class="idea">
+      <span class="lbl">Аналогия</span>
+      Радиостанция против обзвона по списку. При обзвоне станция хранит список
+      адресов и падает, если абонент не взял трубку. В эфире станция просто
+      передаёт: кто хочет — включает приёмник. Новый слушатель не требует правки
+      на станции.
+    </div>
+
+    <div class="flow">
+      <span class="node key">Catalog</span><span class="arrow">→</span>
+      <span class="node">топик video.published</span><span class="arrow">→</span>
+      <span class="node">Transcoding</span>
+      <span class="arrow">·</span>
+      <span class="node">Recommendations</span>
+      <span class="arrow">·</span>
+      <span class="node">Playback</span>
+    </div>
+    <p class="flow-note">Издатель опубликовал событие и продолжил работу.
+    Каждый потребитель читает свою копию и продвигает свою позицию.</p>
+
+    <h3>Чем pub-sub отличается от очереди</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th></th><th>Очередь</th><th>Pub-Sub</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Кто получает</strong></td>
+            <td>одно сообщение — один обработчик</td>
+            <td>каждый подписчик — свою копию</td>
+          </tr>
+          <tr>
+            <td><strong>Аналогия</strong></td>
+            <td>задача в цех: взял один мастер — забрал</td>
+            <td>эфир: слышат все включённые приёмники</td>
+          </tr>
+          <tr>
+            <td><strong>Пример</strong></td>
+            <td>задача транскодинга: один воркер взял файл</td>
+            <td>событие «видео опубликовано»: узнали все</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>В Kafka (см. <a href="EventDrivenKafka.html">разбор брокера</a>) обе модели
+    живут рядом: разные consumer groups получают каждую свою копию, а внутри
+    одной группы сообщение делится между воркерами — как очередь.</p>
+
+    <h3>Цена</h3>
+
+    <ul>
+      <li><strong>Нет немедленного ответа.</strong> Пользователю нельзя вернуть
+      результат через событие — для этого есть синхронные API.</li>
+      <li><strong>Дубли.</strong> Доставка «хотя бы один раз» означает повторы:
+      потребитель обязан быть идемпотентным.</li>
+      <li><strong>Порядок.</strong> Гарантирован только внутри партиции —
+      подробности в <a href="EventDrivenKafka.html">разборе Kafka</a>.</li>
+      <li><strong>Отладка.</strong> «Кто на что подписан и почему не сработало?» —
+      вопрос к конфигурации системы, а не к одной строке кода. Нужны correlation
+      ID (корреляционные идентификаторы — метки одного сценария в логах).</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Когда выбирать.</strong> Слабая связанность, новые потребители без
+      правок в издателе, буферизация при всплесках. Когда пользователю нужен
+      ответ прямо сейчас — это не pub-sub, а синхронный вызов.
+    </div>
+  </div>
+</section>
+
+<section id="difference">
+  <div class="wrap">
+    <h2><span class="badge">4</span> Не одно и то же: хранение, доставка, брокер</h2>
+
+    <p>Слово «события» объединяет три разные вещи. На интервью их важно
+    разложить по полочкам:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Вещь</th><th>Роль</th><th>Можно ли без остальных</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Event Sourcing</strong></td>
+            <td>хранение: события — источник истины, состояние вычисляется</td>
+            <td>да: журнал ведётся в своей таблице, брокер не нужен</td>
+          </tr>
+          <tr>
+            <td><strong>Pub-Sub</strong></td>
+            <td>доставка: событие получают все подписчики</td>
+            <td>да: работает поверх обычных таблиц и состояния</td>
+          </tr>
+          <tr>
+            <td><strong>Kafka</strong></td>
+            <td>брокер: конкретная реализация транспорта</td>
+            <td>да: замена — RabbitMQ, Redis Streams, облочные шины</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <strong>Event Sourcing и аудит-лог — тоже разные вещи.</strong> Аудит-лог —
+      вторичная запись «для истории»: источник истины всё равно таблица состояния.
+      В Event Sourcing события — первичный источник, а состояние — производная.
+      Проверочный вопрос: «что источник истины?»
+    </div>
+  </div>
+</section>
+
+<section id="interview">
+  <div class="wrap">
+    <h2><span class="badge">5</span> Как звучать на интервью</h2>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>Что такое Event Sourcing и чем отличается от аудит-лога?</span></div>
+      <p class="a">«Event Sourcing хранит состояние как цепочку событий: текущее
+      состояние — результат проигрывания. Аудит-лог — вторичная запись рядом
+      с таблицей состояния, и источник истины — таблица. В Event Sourcing
+      наоборот: источник истины — события. Отсюда возможности — восстановление
+      на любую дату, новые проекции задним числом — и цена: версии событий,
+      снапшоты, решение вопроса с удалением персональных данных».</p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Event Sourcing и CQRS — обязательно вместе?</span></div>
+      <p class="a">«Почти всегда: читать экраны напрямую из журнала невозможно —
+      нужны проекции, а это и есть read-модели из CQRS. Но в обратную сторону
+      CQRS прекрасно живёт без Event Sourcing: состояние в обычных таблицах,
+      событие — сигнал пересобрать витрину. У нас именно так: CQRS есть,
+      событийного источника нет».</p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Pub-Sub и очередь — в чём разница?</span></div>
+      <p class="a">«Очередь отдаёт одно сообщение одному обработчику — это
+      распределение задач. Pub-Sub доставляет каждому подписчику свою копию —
+      это широковещательное уведомление. Kafka совмещает обе модели через consumer
+      groups: разные группы получают копию, внутри группы сообщения делятся
+      между воркерами».</p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>Доставка «хотя бы один раз» — что это ломает и что делаешь?</span></div>
+      <p class="a">«Она означает повторы: потребитель обязан быть идемпотентным —
+      в базе это ON CONFLICT или флаг обработанной версии, в вычислениях —
+      пересчёт вместо инкремента. Повтор, который не смогли обработать, уходит
+      в DLQ — очередь мёртвых писем для ручного разбора. И везде correlation
+      ID, чтобы собрать цепочку по логам».</p>
+    </div>
+
+    <h3>Чего не говорить</h3>
+    <ul>
+      <li><strong>«Event Sourcing — это просто аудит-лог».</strong> Разница
+      в источнике истины, и она принципиальна.</li>
+      <li><strong>«Kafka, Pub-Sub и Event Sourcing — одно и то же».</strong>
+      Транспорт, модель доставки и модель хранения — три отдельных решения.</li>
+      <li><strong>«После перехода на Event Sourcing всё станет проще».</strong>
+      Версии событий и снапшоты — это регулярная работа, а не разовая.</li>
+      <li><strong>«Pub-Sub быстрее синхронных вызовов».</strong> Он не быстрее —
+      он асинхроннее: ответа пользователю не будет.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Если запомнить одно:</strong> Event Sourcing — про память: события
+      хранят историю состояния. Pub-Sub — про почту: события уходят тем, о ком
+      издатель не знает. Смешивать их в одно «мы на событиях» — потерять вопрос.
+    </div>
+  </div>
+</section>
+
+<!-- glossary:start -->
+<section id="glossary">
+  <div class="wrap">
+    <h2><span class="badge">i</span> Словарь терминов</h2>
+    <p class="sub">
+      Расшифровки и перевод терминов, которые встречаются на этой странице.
+      Полный список — в <a href="Glossary.html">общем словаре проекта</a>.
+    </p>
+    <div class="table-wrap">
+      <table class="terms terms-expand">
+        <thead>
+          <tr><th>Термин</th><th>Расшифровка</th><th>По-русски</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>API</strong></td><td>Application Programming Interface</td><td>программный интерфейс: методы, через которые сервисы общаются</td></tr>
+          <tr><td><strong>Correlation ID</strong></td><td>correlation identifier</td><td>корреляционный идентификатор: связывает шаги одного сценария в логах</td></tr>
+          <tr><td><strong>CQRS</strong></td><td>Command Query Responsibility Segregation</td><td>разделение команд (запись) и запросов (чтение)</td></tr>
+          <tr><td><strong>DLQ</strong></td><td>Dead Letter Queue</td><td>очередь необработанных сообщений для разбора</td></tr>
+          <tr><td><strong>Event Sourcing</strong></td><td>event sourcing</td><td>хранение состояния как последовательности событий</td></tr>
+          <tr><td><strong>Event Store</strong></td><td>event store</td><td>журнал событий: append-only хранилище, источник истины при Event Sourcing</td></tr>
+          <tr><td><strong>GDPR</strong></td><td>General Data Protection Regulation</td><td>общий регламент ЕС о защите персональных данных</td></tr>
+          <tr><td><strong>Kafka</strong></td><td>Apache Kafka</td><td>распределённый журнал событий</td></tr>
+          <tr><td><strong>Pub-Sub</strong></td><td>Publish-Subscribe</td><td>издатель — подписчик: издатель не знает потребителей</td></tr>
+          <tr><td><strong>Snapshot</strong></td><td>snapshot</td><td>снапшот: сохранённое состояние на момент времени, ускоряет replay событий</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- glossary:end -->
+
+<section id="check">
+  <div class="wrap">
+    <h2><span class="badge">6</span> Вопросы и самопроверка</h2>
+
+    <p class="sub">
+      У каждого вопроса два ответа: <strong>модельный</strong> — структура и
+      формулировки для интервью, и <strong>«своими словами»</strong> — как это
+      звучит вживую.
+    </p>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>Зачем хранить события вместо текущего состояния?</span></div>
+      <p class="a">«Состояние отвечает только на вопрос „что сейчас“. События —
+      на вопросы „почему“ и „как было“: полный аудит, восстановление на любую
+      дату, отладка последовательности, новые проекции задним числом. Для
+      биллинга и прав это не роскошь, а требование».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Баланс на счётчике не расскажет, откуда он взялся. Проводки —
+        расскажут.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Как из событий получается текущее состояние?</span></div>
+      <p class="a">«Replay: события агрегата проигрываются по порядку версии,
+      и состояние вычисляется. Для скорости — снапшот: состояние на дату,
+      с которого продолжается проигрывание. Экраны при этом читают не журнал,
+      а проекции — собранные из событий таблицы».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Сначала пересчитываем проводки с начала года, потом запоминаем
+        промежуточный итог, чтобы не считать каждый раз заново.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Чем Event Sourcing отличается от аудит-лога?</span></div>
+      <p class="a">«Источник истины. В аудит-логе он — таблица состояния, лог
+      вторичен и может расходиться с реальностью. В Event Sourcing источник —
+      события, а состояние — производная, поэтому расхождение невозможно
+      по построению».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Аудит — это конспект на полях тетради. Event Sourcing — сама тетрадь,
+        по которой всё проверяют.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>Pub-Sub и очередь — в чём разница?</span></div>
+      <p class="a">«Очередь — одно сообщение одному обработчику, распределение
+      задач. Pub-Sub — каждому подписчику своя копия, широковещательное
+      уведомление. В Kafka обе модели: consumer groups получают копию каждая,
+      внутри группы — как очередь».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Очередь — заявка в ремонт, берёт один мастер. Pub-Sub — объявление
+        по громкой связи, слышат все.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">05</span><span>Что ломает доставка «хотя бы один раз» и как с этим жить?</span></div>
+      <p class="a">«Повторы: потребитель получает то же событие снова. Спасает
+      идемпотентность — ON CONFLICT, учёт версий, пересчёт вместо инкремента.
+      Необработанные повторы уходят в DLQ для разбора. Плюс correlation ID
+      в логах, чтобы связать шаги одного сценария».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Если газету доставили дважды, счёт за неё не должен вырасти вдвое.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">06</span><span>Когда Event Sourcing вредит?</span></div>
+      <p class="a">«В простом домене с CRUD-логикой: платим версионированием,
+      снапшотами и задачей удаления персональных данных, ничего не получая
+      взамен. Ещё красный флаг — команда без опыта: первые месяцы уйдут
+      на борьбу с версиями событий вместо продукта».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Домашнюю бухгалтерию не ведут двойной записью: хватит чеков
+        и одной таблички.</p>
+      </div>
+    </div>
+
+    <p class="sub" style="margin:24px 0 14px">
+      Ответь вслух, не подглядывая.
+      <span class="progress" id="checkProgress">0 / 6</span>
+    </p>
+
+    <ul class="checklist">
+      <li><input type="checkbox" class="check-item" id="evs1" data-id="evs1"><label for="evs1">Объясни, зачем хранить события вместо текущего состояния</label></li>
+      <li><input type="checkbox" class="check-item" id="evs2" data-id="evs2"><label for="evs2">Расскажи, как состояние получается из событий: replay и снапшот</label></li>
+      <li><input type="checkbox" class="check-item" id="evs3" data-id="evs3"><label for="evs3">Различи Event Sourcing и аудит-лог по источнику истины</label></li>
+      <li><input type="checkbox" class="check-item" id="evs4" data-id="evs4"><label for="evs4">Различи pub-sub и очередь с примерами</label></li>
+      <li><input type="checkbox" class="check-item" id="evs5" data-id="evs5"><label for="evs5">Объясни, что ломает at-least-once и как жить с повторами</label></li>
+      <li><input type="checkbox" class="check-item" id="evs6" data-id="evs6"><label for="evs6">Назови цену Event Sourcing и случаи, когда он вредит</label></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Компетенция «Архитектура» ·
+    <a href="CQRS.html">CQRS: проекции и read-модели</a> ·
+    <a href="EventDrivenKafka.html">Kafka: топики, партиции, consumer groups</a> ·
+    <a href="DDDCleanArchitecture.html">DDD: доменные события</a> ·
+    <a href="Glossary.html">Словарь</a> · <a href="index.html">Главная</a> ·
+    <a href="planSenjor.html">Вернуться к плану</a>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+
+</body>
+</html>

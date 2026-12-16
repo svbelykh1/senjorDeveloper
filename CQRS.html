@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQRS: запись отдельно от чтения — простыми словами</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Компетенция 6 · Архитектура · неделя 5</p>
+    <h1>CQRS: запись отдельно от чтения</h1>
+    <p class="lead">
+      Объяснение с нуля: почему одна модель перестаёт успевать и чтению, и записи,
+      как команды идут через домен, а экраны читают плоские read-модели, как проекции
+      их поддерживают и сколько это стоит. С кодом на видео-домене и готовыми
+      ответами для интервью.
+    </p>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="home" href="index.html" aria-label="На главную" title="Главная">⌂</a>
+    <a class="back" href="planSenjor.html">← К плану</a>
+    <ul>
+      <li><a href="#why">Зачем</a></li>
+      <li><a href="#idea">Идея</a></li>
+      <li><a href="#how">Механизм</a></li>
+      <li><a href="#code">Код</a></li>
+      <li><a href="#price">Цена</a></li>
+      <li><a href="#when">Когда</a></li>
+      <li><a href="#es">Event Sourcing</a></li>
+      <li><a href="#interview">Интервью</a></li>
+      <li><a href="#check">Проверка</a></li>
+      <li><a href="Glossary.html">Словарь</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">
+      <span class="ico" id="themeIcon">☾</span><span id="themeLabel">Тёмная</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<section id="why">
+  <div class="wrap">
+    <h2><span class="badge">1</span> Почему одна модель перестаёт успевать</h2>
+
+    <p>Начнём с боли. Видео-платформа растёт, и таблица <code>videos</code> — уже
+    сорок колонок. К ней тянутся все, и каждому нужно своё.</p>
+
+    <p><strong>Команда «опубликовать видео»</strong> меняет три поля, но делает это
+    через тяжёлую ORM-модель (ORM — Object-Relational Mapping, «объектно-реляционное
+    отображение») с сорока отношениями и десятком событий модели. <strong>Экран
+    «главная»</strong> читает ленту — и собирает её из пяти таблиц одним запросом:</p>
+
+<pre class="cmd">-- экран «главная»: джойны, сортировка, фильтры — 800 мс
+SELECT v.*, c.title AS channel, s.subscribers,
+       r.rating, t.tags
+FROM videos v
+JOIN channels c       ON c.id  = v.channel_id
+JOIN channel_stats s  ON s.channel_id = c.id
+JOIN ratings r        ON r.video_id = v.id
+JOIN tags t           ON t.video_id = v.id
+WHERE v.status = 'published'
+ORDER BY r.hotness DESC
+LIMIT 30 OFFSET 120;</pre>
+
+    <p>Что ломается:</p>
+
+    <ul>
+      <li><strong>чтение и запись мешают друг другу:</strong> индексы, ускоряющие
+      ленту, замедляют вставку; частые записи мешают чтению;</li>
+      <li><strong>модель раздувается:</strong> в классе <code>Video</code> живут
+      и правила публикации, и методы-фильтры под каждый экран;</li>
+      <li><strong>любое новое поле трогает всех:</strong> миграция меняет и запись,
+      и все чтения сразу, хотя экрану нужно было одно денормализованное поле;</li>
+      <li><strong>формы не совпадают:</strong> запись хочет строгих сущностей
+      с инвариантами, чтение — плоской строки «как на экране».</li>
+    </ul>
+
+    <p>Вывод боли: <strong>чтение и запись хотят разных форм данных</strong>.
+    Одна модель обслуживает обе — и обеим мешает.</p>
+  </div>
+</section>
+
+<section id="idea">
+  <div class="wrap">
+    <h2><span class="badge">2</span> Идея: витрина и склад</h2>
+
+    <p><strong>CQRS</strong> (Command Query Responsibility Segregation —
+    «разделение ответственности команд и запросов») говорит: пусть запись и чтение
+    идут через <strong>разные модели</strong>. Команды меняют состояние через write
+    model (модель записи) — строгую, с правилами. Запросы читают из read model
+    (модели чтения) — плоской, собранной под конкретный экран.</p>
+
+    <div class="idea">
+      <span class="lbl">Аналогия</span>
+      Склад и витрина магазина. Складская система занята учётом и инвариантами:
+      «нельзя отгрузить то, чего нет». Витрина выложена под покупателя: красивые
+      полки, готовые наборы, ценники крупно. Никто не проводит инвентаризацию
+      по витрине и не выкладывает товар через складскую накладную. Данные одни —
+      формы разные.
+    </div>
+
+    <h3>Три уточнения, без которых на интервью легко сесть в лужу</h3>
+
+    <ul>
+      <li><strong>CQRS — это разные модели, а не «две базы».</strong> Хранение —
+      деталь: read-модель может лежать в той же Postgres отдельной таблицей,
+      в Elasticsearch или в Redis. Модели — обязаны быть разными.</li>
+      <li><strong>Начинается в коде, не в инфраструктуре.</strong> Первый шаг —
+      отдельные классы для команд и запросов. Физическое разделение — когда
+      заболит конкретный экран.</li>
+      <li><strong>Чтение не обязано быть «умным».</strong> Write model — это
+      домен с инвариантами (как в DDD), а read model — плоские строки или DTO
+      (DTO — Data Transfer Object, «объект переноса данных»). Тянуть агрегаты
+      в запросы — обесмысливать разделение.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2><span class="badge">3</span> Механизм: маршрут команды и запроса</h2>
+
+    <div class="flow">
+      <span class="node">Пользователь</span><span class="arrow">→</span>
+      <span class="node key">команда</span><span class="arrow">→</span>
+      <span class="node">write model</span><span class="arrow">→</span>
+      <span class="node">событие</span><span class="arrow">→</span>
+      <span class="node key">проекция</span><span class="arrow">→</span>
+      <span class="node">read model</span><span class="arrow">→</span>
+      <span class="node">экран</span>
+    </div>
+    <p class="flow-note">Публикация видео: команда меняет состояние, событие
+    уведомляет проекцию, проекция пересобирает витрину, экран читает её одним
+    запросом.</p>
+
+    <p>По шагам:</p>
+
+    <ol>
+      <li><code>PublishVideoCommand</code> прилетает в хендлер команды.</li>
+      <li>Write model — агрегат <code>Video</code> — проверяет инварианты
+      («удалённое видео публиковать нельзя») и меняет состояние.</li>
+      <li>Сохранение и событие <code>VideoPublished</code> фиксируются в одной
+      транзакции (иначе — «сохранили, а событие потеряли»).</li>
+      <li><strong>Проекция</strong> (projection — подписчик события) ловит
+      событие и пересобирает read-модель — плоскую таблицу
+      <code>video_feed</code> под ленту.</li>
+      <li>Экран читает <code>video_feed</code> одним SELECT без джойнов.</li>
+    </ol>
+
+    <div class="callout">
+      <strong>Команды и запросы встречаются только в событии.</strong> Хендлер
+      команды не собирает ответ для экрана: он подтвердил «принято» — и всё.
+      Формой ответа занимается read-модель.
+    </div>
+  </div>
+</section>
+
+<section id="code">
+  <div class="wrap">
+    <h2><span class="badge">4</span> Код: write side, проекция, query</h2>
+
+    <h3>Write side: команда через домен</h3>
+
+<pre class="cmd">final readonly class PublishVideoHandler
+{
+    public function __construct(
+        private VideoRepository $videos,
+        private EventDispatcher $events,
+    ) {}
+
+    public function __invoke(PublishVideoCommand $command): void
+    {
+        $video = $this-&gt;videos-&gt;get(new VideoId($command-&gt;videoId));
+        $video-&gt;publish();                 // инвариант — внутри агрегата
+
+        $this-&gt;videos-&gt;save($video);        // статус и событие в одной транзакции
+
+        foreach ($video-&gt;releaseEvents() as $event) {
+            $this-&gt;events-&gt;dispatch($event);
+        }
+    }
+}</pre>
+
+    <p>Здесь всё, как в доменной модели: хендлер тонкий, правило живёт
+    в агрегате, событие записано внутри и выпущено после сохранения.</p>
+
+    <h3>Проекция: пересобираем витрину</h3>
+
+<pre class="cmd">final readonly class VideoFeedProjector
+{
+    public function __construct(private Connection $db) {}
+
+    public function onVideoPublished(VideoPublished $event): void
+    {
+        // проекция не хранит истину: пересобираем строку из источника по id
+        $video = $this-&gt;db-&gt;fetchAssociative(
+            'SELECT id, title, cover_url FROM videos WHERE id = ?',
+            [$event-&gt;videoId-&gt;value],
+        );
+
+        // ON CONFLICT — идемпотентность: повторное событие не ломает витрину
+        $this-&gt;db-&gt;executeStatement(
+            'INSERT INTO video_feed (video_id, title, cover_url, published_at)
+             VALUES (?, ?, ?, ?)
+             ON CONFLICT (video_id) DO UPDATE
+               SET title = excluded.title, cover_url = excluded.cover_url',
+            [$video['id'], $video['title'], $video['cover_url'],
+             $event-&gt;occurredAt-&gt;format('Y-m-d H:i:s')],
+        );
+    }
+}</pre>
+
+    <p>Две детали, которые спрашивают на интервью: проекция <strong>не хранит
+    истину</strong> — её можно пересобрать заново; и она
+    <strong>идемпотентна</strong> (idempotency — идемпотентность: повторный
+    вызов не меняет результат) — доставка «хотя бы один раз» означает
+    «иногда больше одного раза».</p>
+
+    <h3>Query side: экран читает без джойнов</h3>
+
+<pre class="cmd">final readonly class VideoFeedQuery
+{
+    public function __construct(private Connection $db) {}
+
+    /** @return VideoFeedItem[] — плоские DTO, без доменных объектов */
+    public function page(int $offset, int $limit): array
+    {
+        return $this-&gt;db-&gt;fetchAllAssociative(
+            'SELECT video_id, title, cover_url
+             FROM video_feed
+             ORDER BY published_at DESC
+             LIMIT ? OFFSET ?',
+            [$limit, $offset],
+        );
+    }
+}</pre>
+
+    <p>Сравни с запросом из первого раздела: пять таблиц и 800 мс против одной
+    плоской таблицы и индексов ровно под этот экран. Домен при этом не
+    оброс методами «для ленты» — чтение вообще его не касается.</p>
+  </div>
+</section>
+
+<section id="price">
+  <div class="wrap">
+    <h2><span class="badge">5</span> Цена: согласованность, дубли, отладка</h2>
+
+    <ul>
+      <li><strong>Eventual consistency</strong> (согласованность «в конечном
+      счёте»): между сохранением и проекцией — миллисекунды, но не ноль.
+      Пользователь сохранил, обновил экран — и не увидел своего.</li>
+      <li><strong>Дубли событий.</strong> Доставка «хотя бы один раз» означает
+      повторы: проекция обязана быть идемпотентной — <code>ON CONFLICT</code>,
+      версии, флаги обработки.</li>
+      <li><strong>Отставание проекции (lag).</strong> Проектор упал — витрина
+      отстаёт от склада. Отставание нужно измерять и алертить, как любую
+      метрику.</li>
+      <li><strong>Отладка длиннее.</strong> Путь «команда → событие → проекция
+      → экран» длиннее одного UPDATE: нужны корреляционные идентификаторы,
+      чтобы собрать цепочку по логам.</li>
+      <li><strong>Вдвое больше моделей.</strong> Таблицы, миграции и тесты —
+      для записи и для чтения.</li>
+    </ul>
+
+    <h3>Как жить с задержкой на экране</h3>
+
+    <ul>
+      <li><strong>Read-your-own-writes</strong> («читай свою запись»): свои
+      данные пользователь видит из write-модели, чужие — из проекции. Свой
+      профиль после сохранения — сразу, лента — чуть позже.</li>
+      <li><strong>UX-приём:</strong> «сохранено, обновляется…» вместо молчаливого
+      расхождения.</li>
+      <li><strong>Optimistic UI</strong> (оптимистичный интерфейс): показать
+      результат сразу, а сверить с фактом позже — как «лайк» в соцсетях.</li>
+    </ul>
+
+    <div class="callout warn">
+      <strong>CQRS не делает систему быстрее сам по себе.</strong> Быстрее
+      становится конкретное чтение — за счёт добавленной инфраструктуры.
+      Окупается только там, где чтение реально тяжёлое.
+    </div>
+  </div>
+</section>
+
+<section id="when">
+  <div class="wrap">
+    <h2><span class="badge">6</span> Когда нужен и когда вредит</h2>
+
+    <div class="two">
+      <div class="plus">
+        <b>Окупается, когда…</b>
+        Чтений на порядки больше, чем записей, и они разные по форме: лента,
+        поиск, аналитика. Запись простая, но с инвариантами. Экраны хотят
+        готовые данные без джойнов. Чтению нужны разные хранилища: Postgres
+        для одних экранов, Elasticsearch для поиска.
+      </div>
+      <div class="minus">
+        <b>Вредит, когда…</b>
+        CRUD и админки: читать и писать одни и те же строки. Домен простой,
+        команда маленькая. Выбран «потому что модно». Симптом: две модели,
+        но вторая — точная копия первой.
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Практическое правило.</strong> Начинай с разделения в коде:
+      команды и запросы — разные классы. Физическое разделение — точечно,
+      для конкретного экрана, который заболит: лента — проекция, админка —
+      обычный SELECT. «CQRS ко всему сервису» почти всегда лишний.
+    </div>
+  </div>
+</section>
+
+<section id="es">
+  <div class="wrap">
+    <h2><span class="badge">7</span> CQRS и Event Sourcing: не одна технология</h2>
+
+    <p>Их постоянно называют в паре, и это путает. Разделим:</p>
+
+    <ul>
+      <li><strong>Event Sourcing</strong> (событийное происхождение состояния) —
+      способ <strong>хранить</strong> состояние: не «статус = опубликовано»,
+      а цепочка событий, из которых статус вычисляется.</li>
+      <li><strong>CQRS</strong> — способ <strong>разделить</strong> запись
+      и чтение: команды через домен, экраны из проекций.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Комбинация</th><th>Как выглядит</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>CQRS без Event Sourcing</strong></td>
+            <td>Состояние — в обычных таблицах; событие — сигнал
+            «пересобери витрину». Самый частый вариант на практике.</td>
+          </tr>
+          <tr>
+            <td><strong>Вместе</strong></td>
+            <td>События — источник истины, read-модели — проекции событий.
+            Мощно для аудита, но дорого: версии событий, снапшоты, GDPR.</td>
+          </tr>
+          <tr>
+            <td><strong>Event Sourcing без CQRS</strong></td>
+            <td>Технически возможен, но почти не встречается: читать экраны
+            прямо из потока событий — больно, поэтому рядом почти всегда
+            проекции.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Ответ «делаете ли вы CQRS?» — не «да/нет», а «где».</strong>
+      «Лента и поиск — на проекциях, админка читает те же таблицы напрямую» —
+      это нормальное, зрелое состояние системы.
+    </div>
+  </div>
+</section>
+
+<section id="interview">
+  <div class="wrap">
+    <h2><span class="badge">8</span> Как звучать на интервью</h2>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>Что такое CQRS и при чём тут «две базы»?</span></div>
+      <p class="a">«CQRS — разные модели для команд и запросов: запись идёт через
+      домен с инвариантами, чтение — из плоских read-моделей под конкретный
+      экран. Базы — деталь: read-модель может лежать в той же Postgres,
+      в Elasticsearch или в Redis. Главное — чтение и запись больше не мешают
+      друг другу. Говорить „CQRS — это две базы“ неверно: суть в моделях,
+      а не в хранилищах».</p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Какую цену платишь за CQRS?</span></div>
+      <p class="a">«Eventual consistency: экран отстаёт от записи на миллисекунды,
+      и это надо проектировать — read-your-own-writes для своих данных, UX-приём
+      „обновляется“. Дубли событий требуют идемпотентных проекций. Отставание
+      проекции нужно мониторить. Путь данных длиннее — отладка через
+      корреляционные идентификаторы. И вдвое больше моделей. Поэтому применяю
+      точечно, к тяжёлым экранам, а не ко всему сервису».</p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Пользователь сохранил и не видит результат. Что делаешь?</span></div>
+      <p class="a">«Сначала уточняю, свои ли это данные. Свои показываю из
+      write-модели — read-your-own-writes: свой профиль после сохранения виден
+      сразу. Чужие — из проекции, там допустима задержка. Плюс UX: статус
+      „обновляется“ или optimistic UI. Если расхождение недопустимо и там, и
+      там — пересматриваю, нужен ли CQRS на этом экране вообще».</p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>CQRS и Event Sourcing — обязательно ли вместе?</span></div>
+      <p class="a">«Нет. Event Sourcing — способ хранения состояния событиями,
+      CQRS — разделение записи и чтения. На практике чаще всего CQRS без
+      Event Sourcing: состояние в обычных таблицах, событие — сигнал
+      пересобрать витрину. Вместе их берут, когда нужен полный аудит.
+      По отдельности тоже валидно: проекции существуют и без событийного
+      источника».</p>
+    </div>
+
+    <h3>Чего не говорить</h3>
+    <ul>
+      <li><strong>«CQRS — это две базы данных».</strong> Модели — да; базы —
+      деталь реализации.</li>
+      <li><strong>«CQRS ускоряет систему».</strong> Ускоряется конкретное
+      чтение; инфраструктуры становится больше.</li>
+      <li><strong>«CQRS требует Kafka».</strong> События можно диспетчить
+      и в процессе; брокер нужен для надёжной доставки между сервисами.</li>
+      <li><strong>«CQRS и Event Sourcing — это одно и то же».</strong> Хранение
+      и разделение — разные решения.</li>
+      <li><strong>«Мы делаем CQRS везде».</strong> Тогда, скорее всего, вторая
+      модель — копия первой, и платите вы за дублирование.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Если запомнить одно:</strong> CQRS разделяет не базы, а модели.
+      Запись защищает правила, чтение подгоняет форму под экран. Платите
+      согласованностью «в конечном счёте» и удвоением моделей — и это должно
+      окупаться тяжестью чтения.
+    </div>
+  </div>
+</section>
+
+<!-- glossary:start -->
+<section id="glossary">
+  <div class="wrap">
+    <h2><span class="badge">i</span> Словарь терминов</h2>
+    <p class="sub">
+      Расшифровки и перевод терминов, которые встречаются на этой странице.
+      Полный список — в <a href="Glossary.html">общем словаре проекта</a>.
+    </p>
+    <div class="table-wrap">
+      <table class="terms terms-expand">
+        <thead>
+          <tr><th>Термин</th><th>Расшифровка</th><th>По-русски</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Command</strong></td><td>command</td><td>команда: действие как объект — можно отложить, поставить в очередь, отменить</td></tr>
+          <tr><td><strong>CQRS</strong></td><td>Command Query Responsibility Segregation</td><td>разделение команд (запись) и запросов (чтение)</td></tr>
+          <tr><td><strong>DDD</strong></td><td>Domain-Driven Design</td><td>предметно-ориентированное проектирование: модель вокруг бизнес-домена</td></tr>
+          <tr><td><strong>DTO</strong></td><td>Data Transfer Object</td><td>объект переноса данных: только данные, без поведения</td></tr>
+          <tr><td><strong>Event Sourcing</strong></td><td>event sourcing</td><td>хранение состояния как последовательности событий</td></tr>
+          <tr><td><strong>Eventual consistency</strong></td><td>eventual consistency</td><td>согласованность «в конечном счёте»: данные сходятся, но не мгновенно</td></tr>
+          <tr><td><strong>GDPR</strong></td><td>General Data Protection Regulation</td><td>общий регламент ЕС о защите персональных данных</td></tr>
+          <tr><td><strong>Idempotency</strong></td><td>idempotency</td><td>идемпотентность: повторный вызов не меняет результат</td></tr>
+          <tr><td><strong>Kafka</strong></td><td>Apache Kafka</td><td>распределённый журнал событий</td></tr>
+          <tr><td><strong>offset</strong></td><td>offset</td><td>позиция потребителя в партиции</td></tr>
+          <tr><td><strong>ORM</strong></td><td>Object-Relational Mapping</td><td>объектно-реляционное отображение: библиотека, связывающая объекты и таблицы</td></tr>
+          <tr><td><strong>Projection</strong></td><td>projection</td><td>проекция: read-модель, собранная из событий или источника для конкретного экрана</td></tr>
+          <tr><td><strong>Read model</strong></td><td>read model</td><td>модель чтения: плоские данные под конкретный экран, без бизнес-правил</td></tr>
+          <tr><td><strong>SQL</strong></td><td>Structured Query Language</td><td>язык структурированных запросов</td></tr>
+          <tr><td><strong>UI</strong></td><td>User Interface</td><td>пользовательский интерфейс: экраны, кнопки, шаблоны</td></tr>
+          <tr><td><strong>Write model</strong></td><td>write model</td><td>модель записи: команды, инварианты и согласованность</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- glossary:end -->
+
+<section id="check">
+  <div class="wrap">
+    <h2><span class="badge">9</span> Вопросы и самопроверка</h2>
+
+    <p class="sub">
+      У каждого вопроса два ответа: <strong>модельный</strong> — структура и
+      формулировки для интервью, и <strong>«своими словами»</strong> — как это
+      звучит вживую.
+    </p>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>Зачем разделять чтение и запись?</span></div>
+      <p class="a">«Они хотят разных форм данных. Запись — строгие сущности
+      с инвариантами, чтение — плоские строки под экран. Одна модель обслуживает
+      обе и обеим мешает: индексы для чтения тормозят запись, методы для экранов
+      раздувают домен, миграции трогают всех».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Склад и витрина: учёт и полки под покупателя — это разные помещения,
+        хотя товар один.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Проведи команду по шагам до обновления read-модели.</span></div>
+      <p class="a">«Команда приходит в хендлер, хендлер загружает агрегат,
+      агрегат проверяет инвариант и меняет состояние, сохранение и событие
+      фиксируются в одной транзакции, проекция ловит событие и пересобирает
+      read-модель, экран читает её одним запросом».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Приказ ушёл на склад, склад отгрузил, витрина узнала и переставила
+        полки.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Что такое eventual consistency и как с ней жить на экране?</span></div>
+      <p class="a">«Согласованность „в конечном счёте“: read-модель сходится
+      с записью, но не мгновенно. Живу так: свои данные — из write-модели
+      (read-your-own-writes), чужие — из проекции; статус „обновляется“
+      или optimistic UI. Отставание проекции мониторю как метрику».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Витрина переставляется быстро, но не мгновенно. Свою покупку я вижу
+        сразу у кассы, чужую — когда доходит до полки.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>Почему проекция обязана быть идемпотентной и как это сделать?</span></div>
+      <p class="a">«Доставка событий обычно „хотя бы один раз“ — повторы
+      возможны. Идемпотентность: повторное применение события не меняет
+      результат. В SQL это <code>ON CONFLICT DO UPDATE</code> или версия
+      события, которую уже обработали; в счётчиках — не инкремент, а
+      пересчёт от источника».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Если приказ пришёл дважды, полка от этого не должна пополниться
+        дважды.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">05</span><span>CQRS и Event Sourcing — что можно без чего?</span></div>
+      <p class="a">«CQRS можно без Event Sourcing: состояние в таблицах, событие —
+      сигнал пересобрать витрину. Это самый частый вариант. Event Sourcing без
+      CQRS почти не встречается: читать экраны напрямую из потока событий
+      больно, поэтому рядом проекции. Вместе их берут ради полного аудита».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Дневник склада и витрина — разные вещи. Витрина бывает без дневника.
+        Дневник без витриры почти не живёт.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">06</span><span>Когда CQRS вредит?</span></div>
+      <p class="a">«На CRUD и админках, где читают и пишут одни и те же строки;
+      в простом домене с маленькой командой; когда вторая модель — копия
+      первой. Признак лишнего CQRS: вы платите за eventual consistency и
+      проекции, но ни один экран не выиграл».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>В ларьке не нужен склад с витриной: товар и так перед глазами.</p>
+      </div>
+    </div>
+
+    <p class="sub" style="margin:24px 0 14px">
+      Ответь вслух, не подглядывая.
+      <span class="progress" id="checkProgress">0 / 6</span>
+    </p>
+
+    <ul class="checklist">
+      <li><input type="checkbox" class="check-item" id="cqrs1" data-id="cqrs1"><label for="cqrs1">Объясни, почему одна модель мешает и чтению, и записи</label></li>
+      <li><input type="checkbox" class="check-item" id="cqrs2" data-id="cqrs2"><label for="cqrs2">Проведи команду по шагам: хендлер → агрегат → событие → проекция → запрос</label></li>
+      <li><input type="checkbox" class="check-item" id="cqrs3" data-id="cqrs3"><label for="cqrs3">Расскажи про eventual consistency и приёмы read-your-own-writes</label></li>
+      <li><input type="checkbox" class="check-item" id="cqrs4" data-id="cqrs4"><label for="cqrs4">Объясни, почему проекция идемпотентна, и покажи на SQL</label></li>
+      <li><input type="checkbox" class="check-item" id="cqrs5" data-id="cqrs5"><label for="cqrs5">Различи CQRS и Event Sourcing — что можно без чего</label></li>
+      <li><input type="checkbox" class="check-item" id="cqrs6" data-id="cqrs6"><label for="cqrs6">Назови цену CQRS и случаи, когда он вредит</label></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Компетенция «Архитектура» ·
+    <a href="ArchitectureStyles.html">Saga, Microkernel и другие стили</a> ·
+    <a href="DDDCleanArchitecture.html">DDD: агрегаты и события</a> ·
+    <a href="EventDrivenKafka.html">События и подписчики в Kafka</a> ·
+    <a href="Glossary.html">Словарь</a> · <a href="index.html">Главная</a> ·
+    <a href="planSenjor.html">Вернуться к плану</a>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+
+</body>
+</html>

@@ -86,6 +86,10 @@ RAGPrompting.html      Неделя 3: RAG и Chain-of-Thought
 PrivacyGDPR.html       Неделя 3: GDPR и приватность данных
 DDDCleanArchitecture.html  Неделя 5: DDD и Clean Architecture
 ArchitectureStyles.html    Неделя 5: MVC, CQRS, Saga, Event Sourcing
+PresentationPatterns.html  Неделя 5: MVC, MVP, MVVM «с нуля»
+CQRS.html                Неделя 5: команды, проекции, цена
+EventPatterns.html       Неделя 5: Event Sourcing, Pub-Sub
+SagaMicrokernel.html     Неделя 5: Saga, Microkernel
 Resilience.html        Неделя 6: отказоустойчивость и согласованность
 Observability.html     Неделя 6: метрики, логи, трейсы
 ArchitectureDocs.html  Неделя 7: C4, ADR, диаграммы

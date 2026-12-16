@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saga и Microkernel — простыми словами</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Компетенция 6 · Архитектура · неделя 5</p>
+    <h1>Saga и Microkernel: шаги с компенсациями и ядро с плагинами</h1>
+    <p class="lead">
+      Две архитектуры для двух разных болей. Saga проводит длинную операцию
+      через несколько сервисов без общей транзакции — как поездка с отменами
+      брони. Microkernel позволяет расширять систему, не трогая ядро — как
+      телевизор с приставками. Аналогии, код, цена и готовые ответы
+      для интервью.
+    </p>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="home" href="index.html" aria-label="На главную" title="Главная">⌂</a>
+    <a class="back" href="planSenjor.html">← К плану</a>
+    <ul>
+      <li><a href="#why">Зачем</a></li>
+      <li><a href="#saga">Saga</a></li>
+      <li><a href="#microkernel">Microkernel</a></li>
+      <li><a href="#place">Где живут</a></li>
+      <li><a href="#interview">Интервью</a></li>
+      <li><a href="#check">Проверка</a></li>
+      <li><a href="Glossary.html">Словарь</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">
+      <span class="ico" id="themeIcon">☾</span><span id="themeLabel">Тёмная</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<section id="why">
+  <div class="wrap">
+    <h2><span class="badge">1</span> Две боли: много сервисов и много расширений</h2>
+
+    <p><strong>Боль первая: покупка подписки пересекает три сервиса.</strong>
+    Биллинг списывает деньги, доступ активирует тариф, DRM (Digital Rights
+    Management — управление цифровыми правами) выдаёт ключ. Три сервиса — три
+    базы, общей транзакции нет. Знакомое решение — 2PC (two-phase commit,
+    «двухфазная фиксация»: координатор спрашивает всех «готовы?», держит
+    блокировки и только потом командует «фиксируем»). Но 2PC блокирует всех
+    участников, требует координатора и не переживает отказ сети. Держать
+    блокировки на трёх базах ради одной продажи — дорого и хрупко.</p>
+
+    <p><strong>Боль вторая: транскодинг расширяется каждые полгода.</strong>
+    Новый кодек, новый формат, новый провайдер — и каждый раз релиз всего
+    приложения, конфликт правок и регресс в том, что уже работало.</p>
+
+    <p>Две боли — две архитектуры: <strong>Saga</strong> живёт <em>между</em>
+    сервисами, <strong>Microkernel</strong> — <em>внутри</em> одного.</p>
+  </div>
+</section>
+
+<section id="saga">
+  <div class="wrap">
+    <h2><span class="badge">2</span> Saga: план поездки с отменами</h2>
+
+    <p><strong>Saga</strong> разбивает длинную операцию на последовательность
+    <strong>локальных транзакций</strong>. Каждый шаг фиксируется сразу
+    и публикует событие для следующего. Если шаг упал — запускаются
+    <strong>компенсации</strong> (compensation — обратные действия):
+    выполняются в обратном порядке.</p>
+
+    <div class="idea">
+      <span class="lbl">Аналогия</span>
+      Поездка: сначала бронь отеля, потом покупка билета. Билет не купился —
+      отменяем бронь. Мы не держим «всё или ничего» на весь план: идём шагами
+      и знаем, как откатить каждый. Отмена — не «стереть из памяти», а
+      полноценное действие: уведомить отель, вернуть деньги.
+    </div>
+
+    <div class="flow">
+      <span class="node">Списать деньги</span><span class="arrow">→</span>
+      <span class="node">Активировать доступ</span><span class="arrow">→</span>
+      <span class="node key">Выдать DRM-ключ</span>
+    </div>
+    <p class="flow-note">Сбой на третьем шаге: компенсации в обратном порядке —
+    «снять доступ», «вернуть деньги». Каждая компенсация — отдельное действие
+    со своим событием.</p>
+
+    <h3>Два стиля: кто руководит сценарием</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th></th><th>Orchestration (оркестрация)</th><th>Choreography (хореография)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Кто рулит</strong></td>
+            <td>координатор явно вызывает шаги и решает откат</td>
+            <td>сервисы слушают события и реагируют сами</td>
+          </tr>
+          <tr>
+            <td><strong>Плюс</strong></td>
+            <td>сценарий виден в одном месте, легче отладка и состояние</td>
+            <td>нет центральной точки, минимальная связность</td>
+          </tr>
+          <tr>
+            <td><strong>Минус</strong></td>
+            <td>координатор — дополнительный сервис и зона отказа</td>
+            <td>логика размазана, «кто начал сагу?» уже не очевидно</td>
+          </tr>
+          <tr>
+            <td><strong>Когда</strong></td>
+            <td>длинный сценарий с ветвлениями и статусами</td>
+            <td>короткий сценарий из двух-трёх шагов</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Практическое наблюдение: сага часто <strong>начинается с хореографии</strong>
+    (два шага — зачем координатор?) и <strong>переезжает в оркестрацию</strong>,
+    когда шагов становится больше четырёх и никто уже не помнит всю цепочку.</p>
+
+    <h3>Код: шаги и компенсации</h3>
+
+<pre class="cmd">final class PurchaseSubscriptionSaga
+{
+    /** @var PurchaseStep[] шаги в порядке выполнения */
+    private array $steps;
+
+    public function __construct(PurchaseStep ...$steps)
+    {
+        $this-&gt;steps = $steps;
+    }
+
+    public function run(PurchaseContext $ctx): PurchaseResult
+    {
+        $done = [];
+
+        try {
+            foreach ($this-&gt;steps as $step) {
+                $step-&gt;execute($ctx);          // локальная транзакция шага
+                $done[] = $step;
+            }
+
+            return PurchaseResult::success($ctx-&gt;subscriptionId());
+        } catch (StepFailed $e) {
+            foreach (array_reverse($done) as $step) {
+                $step-&gt;compensate($ctx);       // обратное действие, не откат БД
+            }
+
+            return PurchaseResult::failed($e-&gt;stepName());
+        }
+    }
+}</pre>
+
+    <p>Ключевая деталь: <strong>компенсация — не rollback базы</strong>.
+    «Вернуть деньги» — это новый платёж, «снять доступ» — новое событие.
+    Компенсации публикуют события и обязаны быть идемпотентными (повтор
+    не списывает дважды): доставка «хотя бы один раз» не гарантирует
+    ровно один вызов.</p>
+
+    <div class="two">
+      <div class="plus">
+        <b>Что даёт</b>
+        Никаких блокировок между сервисами; сбой на пятом шаге не разворачивает
+        четыре предыдущие транзакции тайной магией, а честно компенсирует их.
+        Сервисы остаются независимыми в релизах.
+      </div>
+      <div class="minus">
+        <b>Чем платишь</b>
+        Согласованность «в конечном счёте» и видимые промежуточные состояния:
+        подписка «в обработке». Компенсации надо проектировать и тестировать.
+        Шаги идемпотентны. Отладка — через correlation ID по логам.
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Saga vs 2PC — вопрос, который спросят почти наверняка.</strong>
+      2PC блокирует всех участников и держит координатора, зато даёт строгую
+      атомарность. Saga не блокирует, но согласованность «в конечном счёте»
+      с компенсациями. В микросервисах почти всегда выбирают Saga.
+      Подробности про 2PC —
+      в <a href="DistributedSystems.html#transactions">разделе о распределённых
+      транзакциях</a>.
+    </div>
+  </div>
+</section>
+
+<section id="microkernel">
+  <div class="wrap">
+    <h2><span class="badge">3</span> Microkernel: телевизор и приставки</h2>
+
+    <p><strong>Microkernel</strong> (микроядро, plugin architecture —
+    «архитектура плагинов») — небольшое стабильное <strong>ядро</strong> с
+    фиксированными правилами и набор <strong>плагинов</strong> по контракту.
+    Ядро отвечает за жизненный цикл и контракты, плагины — за вариативное
+    поведение.</p>
+
+    <div class="idea">
+      <span class="lbl">Аналогия</span>
+      Телевизор и приставка. Телевизор умеет показывать картинку — это ядро,
+      его не перепрошивают. Новые приложения приходят на приставке: подключил —
+      получил новые функции. Ядро при этом не знает каждую функцию лично:
+      оно знает только контракт «как подключаться».
+    </div>
+
+<pre class="cmd">interface TranscoderPlugin
+{
+    /** @return string[] поддерживаемые профили, например ['h264-1080p'] */
+    public function supports(): array;
+
+    public function transcode(SourceFile $file, string $profile): Result;
+}
+
+final class TranscodingKernel
+{
+    /** @var TranscoderPlugin[] */
+    private array $plugins = [];
+
+    public function register(TranscoderPlugin $plugin): void
+    {
+        $this-&gt;plugins[] = $plugin;
+    }
+
+    public function process(SourceFile $file, string $profile): Result
+    {
+        foreach ($this-&gt;plugins as $plugin) {
+            if (in_array($profile, $plugin-&gt;supports(), true)) {
+                return $plugin-&gt;transcode($file, $profile);
+            }
+        }
+
+        throw new NoTranscoderForProfile($profile);
+    }
+}</pre>
+
+    <p>Новый кодек — это новый класс, который <code>register()</code> добавил
+    при старте. Ядро не переписывали, не релизили и не тестировали заново.
+    Так же устроены способы оплаты в биллинге и правила рекомендаций: ядро
+    знает контракт, а не каждую реализацию.</p>
+
+    <div class="two">
+      <div class="plus">
+        <b>Что даёт</b>
+        Расширение без пересборки ядра; изоляция: падение плагина — не падение
+        ядра; чужие команды могут писать плагины, не трогая общий код.
+      </div>
+      <div class="minus">
+        <b>Чем платишь</b>
+        Граница «ядро/плагин» — главное проектное решение: угадать её до того,
+        как появится третий плагин. Контракт плагина надо версионировать.
+        Ошибки плагинов изолировать, комбинации — тестировать.
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Когда Microkernel.</strong> Система расширяется в одну сторону
+      набором однотипных расширений: кодеки, способы оплаты, правила
+      рекомендаций, тарифы. Когда расширений нет или граница не видна —
+      это лишний слой.
+    </div>
+  </div>
+</section>
+
+<section id="place">
+  <div class="wrap">
+    <h2><span class="badge">4</span> Где они живут в системе</h2>
+
+    <p>Частая путаница — думать, что Saga и Microkernel конкурируют. Они
+    отвечают на разные вопросы и живут на разных уровнях:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th></th><th>Saga</th><th>Microkernel</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Уровень</strong></td>
+            <td>между сервисами</td>
+            <td>внутри одного сервиса</td>
+          </tr>
+          <tr>
+            <td><strong>Вопрос</strong></td>
+            <td>как провести операцию без общей транзакции</td>
+            <td>как расширяться, не трогая ядро</td>
+          </tr>
+          <tr>
+            <td><strong>Пример</strong></td>
+            <td>покупка подписки: биллинг → доступ → DRM</td>
+            <td>транскодинг: ядро + плагины кодеков</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Вполне возможно встретить их вместе: сага вызывает шаги, а внутри
+    шага биллинга тарифы считаются плагинами. Один про <strong>последовательность
+    между частями</strong>, другой про <strong>расширяемость внутри части</strong>.</p>
+
+    <div class="callout">
+      <strong>Общий вопрос выбора:</strong> что меняется чаще — сценарий
+      или расширения? Сценарии — координатор Saga. Расширения — плагины.
+      Не меняется ничего — обычный сервис без лишних слоёв.
+    </div>
+  </div>
+</section>
+
+<section id="interview">
+  <div class="wrap">
+    <h2><span class="badge">5</span> Как звучать на интервью</h2>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>Saga и 2PC — когда что?</span></div>
+      <p class="a">«2PC даёт строгую атомарность, но блокирует всех участников
+      и требует координатора, который не переживает отказ сети. Saga не
+      блокирует: локальные шаги с компенсациями, согласованность „в конечном
+      счёте“ и видимые промежуточные состояния. Внутри одной базы я, конечно,
+      использую обычные транзакции, а между сервисами — Saga».</p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Хореография или оркестрация — как выбираешь?</span></div>
+      <p class="a">«По длине и видимости сценария. Два-три шага — хореография:
+      сервисы слушают события, связности минимум. Когда шагов больше и нужны
+      статусы и ветвления — оркестрация: координатор держит сценарий в одном
+      месте, легче отладка. На практике саги взрослеют: переезжают
+      из хореографии в оркестрацию».</p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Что такое компенсация? Приведи пример из своего домена.</span></div>
+      <p class="a">«Обратное бизнес-действие, а не откат базы. Покупка подписки:
+      если DRM-ключ не выдан — доступ деактивируется, платёж возвращается.
+      Каждая компенсация публикует событие и идемпотентна: повторный вызов
+      не должен вернуть деньги дважды».</p>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>Microkernel — когда оправдан и в чём главный риск?</span></div>
+      <p class="a">«Когда система расширяется набором однотипных вещей: кодеки,
+      способы оплаты, тарифы. Ядро фиксирует контракт, плагины добавляются без
+      релиза ядра. Главный риск — граница: провести её до появления третьего
+      плагина сложно, а переделка границы дороже её отсутствия. Плюс
+      версионирование контракта и изоляция ошибок плагинов».</p>
+    </div>
+
+    <h3>Чего не говорить</h3>
+    <ul>
+      <li><strong>«Saga — это распределённая транзакция».</strong> Нет:
+      согласованность «в конечном счёте» через компенсации, не атомарность.</li>
+      <li><strong>«Saga требует Kafka».</strong> События шагов можно
+      диспетчить и в процессе; брокер нужен для надёжности между сервисами.</li>
+      <li><strong>«Компенсация — это rollback».</strong> Это новое действие
+      со своими событиями, а не откат базы.</li>
+      <li><strong>«Microkernel — это просто интерфейсы».</strong> Суть
+      в контракте расширения и жизненном цикле ядра, а не в слове
+      <code>interface</code>.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Если запомнить одно:</strong> Saga — между сервисами: шаги,
+      события и компенсации вместо общей транзакции. Microkernel — внутри
+      сервиса: стабильное ядро и плагины по контракту вместо релизов под каждое
+      расширение.
+    </div>
+  </div>
+</section>
+
+<!-- glossary:start -->
+<section id="glossary">
+  <div class="wrap">
+    <h2><span class="badge">i</span> Словарь терминов</h2>
+    <p class="sub">
+      Расшифровки и перевод терминов, которые встречаются на этой странице.
+      Полный список — в <a href="Glossary.html">общем словаре проекта</a>.
+    </p>
+    <div class="table-wrap">
+      <table class="terms terms-expand">
+        <thead>
+          <tr><th>Термин</th><th>Расшифровка</th><th>По-русски</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>2PC</strong></td><td>Two-Phase Commit</td><td>двухфазная фиксация: координатор и блокировки участников</td></tr>
+          <tr><td><strong>Choreography</strong></td><td>choreography</td><td>хореография: сервисы сами реагируют на события, координатора нет</td></tr>
+          <tr><td><strong>Compensation</strong></td><td>compensation</td><td>компенсация: обратное бизнес-действие вместо отката базы — вернуть деньги, снять доступ</td></tr>
+          <tr><td><strong>Correlation ID</strong></td><td>correlation identifier</td><td>корреляционный идентификатор: связывает шаги одного сценария в логах</td></tr>
+          <tr><td><strong>DRM</strong></td><td>Digital Rights Management</td><td>управление цифровыми правами: защита видео от копирования</td></tr>
+          <tr><td><strong>Kafka</strong></td><td>Apache Kafka</td><td>распределённый журнал событий</td></tr>
+          <tr><td><strong>Microkernel</strong></td><td>microkernel / plugin architecture</td><td>ядро с расширениями-плагинами</td></tr>
+          <tr><td><strong>Orchestration</strong></td><td>orchestration</td><td>оркестрация: координатор явно вызывает шаги сценария и решает откат</td></tr>
+          <tr><td><strong>Saga</strong></td><td>saga</td><td>распределённая транзакция из шагов с компенсациями</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- glossary:end -->
+
+<section id="check">
+  <div class="wrap">
+    <h2><span class="badge">6</span> Вопросы и самопроверка</h2>
+
+    <p class="sub">
+      У каждого вопроса два ответа: <strong>модельный</strong> — структура и
+      формулировки для интервью, и <strong>«своими словами»</strong> — как это
+      звучит вживую.
+    </p>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>Зачем Saga вместо одной транзакции на всё?</span></div>
+      <p class="a">«Потому что транзакции нет: операция пересекает сервисы
+      и базы. 2PC заблокирует всех участников и не переживёт отказ сети.
+      Saga идёт локальными шагами, каждый фиксируется сразу, а сбой
+      компенсируется обратными действиями».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Нельзя поставить мир на паузу, пока соберёшь всех участников.
+        Идём по очереди и держим план откатов.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Чем компенсация отличается от отката базы?</span></div>
+      <p class="a">«Откат отменяет незавершённую транзакцию в одной базе.
+      Компенсация — новое бизнес-действие поверх уже зафиксированного: вернуть
+      платёж, деактивировать доступ, отправить уведомление. Она публична,
+      публикует события и идемпотентна».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Билет на поезд не „откатывается“ — его сдают, и это отдельная
+        операция со своим чеком.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Хореография или оркестрация — как выбираешь?</span></div>
+      <p class="a">«По длине сценария: два-три шага — хореография, минимум
+      связности. Больше шагов, статусы, ветвления — оркестрация с координатором:
+      сценарий в одном месте, легче отладка. Саги обычно взрослеют
+      из хореографии в оркестрацию».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Пары танцуют сами, а мюзикл ставит хореограф. Чем больше
+        постановка, тем нужнее режиссёр.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>Почему шаги и компенсации обязаны быть идемпотентными?</span></div>
+      <p class="a">«Доставка „хотя бы один раз“ означает повторы. Повторный
+      шаг не должен списать деньги дважды, повторная компенсация — вернуть
+      дважды. Приёмы: идемпотентные ключи, учёт версий, пересчёт вместо
+      инкремента».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Если кассир переспросил «оплатили?» — второй раз платить
+        не должны.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">05</span><span>Когда Microkernel оправдан и в чём его главный риск?</span></div>
+      <p class="a">«Когда расширения однотипны и появляются регулярно: кодеки,
+      способы оплаты, тарифы. Ядро держит контракт, плагины не требуют его
+      релиза. Главный риск — граница ядра: провести её до появления третьего
+      плагина сложно, а переделывать границу дороже, чем не иметь её».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Розетку в доме планируют до ремонта, а не после: потом штробить
+        стены дороже.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">06</span><span>Saga против 2PC — одним предложением.</span></div>
+      <p class="a">«2PC блокирует всех участников ради строгой атомарности,
+      Saga не блокирует, но платит согласованностью „в конечном счёте“
+      и компенсациями — поэтому в микросервисах выбирают её».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>2PC — всех построить и держать, пока подписывают. Saga — идти
+        по очереди и знать, как извиниться на каждом шаге.</p>
+      </div>
+    </div>
+
+    <p class="sub" style="margin:24px 0 14px">
+      Ответь вслух, не подглядывая.
+      <span class="progress" id="checkProgress">0 / 6</span>
+    </p>
+
+    <ul class="checklist">
+      <li><input type="checkbox" class="check-item" id="sag1" data-id="sag1"><label for="sag1">Объясни, зачем Saga вместо общей транзакции</label></li>
+      <li><input type="checkbox" class="check-item" id="sag2" data-id="sag2"><label for="sag2">Различи компенсацию и откат базы с примерами</label></li>
+      <li><input type="checkbox" class="check-item" id="sag3" data-id="sag3"><label for="sag3">Объясни, как выбираешь между хореографией и оркестрацией</label></li>
+      <li><input type="checkbox" class="check-item" id="sag4" data-id="sag4"><label for="sag4">Расскажи, почему шаги и компенсации идемпотентны</label></li>
+      <li><input type="checkbox" class="check-item" id="sag5" data-id="sag5"><label for="sag5">Назови, когда Microkernel оправдан и его главный риск</label></li>
+      <li><input type="checkbox" class="check-item" id="sag6" data-id="sag6"><label for="sag6">Скажи разницу Saga и 2PC одним предложением</label></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Компетенция «Архитектура» ·
+    <a href="DistributedSystems.html">Распределённые системы: 2PC против Saga</a> ·
+    <a href="CQRS.html">CQRS: события и проекции</a> ·
+    <a href="EventPatterns.html">Event Sourcing и Pub-Sub</a> ·
+    <a href="Glossary.html">Словарь</a> · <a href="index.html">Главная</a> ·
+    <a href="planSenjor.html">Вернуться к плану</a>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+
+</body>
+</html>
