@@ -1233,70 +1233,110 @@ body.wide .wrap{
   font-variant-numeric:tabular-nums;
 }
 
-.week-map{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-  gap:12px;
-  margin:0;
-  padding:0;
-  list-style:none;
+/* Маршрут по неделям на главной */
+.route-week{
+  margin:0 0 40px;
 }
-.week-item{
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:14px 16px;
-  background:var(--surface);
-  box-shadow:var(--shadow);
-  transition:border-color .15s ease,opacity .15s ease;
-}
-.week-item .top{
+.route-head{
   display:flex;
+  flex-wrap:wrap;
   align-items:center;
-  gap:10px;
+  gap:10px 12px;
+  margin:0 0 14px;
 }
-.week-item .n{
+.route-head .n{
   flex:none;
-  width:28px;
-  height:28px;
+  width:30px;
+  height:30px;
   display:grid;
   place-items:center;
   border-radius:50%;
   background:var(--surface-2);
   border:1px solid var(--line);
-  font-size:12px;
+  font-size:13px;
   font-weight:700;
   font-variant-numeric:tabular-nums;
 }
-.week-item .status{
-  margin-left:auto;
+.route-head h3{
+  margin:0;
+  font-size:20px;
+  letter-spacing:-.01em;
+}
+.route-head .status{
   font-size:11px;
   letter-spacing:.06em;
   text-transform:uppercase;
   color:var(--muted);
 }
-.week-item .title{
-  display:block;
-  margin-top:10px;
+.route-head .plan-link{
+  margin-left:auto;
+  font-size:13px;
+  color:var(--muted);
+  text-decoration:none;
+  border-bottom:1px dotted var(--muted);
+}
+.route-head .plan-link:hover{
+  color:var(--ink);
+}
+.route-week.is-done .route-head .status{
+  color:var(--ok);
+}
+.route-week.is-done .route-head .n{
+  background:var(--accent-soft);
+  border-color:var(--muted);
+}
+.route-week .practice{
+  margin:12px 0 0;
+  font-size:13px;
+  color:var(--muted);
+}
+.route-bonus .sub{
+  margin:0 0 14px;
+}
+
+/* порядок чтения внутри недели: 1, 2, 3... */
+.route-week:not(.route-bonus) .mat-grid{
+  counter-reset:step;
+}
+.route-week:not(.route-bonus) .mat-card{
+  counter-increment:step;
+}
+.route-week:not(.route-bonus) .mat-card h3::before{
+  content:counter(step) ". ";
+  color:var(--muted);
+  font-weight:500;
+}
+
+/* свёрнутый банк вопросов в плане */
+details.bank{
+  margin-top:18px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+  padding:14px 18px;
+}
+details.bank > summary{
+  cursor:pointer;
   font-size:14px;
   font-weight:500;
   color:var(--ink-2);
-  text-decoration:none;
+  list-style:none;
 }
-.week-item .title:hover{
+details.bank > summary::-webkit-details-marker{
+  display:none;
+}
+details.bank > summary::before{
+  content:"▸ ";
+  color:var(--muted);
+}
+details.bank[open] > summary::before{
+  content:"▾ ";
+}
+details.bank > summary:hover{
   color:var(--ink);
-  text-decoration:underline;
-  text-decoration-color:var(--muted);
-  text-underline-offset:3px;
 }
-.week-item.is-done{
-  opacity:.6;
-}
-.week-item.is-done .status{
-  color:var(--ok);
-}
-.week-item.is-done .n{
-  background:var(--accent-soft);
-  border-color:var(--muted);
+details.bank[open] > summary{
+  margin-bottom:14px;
 }
 
 .empty{

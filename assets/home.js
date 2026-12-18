@@ -1,4 +1,4 @@
-/* Главная страница: прогресс, карта курса, фильтр материалов. */
+/* Главная страница: прогресс, маршрут по неделям, фильтр материалов. */
 (function () {
   var KEY = 'senior-backend-plan-v1';
 
@@ -131,12 +131,12 @@
       card.classList.toggle('is-done', ids.length > 0 && done === ids.length);
     });
 
-    /* Карта недель */
+    /* Статус недель в маршруте */
     var weeksDone = count(store, groups[0].ids);
     var doneEl = document.getElementById('weeksDone');
     if (doneEl) doneEl.textContent = weeksDone + ' / ' + weekTitles.length;
 
-    document.querySelectorAll('.week-item[data-week]').forEach(function (item) {
+    document.querySelectorAll('.route-week[data-week]').forEach(function (item) {
       var n = parseInt(item.getAttribute('data-week'), 10);
       var isDone = !!store['w' + n];
       item.classList.toggle('is-done', isDone);
@@ -164,7 +164,7 @@
       if (text) text.textContent = weekTitles[next - 1];
       if (link) {
         link.textContent = 'Открыть неделю в плане';
-        link.setAttribute('href', 'planSenjor.html#weeks');
+        link.setAttribute('href', 'planSenjor.html#week-' + next);
       }
     }
   }
@@ -185,6 +185,12 @@
       var show = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
       card.classList.toggle('hidden', !show);
       if (show) visible++;
+    });
+
+    /* Недели, в которых ничего не нашлось, прячем */
+    grid.querySelectorAll('.route-week').forEach(function (block) {
+      var hasVisible = block.querySelectorAll('.mat-card:not(.hidden)').length > 0;
+      block.classList.toggle('hidden', !!q && !hasVisible);
     });
 
     if (searchCount) {

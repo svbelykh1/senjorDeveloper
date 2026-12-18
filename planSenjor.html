@@ -113,40 +113,34 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
+          <tr id="week-1">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w1"><span>1</span></label></td>
             <td>Жизненный цикл ПО</td>
             <td>
               <ol class="topics">
                 <li><a class="topic noarrow" href="JiraWorkflow.html">Jira workflow и категории оценки</a></li>
-                <li><a class="topic noarrow" href="DeployStrategies.html">Blue-green, canary, rolling</a></li>
+                <li><a class="topic noarrow" href="ScrumKanban.html">Scrum и Kanban — ведущая роль в планировании</a></li>
                 <li><a class="topic noarrow" href="GitOperations.html">Git: <code>cherry-pick</code>, <code>bisect</code>, <code>stash</code>, interactive rebase</a></li>
                 <li><a class="topic noarrow" href="GitLabWorkflow.html">GitLab: MR approvals, protected branches, CI pipelines</a></li>
+                <li><a class="topic noarrow" href="DeployStrategies.html">Blue-green, canary, rolling</a></li>
                 <li><a class="topic noarrow" href="TechDocumentation.html">Техническая документация</a></li>
-                <li><a class="topic noarrow" href="ScrumKanban.html">Scrum и Kanban</a> — ведущая роль в планировании</li>
               </ol>
             </td>
             <td>Self-score по 10 компетенциям. В GitLab: protected branch + MR approval + pipeline. Описать release/rollback своего сервиса</td>
             <td>Gap-матрица + регламент релиза</td>
           </tr>
-          <tr>
+          <tr id="week-2">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w2"><span>2</span></label></td>
             <td>Обеспечение качества</td>
             <td>
               <ol class="topics">
-                <li><a class="topic noarrow" href="QualityAssurance.html">Тестирование взаимодействия компонентов</a></li>
-                <li><a class="topic noarrow" href="QualityAssurance.html">Тестирование производительности автотестами</a></li>
-                <li><a class="topic noarrow" href="QualityAssurance.html">Инструменты: JMeter / Gatling</a></li>
-                <li><a class="topic noarrow" href="QualityAssurance.html">Статический анализ: SonarQube / Coverity</a></li>
-                <li><a class="topic noarrow" href="QualityAssurance.html">Рефакторинг</a></li>
-                <li><a class="topic noarrow" href="QualityAssurance.html">CI/CD workflow разработчика</a></li>
-                <li><a class="topic noarrow" href="QualityAssurance.html">Контроль процессов качества</a></li>
+                <li><a class="topic noarrow" href="QualityAssurance.html">Тестирование и контроль качества</a> — <span class="covers">тестирование взаимодействия компонентов, тестирование производительности (JMeter / Gatling), статический анализ (SonarQube / Coverity), рефакторинг, CI/CD workflow разработчика, контроль процессов качества</span></li>
               </ol>
             </td>
             <td>Integration-тесты на реальный сервис (PHP + Postgres + Kafka в docker-compose). Quality Gate в SonarQube. Запуск в CI</td>
             <td>Pipeline + Quality Gate + PR с рефакторингом</td>
           </tr>
-          <tr>
+          <tr id="week-3">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w3"><span>3</span></label></td>
             <td>Качество + ИИ + алгоритмы</td>
             <td>
@@ -155,151 +149,122 @@
                 <li><a class="topic noarrow" href="AIQuality.html">ИИ в процессах качества</a></li>
                 <li><a class="topic noarrow" href="RAGPrompting.html">RAG-промпты и Chain-of-Thought</a></li>
                 <li><a class="topic noarrow" href="PrivacyGDPR.html">GDPR и приватность данных</a></li>
-                <li><a class="topic noarrow" href="Algorithms.html">Деревья, списки, куча и B+tree</a></li>
-                <li><a class="topic noarrow" href="AlgorithmsPractice.html">Rate limiter и профилирование на практике</a></li>
+                <li><a class="topic noarrow" href="Algorithms.html">Структуры данных и алгоритмы</a> — <span class="covers">деревья, списки, куча, B+tree — теория</span></li>
               </ol>
             </td>
             <td>Нагрузочный тест API (Gatling/JMeter) + профилирование PHP (Xdebug/xhprof). AI-assisted code review с чек-листом</td>
             <td>Отчёт нагрузочного теста + AI-чек-лист</td>
           </tr>
-          <tr>
+          <tr id="week-4">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w4"><span>4</span></label></td>
             <td>Алгоритмы + паттерны</td>
             <td>
               <ol class="topics">
-                <li><a class="topic noarrow" href="Algorithms.html">Выбор сортировки и поиска под данные и объём</a></li>
-                <li><a class="topic noarrow" href="AlgorithmsPractice.html">Rate limiter на счётчике</a></li>
-                <li><a class="topic noarrow" href="Patterns.html">ООП и ФП (объектно-ориентированное и функциональное программирование): pure functions, immutability, HOF, composition, мемоизация</a></li>
-                <li><a class="topic noarrow" href="Patterns.html">Паттерны: что это, группы и как выбрать</a></li>
-                <li><a class="topic noarrow" href="PatternsCatalog.html">Каталог паттернов: 29 решений с кодом</a></li>
-                <li><a class="topic noarrow" href="Patterns.html#anti">Антипаттерны и способы лечения</a></li>
-                <li><a class="topic noarrow" href="Patterns.html">IoC / DI</a></li>
-                <li><a class="topic noarrow" href="Patterns.html">Feature Toggles</a></li>
+                <li><a class="topic noarrow" href="AlgorithmsPractice.html">Алгоритмы на практике</a> — <span class="covers">LRU-кэш, rate limiter, профилирование</span></li>
+                <li><a class="topic noarrow" href="Patterns.html">Паттерны: что это, группы и как выбрать</a> — <span class="covers">ООП и ФП, IoC / DI, feature toggles, антипаттерны и способы лечения</span></li>
+                <li><a class="topic noarrow" href="PatternsCatalog.html">Каталог паттернов с кодом</a> — <span class="covers">29 паттернов, включая корпоративные Repository, Unit of Work, DTO</span></li>
               </ol>
             </td>
             <td>LRU-кэш и rate limiter на PHP. Перевести модуль на DI-контейнер. Включить feature toggle</td>
             <td>Код + benchmark + PR с DI</td>
           </tr>
-          <tr>
+          <tr id="week-5">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w5"><span>5</span></label></td>
             <td>Паттерны + архитектура</td>
             <td>
               <ol class="topics">
-                <li><a class="topic noarrow" href="Patterns.html#balance">Баланс переиспользования и сложности</a></li>
-                <li><a class="topic noarrow" href="PatternsCatalog.html#enterprise">Корпоративные паттерны: Repository, Unit of Work, DTO</a></li>
-                <li><a class="topic noarrow" href="DDDCleanArchitecture.html">DDD и Clean Architecture</a></li>
+                <li><a class="topic noarrow" href="DDDCleanArchitecture.html">DDD и Clean Architecture</a> — <span class="covers">bounded contexts, сущности и значения, агрегаты, слои</span></li>
                 <li><a class="topic noarrow" href="PresentationPatterns.html">MVC, MVP и MVVM: экран отдельно от логики</a></li>
                 <li><a class="topic noarrow" href="CQRS.html">CQRS: запись отдельно от чтения — проекции и цена</a></li>
                 <li><a class="topic noarrow" href="EventPatterns.html">Event Sourcing и Pub-Sub: память и доставка</a></li>
                 <li><a class="topic noarrow" href="SagaMicrokernel.html">Saga и Microkernel: компенсации и плагины</a></li>
-                <li><a class="topic noarrow" href="ArchitectureStyles.html">MVC / MVVM / MVP / CQRS / Saga / Pub-Sub / Event Sourcing / Microkernel — различия и цена</a></li>
+                <li><a class="topic noarrow" href="ArchitectureStyles.html">Шпаргалка: сравнение 8 стилей и выбор</a> — <span class="covers">для повторения после подробных страниц</span></li>
               </ol>
             </td>
             <td>Спроектировать домен: каталог видео, сессии просмотра, биллинг. Выделить bounded contexts</td>
             <td>ADR + диаграмма контекстов</td>
           </tr>
-          <tr>
+          <tr id="week-6">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w6"><span>6</span></label></td>
             <td>Архитектура</td>
             <td>
               <ol class="topics">
-                <li><a class="topic noarrow" href="Resilience.html">Паттерны отказоустойчивости: rate limiting, circuit breaker, timeout, retry, fallback, bulkhead</a></li>
-                <li><a class="topic noarrow" href="Resilience.html#consistency">Concurrency и согласованность</a></li>
-                <li><a class="topic noarrow" href="Observability.html">Наблюдаемость</a></li>
-                <li><a class="topic noarrow" href="Observability.html#logging">Требования к логам и безопасности</a></li>
+                <li><a class="topic noarrow" href="Resilience.html">Паттерны отказоустойчивости</a> — <span class="covers">rate limiting, circuit breaker, timeout, retry, fallback, bulkhead; concurrency и согласованность</span></li>
+                <li><a class="topic noarrow" href="Observability.html">Наблюдаемость и логи</a> — <span class="covers">метрики, трейсы; требования к логам и безопасности</span></li>
               </ol>
             </td>
             <td>Видео-пайплайн: ingest → transcode → package → CDN → playback. Saga + Circuit Breaker. Prometheus/Grafana, логи</td>
             <td>Architecture doc + dashboard + postmortem</td>
           </tr>
-          <tr>
+          <tr id="week-7">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w7"><span>7</span></label></td>
             <td>Архитектура + инфраструктура</td>
             <td>
               <ol class="topics">
                 <li><a class="topic noarrow" href="ArchitectureDocs.html">Документирование архитектуры</a></li>
-                <li><a class="topic noarrow" href="DistributedSystems.html">Распределённые системы: LB, sidecar, two-phase commit, разделение запросов по типам данных</a></li>
+                <li><a class="topic noarrow" href="DistributedSystems.html">Распределённые системы</a> — <span class="covers">LB и прокси, sidecar, two-phase commit vs Saga, разделение запросов по типам данных</span></li>
                 <li><a class="topic noarrow" href="ApiGateway.html">API Gateway, BFF, Ingress и service mesh</a></li>
                 <li><a class="topic noarrow" href="DistributedDebugging.html">Отладка распределённых систем</a></li>
-                <li><a class="topic noarrow" href="DistributedSystems.html#lb">Балансировщики и прокси</a></li>
               </ol>
             </td>
             <td>Найти узкое место в своём сервисе через метрики. Собрать multi-stage Dockerfile</td>
             <td>Диаграмма + Dockerfile</td>
           </tr>
-          <tr>
+          <tr id="week-8">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w8"><span>8</span></label></td>
             <td>Инфраструктура и Cloud + Kafka</td>
             <td>
               <ol class="topics">
                 <li><a class="topic noarrow" href="CDNEdge.html">CDN: edge computing, content routing</a></li>
-                <li><a class="topic noarrow" href="ContainersKubernetes.html#docker">kubectl и docker</a></li>
-                <li><a class="topic noarrow" href="ContainersKubernetes.html#scaling">Масштабирование в Kubernetes</a></li>
-                <li><a class="topic noarrow" href="KafkaCaching.html#kafka">Управление данными в брокере</a></li>
-                <li><a class="topic noarrow" href="KafkaCaching.html#cache">Стратегии кеширования: Write-Through / Write-Behind / Cache-Aside</a></li>
+                <li><a class="topic noarrow" href="ContainersKubernetes.html">Docker и Kubernetes</a> — <span class="covers">kubectl, масштабирование в Kubernetes</span></li>
+                <li><a class="topic noarrow" href="KafkaCaching.html">Kafka и кэширование</a> — <span class="covers">управление данными в брокере; стратегии Write-Through / Write-Behind / Cache-Aside</span></li>
               </ol>
             </td>
             <td>K8s deployment + HPA. Kafka: партиции, consumer groups, offsets, at-least-once vs exactly-once, идемпотентный consumer, DLQ. Выбрать cache strategy для каталога</td>
             <td>K8s-манифесты + event-driven дизайн</td>
           </tr>
-          <tr>
+          <tr id="week-9">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w9"><span>9</span></label></td>
             <td>Протоколы, API</td>
             <td>
               <ol class="topics">
-                <li><a class="topic noarrow" href="ApiProtocols.html#http">HTTP/2, WebSocket, SSE, сокеты</a></li>
-                <li><a class="topic noarrow" href="ApiReliability.html#access">Whitelist / blacklist</a></li>
-                <li><a class="topic noarrow" href="ApiReliability.html#idempotency">Идемпотентность</a></li>
-                <li><a class="topic noarrow" href="ApiReliability.html#pooling">Пулинг соединений</a></li>
-                <li><a class="topic noarrow" href="ApiReliability.html#duplicates">Дублирующиеся запросы</a></li>
-                <li><a class="topic noarrow" href="ApiProtocols.html#styles">Выбор архитектуры API</a></li>
+                <li><a class="topic noarrow" href="ApiProtocols.html">Протоколы API</a> — <span class="covers">HTTP/2, WebSocket, SSE, сокеты; выбор архитектуры API</span></li>
+                <li><a class="topic noarrow" href="ApiReliability.html">Надёжность API</a> — <span class="covers">whitelist / blacklist, идемпотентность, пулинг соединений, дублирующиеся запросы</span></li>
               </ol>
             </td>
             <td>REST + gRPC интеграция. Idempotency key на Postgres. Rate limiting на gateway. Разобрать пулинг в PHP-FPM</td>
             <td>API design + реализация + mock #1</td>
           </tr>
-          <tr>
+          <tr id="week-10">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w10"><span>10</span></label></td>
             <td>Безопасность</td>
             <td>
               <ol class="topics">
-                <li><a class="topic noarrow" href="AuthOIDC.html#oauth">OAuth 2.0 / OIDC, PKCE</a></li>
-                <li><a class="topic noarrow" href="WebSecurity.html#owasp">OWASP Top 10: SQLi, XSS, CSRF</a></li>
-                <li><a class="topic noarrow" href="AuthOIDC.html#access">ACL / RBAC / ABAC</a></li>
-                <li><a class="topic noarrow" href="WebSecurity.html#sast">SAST / DAST</a></li>
-                <li><a class="topic noarrow" href="WebSecurity.html#hashing">SHA-256/512 и хеширование паролей</a></li>
-                <li><a class="topic noarrow" href="WebSecurity.html#cors">CORS</a></li>
+                <li><a class="topic noarrow" href="AuthOIDC.html">Аутентификация и авторизация</a> — <span class="covers">OAuth 2.0 / OIDC, PKCE; ACL / RBAC / ABAC</span></li>
+                <li><a class="topic noarrow" href="WebSecurity.html">Веб-безопасность</a> — <span class="covers">OWASP Top 10: SQLi, XSS, CSRF; SAST / DAST; SHA-256/512 и хеширование паролей; CORS</span></li>
               </ol>
             </td>
             <td>Auth-flow своего сервиса (OIDC + JWT + refresh). Прогнать SAST. CORS и заголовки безопасности. Threat model на одну фичу</td>
             <td>Security checklist + scan report + mock #2</td>
           </tr>
-          <tr>
+          <tr id="week-11">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w11"><span>11</span></label></td>
             <td>Базы данных</td>
             <td>
               <ol class="topics">
-                <li><a class="topic noarrow" href="DatabaseTransactions.html#isolation">Уровни изоляции и аномалии</a></li>
-                <li><a class="topic noarrow" href="DatabaseTransactions.html#transactions">Транзакции и обработка ошибок</a></li>
-                <li><a class="topic noarrow" href="DatabaseScaling.html#nosql">Индексация и оптимизация в NoSQL</a></li>
-                <li><a class="topic noarrow" href="DatabaseScaling.html#scaling">Масштабирование</a></li>
-                <li><a class="topic noarrow" href="DatabaseScaling.html#partitioning">Репликация vs шардирование vs партиционирование</a></li>
-                <li><a class="topic noarrow" href="DatabaseTransactions.html#sql">Сложный SQL</a></li>
-                <li><a class="topic noarrow" href="DatabaseTransactions.html#procedures">Хранимые процедуры</a></li>
+                <li><a class="topic noarrow" href="DatabaseTransactions.html">Транзакции и SQL</a> — <span class="covers">уровни изоляции и аномалии, обработка ошибок, сложный SQL, хранимые процедуры</span></li>
+                <li><a class="topic noarrow" href="DatabaseScaling.html">Индексы и масштабирование</a> — <span class="covers">индексация в NoSQL, репликация vs шардирование vs партиционирование</span></li>
               </ol>
             </td>
-            <td>Схема каталога и истории просмотров в Postgres. <code>EXPLAIN ANALYZE</code> на медленном запросе. Эксперимент с isolation levels. Партиционирование по дате</td>
+            <td>Схема каталога и истории просмотров в Postgres. EXPLAIN ANALYZE на медленном запросе. Эксперимент с isolation levels. Партиционирование по дате</td>
             <td>Схема + набор запросов + отчёт + mock #3</td>
           </tr>
-          <tr>
+          <tr id="week-12">
             <td><label class="wk"><input type="checkbox" class="wk-check" data-id="w12"><span>12</span></label></td>
             <td>Mock-интервью</td>
             <td>
               <ol class="topics">
-                <li><a class="topic noarrow" href="MockInterviews.html#theory">Теория по всем 10 компетенциям</a></li>
-                <li><a class="topic noarrow" href="MockInterviews.html#system-design">System design</a></li>
-                <li><a class="topic noarrow" href="MockInterviews.html#code-review">Code review</a></li>
-                <li><a class="topic noarrow" href="MockInterviews.html#behavioral">Поведенческая часть</a></li>
+                <li><a class="topic noarrow" href="MockInterviews.html">Mock-интервью</a> — <span class="covers">теория по всем 10 компетенциям, system design, code review, поведенческая часть</span></li>
               </ol>
             </td>
             <td>3 полных прогона. Закрыть топ-3 пробела по итогам scorecard</td>
@@ -308,6 +273,13 @@
         </tbody>
       </table>
     </div>
+
+    <p class="sub" style="margin-top:16px">
+      <strong>Сверх программы:</strong>
+      <a class="topic noarrow" href="PostgresInternals.html">PostgreSQL изнутри</a> ·
+      <a class="topic noarrow" href="EventDrivenKafka.html">Event-driven и Kafka</a> —
+      эти две темы не входят в 12 недель, но полезны на интервью.
+    </p>
   </div>
 </section>
 
@@ -318,6 +290,9 @@
       Минимум, на который нужно отвечать вслух и без подглядывания. Это ровно level-3 пункты матрицы,
       переформулированные так, как их задают на интервью.
     </p>
+
+    <details class="bank">
+      <summary>Показать банк вопросов для самопроверки</summary>
 
     <div class="grid">
       <div class="card">
@@ -446,6 +421,7 @@
         </ul>
       </div>
     </div>
+    </details>
   </div>
 </section>
 

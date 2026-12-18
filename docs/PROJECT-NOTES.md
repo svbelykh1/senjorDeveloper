@@ -33,8 +33,8 @@
 
 ```
 SenjorDeveloper/
-├── index.html              главная: прогресс, карта курса, материалы
-├── planSenjor.html         план на 12 недель
+├── index.html              главная: прогресс, маршрут по 12 неделям, поиск
+├── planSenjor.html         план на 12 недель (якоря #week-N, свёрнутый банк вопросов)
 ├── Glossary.html           общий словарь терминов и переводов
 ├── JiraWorkflow.html       материалы недели 1
 ├── ScrumKanban.html
@@ -52,7 +52,7 @@ SenjorDeveloper/
 ├── RAGPrompting.html       неделя 3: RAG и Chain-of-Thought
 ├── PrivacyGDPR.html        неделя 3: GDPR и приватность
 ├── DDDCleanArchitecture.html  неделя 5: DDD и Clean Architecture
-├── ArchitectureStyles.html    неделя 5: MVC, CQRS, Saga, Event Sourcing
+├── ArchitectureStyles.html    неделя 5: шпаргалка — сравнение и выбор стилей
 ├── PresentationPatterns.html  неделя 5: MVC, MVP, MVVM «с нуля»
 ├── CQRS.html                  неделя 5: команды, проекции, цена
 ├── EventPatterns.html         неделя 5: Event Sourcing, Pub-Sub
@@ -95,8 +95,8 @@ SenjorDeveloper/
 
 | Файл | Роль |
 |---|---|
-| `index.html` | **Главная сайта.** Общий прогресс, следующая неделя, карта курса, карточки материалов, поиск |
-| `planSenjor.html` | **Главный план.** 12 недель, бюджет времени, банк вопросов, mock-интервью, артефакты, чекбоксы прогресса |
+| `index.html` | **Главная сайта = маршрут.** Общий прогресс, «следующий шаг», 12 недель по порядку с карточками материалов в порядке чтения (нумерация 1, 2, 3…), статус недель, практика/артефакт, бонус-темы отдельным блоком, поиск (прячет пустые недели) |
+| `planSenjor.html` | **Главный план.** 12 недель (у строк якоря `#week-1…12`), одна ссылка на страницу + темы текстом, бюджет времени, банк вопросов (свёрнут в `<details>`), mock-интервью, артефакты, чекбоксы прогресса |
 | `Glossary.html` | **Общий словарь.** 225 терминов с расшифровкой и переводом, поиск по слову, группы по темам |
 | `JiraWorkflow.html` | Компетенция 1: Jira workflow, категории оценки трудозатрат, Scrum-планирование |
 | `ScrumKanban.html` | Компетенция 1, подтема: определения Scrum и Kanban, устройство, различия, ответ для интервью |
@@ -114,7 +114,7 @@ SenjorDeveloper/
 | `RAGPrompting.html` | Компетенция 3: RAG-пайплайн, метрики поиска, Chain-of-Thought, структура промптов |
 | `PrivacyGDPR.html` | Компетенция 3: принципы GDPR, права субъекта, retention и удаление, PII в LLM, действия при утечке |
 | `DDDCleanArchitecture.html` | Компетенция 6: bounded contexts, строительные блоки DDD, Clean Architecture, порты и адаптеры, домен видео |
-| `ArchitectureStyles.html` | Компетенция 6: MVC/MVP/MVVM, CQRS, Event Sourcing, Pub-Sub, Saga, Microkernel, сравнение стилей |
+| `ArchitectureStyles.html` | Компетенция 6, шпаргалка: хаб на 4 подробных разбора, сравнительная таблица 8 стилей, выбор, самопроверка |
 | `PresentationPatterns.html` | Компетенция 6, экран: MVC, MVP и MVVM «с нуля» — аналогии, маршрут запроса, код «толстый и тонкий контроллер», биндинг, сравнение, ответы для интервью |
 | `CQRS.html` | Компетенция 6, данные: CQRS «с нуля» — витрина и склад, маршрут команды, код write side / проекции / query, цена согласованности, связка с Event Sourcing |
 | `EventPatterns.html` | Компетенция 6, события: Event Sourcing как бухгалтерская книга (event store, replay, снапшоты), Pub-Sub как радиостанция, отличие от очереди и аудит-лога |
@@ -277,8 +277,13 @@ ID чекбоксов уникальны по страницам: `w1…w12`, `s
    - за каждым утверждением — механизм: не «легко тестировать», а «почему легко»;
    - показывать маршрут одного запроса или данных по шагам;
    - два слоя материала: «первое чтение» (объяснение, отдельная страница) и
-     «повторение» (краткий конспект на существующей странице). Первый появился
-     с `PresentationPatterns.html`, конспект остался в `ArchitectureStyles.html#ui`.
+     «повторение» (шпаргалка). У стилей: первый слой — `PresentationPatterns`,
+     `CQRS`, `EventPatterns`, `SagaMicrokernel`, шпаргалка — `ArchitectureStyles.html`.
+10. **Порядок чтения — один: маршрут на главной.** Каждая страница живёт в одной
+    своей неделе: не дублируется в других неделях и не размножается якорями.
+    В таблице плана — одна ссылка на страницу в порядке чтения, темы под ней
+    текстом (`span.covers`). У недель в плане `id="week-N"`, ссылки с главной
+    ведут на конкретную неделю. Вспомогательные блоки (банк вопросов) — в `<details>`.
 
 ## Чек-лист новой страницы
 
@@ -318,7 +323,7 @@ node --check assets\home.js
 - Пройти материалы недель 1–12: устные ответы, чекбоксы, закрытие пробелов.
 - Проработать алгоритмы: `Algorithms.html` (теория), затем `AlgorithmsPractice.html` (задачи с кодом, LRU, rate limiter, профилирование).
 - Проработать паттерны: `Patterns.html` (что это, виды, антипаттерны), затем `PatternsCatalog.html` (29 паттернов с кодом).
-- Проработать экран и стили: `PresentationPatterns.html` (MVC/MVP/MVVM), затем `CQRS.html` (команды, проекции, цена), затем `EventPatterns.html` и `SagaMicrokernel.html`, затем `ArchitectureStyles.html` — конспект для повторения.
+- Проработать экран и стили: `PresentationPatterns.html` (MVC/MVP/MVVM), затем `CQRS.html` (команды, проекции, цена), затем `EventPatterns.html` и `SagaMicrokernel.html`, затем `ArchitectureStyles.html` — шпаргалка для повторения.
 - Проработать границу: `ApiGateway.html` — маршрут запроса, три подпаттерна, BFF, ingress и mesh.
 - Проработать дополнительные темы `PostgresInternals.html` и `EventDrivenKafka.html`.
 - Провести три mock-интервью по `MockInterviews.html`, заполнить scorecard.

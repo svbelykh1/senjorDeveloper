@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MVC, CQRS, Saga, Event Sourcing и другие стили — простыми словами</title>
+<title>Архитектурные стили: сравнение и выбор — шпаргалка</title>
 <script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -12,10 +12,11 @@
 <header class="hero">
   <div class="wrap">
     <p class="eyebrow">Компетенция 6 · Архитектура · неделя 5</p>
-    <h1>MVC, CQRS, Saga, Event Sourcing — различия и цена</h1>
+    <h1>Архитектурные стили: шпаргалка — сравнение и выбор</h1>
     <p class="lead">
-      Восемь архитектурных стилей на одном листе: что каждый решает, сколько стоит
-      и когда его выбирать. Без «это современно» — с примерами для видео-платформы.
+      Короткая сводка по восьми стилям: что решает, чем платим и когда выбирать.
+      Это страница для повторения — подробные разборы с аналогиями и кодом
+      на четырёх отдельных страницах.
     </p>
   </div>
 </header>
@@ -26,10 +27,7 @@
     <a class="back" href="planSenjor.html">← К плану</a>
     <ul>
       <li><a href="#why">Зачем</a></li>
-      <li><a href="#ui">UI-стили</a></li>
-      <li><a href="#cqrs">CQRS</a></li>
-      <li><a href="#events">События</a></li>
-      <li><a href="#saga">Saga</a></li>
+      <li><a href="#hub">Разборы</a></li>
       <li><a href="#compare">Сравнение</a></li>
       <li><a href="#choice">Выбор</a></li>
       <li><a href="#check">Проверка</a></li>
@@ -70,225 +68,46 @@
   </div>
 </section>
 
-<section id="ui">
+<section id="hub">
   <div class="wrap">
-    <h2><span class="badge">2</span> MVC, MVP и MVVM</h2>
+    <h2><span class="badge">2</span> Подробное чтение — на четырёх страницах</h2>
 
-    <div class="callout">
-      <strong>Первое чтение — на отдельной странице.</strong> Разбор с нуля: боль
-      от «всё в одном файле», маршрут запроса, аналогии (ресторан, кукловод,
-      зеркало) и код «толстый и тонкий контроллер» —
-      в <a href="PresentationPatterns.html">MVC, MVP и MVVM: экран отдельно
-      от логики</a>. Ниже — краткая выжимка для повторения.
-    </div>
+    <p>Это шпаргалка для повторения. Каждый стиль разобран отдельно — с болью,
+    аналогией, кодом и вопросами для интервью:</p>
 
-    <p>Эти три стиля решают одну задачу: отделить <strong>состояние и правила</strong>
-    от <strong>отображения</strong> и <strong>ввода</strong>. Разница — в том, кто
-    связывает их и насколько «пассивно» представление.</p>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Стиль</th><th>Кто принимает ввод</th><th>Где логика</th><th>Особенность</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>MVC</strong></td><td>Controller</td><td>Model</td><td>View читает модель; в серверном PHP контроллер часто разрастается</td></tr>
-          <tr><td><strong>MVP</strong></td><td>View передаёт события Presenter</td><td>Presenter</td><td>View пассивный, Presenter легко тестировать</td></tr>
-          <tr><td><strong>MVVM</strong></td><td>View через binding</td><td>ViewModel</td><td>Двусторонняя привязка; типично для SPA и мобильных приложений</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3>MVC в серверном PHP</h3>
-    <p>Запрос приходит в контроллер, тот вызывает сервисы и передаёт данные в шаблон.
-    Проблема начинается, когда контроллер сам считает скидки, ходит в пять репозиториев
-    и формирует ответ. Тогда логика утекает из модели, и её нельзя переиспользовать.
-    Лечится тонким контроллером и доменными сервисами.</p>
-
-    <h3>MVP и MVVM</h3>
-    <p><strong>MVP</strong> полезен, когда представление сложное, но платформа не умеет
-    связывать данные автоматически: Presenter получает события и сам обновляет View
-    через интерфейс. <strong>MVVM</strong> — когда есть binding: ViewModel хранит
-    состояние, а фреймворк сам обновляет экран. На бэкенде MVVM почти не встречается,
-    зато часто звучит на фронтенде.</p>
-
-    <div class="callout warn">
-      <strong>Не путать MVC с архитектурой всего сервиса.</strong> MVC — про слой
-      представления. Он не отвечает на вопросы транзакций, очередей и границ домена.
-      Поэтому «у нас MVC» ничего не говорит о качестве архитектуры.
-    </div>
-  </div>
-</section>
-
-<section id="cqrs">
-  <div class="wrap">
-    <h2><span class="badge">3</span> CQRS: разные модели для чтения и записи</h2>
-
-    <div class="callout">
-      <strong>Первое чтение — на отдельной странице.</strong> Разбор с нуля: боль
-      от одной модели на всё, витрина и склад, код write side / проекции / query,
-      цена согласованности и связка с Event Sourcing —
-      в <a href="CQRS.html">CQRS: запись отдельно от чтения</a>.
-      Ниже — краткая выжимка для повторения.
-    </div>
-
-    <p><strong>CQRS</strong> (Command Query Responsibility Segregation) разделяет
-    операции: <strong>команды</strong> меняют состояние, <strong>запросы</strong> только
-    читают. Можно использовать одну модель, а можно — две: нормализованную для записи
-    и денормализованную для чтения.</p>
-
-    <div class="flow">
-      <span class="node">команда</span><span class="arrow">→</span>
-      <span class="node key">write model</span><span class="arrow">→</span>
-      <span class="node">событие</span><span class="arrow">→</span>
-      <span class="node">read model</span><span class="arrow">→</span>
-      <span class="node">запрос</span>
-    </div>
-    <p class="flow-note">Read model обновляется асинхронно, поэтому между записью и
-    чтением возможна задержка.</p>
-
-    <h3>Зачем разделять</h3>
-    <ul>
-      <li><strong>Разная нагрузка.</strong> Чтений в сотни раз больше, их можно кэшировать
-      и масштабировать отдельно.</li>
-      <li><strong>Разные формы.</strong> Запись защищает инварианты, чтению нужен готовый
-      экран без джойнов на десять таблиц.</li>
-      <li><strong>Разная сложность.</strong> Write model строгая и небольшая, read model
-      можно пересобрать из событий.</li>
-    </ul>
-
-    <h3>Чем платим</h3>
-    <ul>
-      <li><strong>Eventual consistency.</strong> Пользователь сохранил и не сразу увидел —
-      нужен UX-приём: «сохранено, обновляется».</li>
-      <li><strong>Две модели.</strong> Больше кода, миграций и тестов.</li>
-      <li><strong>Синхронизация.</strong> Нужны события, outbox или CDC, иначе read model
-      расходится.</li>
-      <li><strong>Отладка.</strong> Путь запроса длиннее: команда, событие, проекция.</li>
-    </ul>
-
-    <div class="callout">
-      <strong>Когда не надо.</strong> Для обычного CRUD с простыми запросами CQRS —
-      лишний слой. Начинать стоит с разделения команд и запросов <strong>в коде</strong>
-      (разные классы), а физически разделять модели только при реальной боли.
-    </div>
-  </div>
-</section>
-
-<section id="events">
-  <div class="wrap">
-    <h2><span class="badge">4</span> Event Sourcing и Pub-Sub</h2>
-
-    <div class="callout">
-      <strong>Первое чтение — на отдельной странице.</strong> Разбор с нуля:
-      две боли («нет памяти» и «издатель знает всех»), бухгалтерская книга
-      и радиостанция, код event store и replay, цена и таблица «хранение /
-      доставка / брокер» —
-      в <a href="EventPatterns.html">Event Sourcing и Pub-Sub</a>.
-      Ниже — краткая выжимка для повторения.
-    </div>
-
-    <h3>Event Sourcing</h3>
-    <p>Обычно мы храним <strong>текущее состояние</strong>: у видео статус «опубликовано».
-    Event Sourcing хранит <strong>последовательность событий</strong>: создано, загружено,
-    проверено, опубликовано. Текущее состояние получается проигрыванием событий.</p>
-
-<pre class="cmd">VideoCreated      { id: 42, title: "..." }
-VideoUploaded     { id: 42, file: "s3://..." }
-TranscodeFinished { id: 42, profile: "1080p" }
-VideoPublished    { id: 42, at: "2026-03-01T10:00:00Z" }</pre>
-
-    <p>Это даёт полный аудит, возможность переиграть состояние и построить новые проекции
-    задним числом. Но добавляет сложность: версии событий, снапшоты, миграции схемы,
-    удаление персональных данных и eventual consistency.</p>
-
-    <div class="callout warn">
-      <strong>Event Sourcing ≠ audit log.</strong> Аудит-лог — вторичная запись, источник
-      истины всё равно текущее состояние. В Event Sourcing события — единственный источник,
-      а таблица состояния — производная проекция. Это разные уровни ответственности.
-    </div>
-
-    <h3>Pub-Sub</h3>
-    <p><strong>Publish-Subscribe</strong> — издатель не знает подписчиков. Он публикует
-    событие в топик, а каждый сервис решает, что с ним делать. Это снижает связность:
-    новый потребитель подключается без правки издателя.</p>
-
-    <div class="two">
-      <div class="plus">
-        <b>Плюсы Pub-Sub</b>
-        Слабая связность, лёгкое добавление потребителей, буферизация при всплесках,
-        асинхронность.
+    <div class="grid">
+      <div class="card">
+        <h3>MVC, MVP и MVVM</h3>
+        <p>Экран отдельно от логики: три роли, тонкий контроллер, биндинг.</p>
+        <a class="topic noarrow" href="PresentationPatterns.html">Открыть разбор</a>
       </div>
-      <div class="minus">
-        <b>Минусы</b>
-        Нет немедленного ответа, дубли и порядок, отладка сложнее, нужна идемпотентность
-        и DLQ.
+      <div class="card">
+        <h3>CQRS</h3>
+        <p>Запись отдельно от чтения: витрина и склад, проекции, цена согласованности.</p>
+        <a class="topic noarrow" href="CQRS.html">Открыть разбор</a>
+      </div>
+      <div class="card">
+        <h3>Event Sourcing и Pub-Sub</h3>
+        <p>События как память и как почта: бухгалтерская книга и радиостанция.</p>
+        <a class="topic noarrow" href="EventPatterns.html">Открыть разбор</a>
+      </div>
+      <div class="card">
+        <h3>Saga и Microkernel</h3>
+        <p>Шаги с компенсациями и ядро с плагинами — между сервисами и внутри.</p>
+        <a class="topic noarrow" href="SagaMicrokernel.html">Открыть разбор</a>
       </div>
     </div>
 
-    <p>Pub-Sub не равен Event Sourcing. Можно публиковать события в Kafka, храня текущее
-    состояние в Postgres. И можно вести Event Sourcing без брокера, в своей таблице
-    событий. Это разные механизмы.</p>
-  </div>
-</section>
-
-<section id="saga">
-  <div class="wrap">
-    <h2><span class="badge">5</span> Saga и Microkernel</h2>
-
     <div class="callout">
-      <strong>Первое чтение — на отдельной странице.</strong> Разбор с нуля:
-      почему 2PC не подходит между сервисами, план поездки с отменами,
-      хореография против оркестрации, код саги с компенсациями, ядро
-      и плагины транскодинга —
-      в <a href="SagaMicrokernel.html">Saga и Microkernel</a>.
-      Ниже — краткая выжимка для повторения.
-    </div>
-
-    <h3>Saga: длинная операция между сервисами</h3>
-    <p>Оформить подписку — это несколько шагов в разных сервисах: создать платёж,
-    активировать доступ, отправить письмо. Одной транзакции на всё нет. <strong>Saga</strong>
-    разбивает операцию на локальные шаги и добавляет <strong>компенсации</strong> на случай
-    сбоя.</p>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Подход</th><th>Как работает</th><th>Когда</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Orchestration</strong></td><td>Есть координатор, который вызывает шаги и решает, что дальше</td><td>Сложный сценарий, нужен явный контроль</td></tr>
-          <tr><td><strong>Choreography</strong></td><td>Сервисы слушают события и реагируют сами</td><td>Простой сценарий, слабая связность</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <p>Компенсация — не откат базы, а <strong>обратное действие</strong>: вернуть деньги,
-    снять доступ, отправить уведомление. Она должна быть идемпотентной: повторный вызов
-    не должен списать дважды.</p>
-
-    <h3>Microkernel: ядро и плагины</h3>
-    <p><strong>Microkernel</strong> (plugin architecture) — небольшое ядро с
-    фиксированными правилами и набор расширений. Ядро отвечает за жизненный цикл и
-    контракты, плагины — за вариативное поведение: разные транскодеры, способы оплаты,
-    правила рекомендаций.</p>
-
-    <p>Подходит продуктам, где функциональность расширяется без пересборки ядра:
-    платформы, IDE, биллинговые системы с тарифами. Цена — стабильный контракт плагина,
-    изоляция ошибок и версионирование расширений.</p>
-
-    <div class="callout">
-      <strong>Как отличить Saga от 2PC.</strong> Two-phase commit блокирует ресурсы и
-      требует координатора, который знает всех участников. Saga не блокирует, работает
-      через события и компенсации, но допускает промежуточные состояния. В микросервисах
-      обычно выбирают Saga.
+      <strong>Как читать.</strong> Если тема впервые — открой разбор из списка выше.
+      Сюда возвращайся перед интервью: таблица сравнения и выбор ниже — для повторения.
     </div>
   </div>
 </section>
 
 <section id="compare">
   <div class="wrap">
-    <h2><span class="badge">6</span> Сравнение: что решает и сколько стоит</h2>
+    <h2><span class="badge">3</span> Сравнение: что решает и сколько стоит</h2>
 
     <div class="table-wrap">
       <table>
@@ -312,7 +131,7 @@ VideoPublished    { id: 42, at: "2026-03-01T10:00:00Z" }</pre>
 
 <section id="choice">
   <div class="wrap">
-    <h2><span class="badge">7</span> Как выбирать</h2>
+    <h2><span class="badge">4</span> Как выбирать</h2>
 
     <p>Начинай с простого и добавляй стиль под конкретную боль. «Может пригодиться»
     — плохая причина: каждая конструкция требует поддержки.</p>
@@ -361,19 +180,21 @@ VideoPublished    { id: 42, at: "2026-03-01T10:00:00Z" }</pre>
         </thead>
         <tbody>
           <tr><td><strong>2PC</strong></td><td>Two-Phase Commit</td><td>двухфазная фиксация: координатор и блокировки участников</td></tr>
-          <tr><td><strong>CDC</strong></td><td>Change Data Capture</td><td>захват изменений данных из журнала БД</td></tr>
+          <tr><td><strong>Binding</strong></td><td>binding (data binding)</td><td>биндинг: привязка поля экрана к полю ViewModel, обновляет экран автоматически</td></tr>
           <tr><td><strong>CQRS</strong></td><td>Command Query Responsibility Segregation</td><td>разделение команд (запись) и запросов (чтение)</td></tr>
           <tr><td><strong>DLQ</strong></td><td>Dead Letter Queue</td><td>очередь необработанных сообщений для разбора</td></tr>
           <tr><td><strong>Event Sourcing</strong></td><td>event sourcing</td><td>хранение состояния как последовательности событий</td></tr>
-          <tr><td><strong>Kafka</strong></td><td>Apache Kafka</td><td>распределённый журнал событий</td></tr>
+          <tr><td><strong>Eventual consistency</strong></td><td>eventual consistency</td><td>согласованность «в конечном счёте»: данные сходятся, но не мгновенно</td></tr>
           <tr><td><strong>Microkernel</strong></td><td>microkernel / plugin architecture</td><td>ядро с расширениями-плагинами</td></tr>
           <tr><td><strong>MVC</strong></td><td>Model-View-Controller</td><td>модель — представление — контроллер</td></tr>
           <tr><td><strong>MVP</strong></td><td>Model-View-Presenter (или Minimum Viable Product)</td><td>в архитектуре — модель — представление — презентер; в продукте — минимально жизнеспособный продукт</td></tr>
           <tr><td><strong>MVVM</strong></td><td>Model-View-ViewModel</td><td>модель — представление — модель представления</td></tr>
-          <tr><td><strong>Outbox</strong></td><td>transactional outbox</td><td>таблица исходящих событий в одной транзакции с данными</td></tr>
           <tr><td><strong>PII</strong></td><td>Personally Identifiable Information</td><td>персональные данные: можно опознать человека</td></tr>
           <tr><td><strong>Pub-Sub</strong></td><td>Publish-Subscribe</td><td>издатель — подписчик: издатель не знает потребителей</td></tr>
+          <tr><td><strong>Read model</strong></td><td>read model</td><td>модель чтения: плоские данные под конкретный экран, без бизнес-правил</td></tr>
           <tr><td><strong>Saga</strong></td><td>saga</td><td>распределённая транзакция из шагов с компенсациями</td></tr>
+          <tr><td><strong>SPA</strong></td><td>Single-Page Application</td><td>одностраничное приложение: экран живёт и обновляется без перезагрузки</td></tr>
+          <tr><td><strong>UI</strong></td><td>User Interface</td><td>пользовательский интерфейс: экраны, кнопки, шаблоны</td></tr>
         </tbody>
       </table>
     </div>
@@ -383,7 +204,7 @@ VideoPublished    { id: 42, at: "2026-03-01T10:00:00Z" }</pre>
 
 <section id="check">
   <div class="wrap">
-    <h2><span class="badge">8</span> Вопросы и самопроверка</h2>
+    <h2><span class="badge">5</span> Вопросы и самопроверка</h2>
 
     <p class="sub">
       У каждого вопроса два ответа: <strong>модельный</strong> — структура и формулировки
