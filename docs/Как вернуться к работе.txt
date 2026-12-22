@@ -90,6 +90,7 @@ PresentationPatterns.html  Неделя 5: MVC, MVP, MVVM «с нуля»
 CQRS.html                Неделя 5: команды, проекции, цена
 EventPatterns.html       Неделя 5: Event Sourcing, Pub-Sub
 SagaMicrokernel.html     Неделя 5: Saga, Microkernel
+ResiliencePatterns.html Неделя 6: паттерны отказоустойчивости с нуля
 Resilience.html        Неделя 6: отказоустойчивость и согласованность
 Observability.html     Неделя 6: метрики, логи, трейсы
 ArchitectureDocs.html  Неделя 7: C4, ADR, диаграммы

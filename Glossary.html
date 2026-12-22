@@ -149,8 +149,10 @@
           <tr><td><strong>Event Sourcing</strong></td><td>event sourcing</td><td>хранение состояния как последовательности событий</td></tr>
           <tr><td><strong>Event Store</strong></td><td>event store</td><td>журнал событий: append-only хранилище, источник истины при Event Sourcing</td></tr>
           <tr><td><strong>Eventual consistency</strong></td><td>eventual consistency</td><td>согласованность «в конечном счёте»: данные сходятся, но не мгновенно</td></tr>
+          <tr><td><strong>Exponential backoff</strong></td><td>exponential backoff</td><td>экспоненциальная пауза: каждая следующая попытка ждёт дольше предыдущей</td></tr>
           <tr><td><strong>Facade</strong></td><td>facade</td><td>фасад: простой интерфейс к сложной подсистеме</td></tr>
           <tr><td><strong>Factory Method</strong></td><td>factory method</td><td>фабричный метод: создание объекта по типу в одном месте</td></tr>
+          <tr><td><strong>Fallback</strong></td><td>fallback</td><td>запасной ответ: кэш, значение по умолчанию или урезанная функция вместо ошибки</td></tr>
           <tr><td><strong>Feature Toggle</strong></td><td>feature toggle</td><td>переключатель функции без релиза</td></tr>
           <tr><td><strong>Flyweight</strong></td><td>flyweight</td><td>приспособленец: общие данные вынесены наружу ради экономии памяти</td></tr>
           <tr><td><strong>FP</strong></td><td>Functional Programming</td><td>функциональное программирование</td></tr>
@@ -162,7 +164,9 @@
           <tr><td><strong>Idempotency</strong></td><td>idempotency</td><td>идемпотентность: повторный вызов не меняет результат</td></tr>
           <tr><td><strong>IoC</strong></td><td>Inversion of Control</td><td>инверсия управления: создание зависимостей вынесено наружу</td></tr>
           <tr><td><strong>Iterator</strong></td><td>iterator</td><td>итератор: последовательный обход коллекции без знания её устройства</td></tr>
+          <tr><td><strong>Jitter</strong></td><td>jitter</td><td>случайный разброс паузы перед повтором: клиенты не бьют в одну миллисекунду</td></tr>
           <tr><td><strong>Lava Flow</strong></td><td>lava flow</td><td>застывшая лава: мёртвый код, который боятся удалить</td></tr>
+          <tr><td><strong>Load shedding</strong></td><td>load shedding</td><td>сброс нагрузки: часть запросов сразу получает 503, чтобы выжили остальные</td></tr>
           <tr><td><strong>Mediator</strong></td><td>mediator</td><td>посредник: объекты общаются через одного посредника</td></tr>
           <tr><td><strong>Memento</strong></td><td>memento</td><td>снимок: сохранение состояния для отката</td></tr>
           <tr><td><strong>Microkernel</strong></td><td>microkernel / plugin architecture</td><td>ядро с расширениями-плагинами</td></tr>
@@ -183,7 +187,9 @@
           <tr><td><strong>Read model</strong></td><td>read model</td><td>модель чтения: плоские данные под конкретный экран, без бизнес-правил</td></tr>
           <tr><td><strong>Repository</strong></td><td>repository</td><td>репозиторий: доступ к коллекции сущностей, скрывает хранилище</td></tr>
           <tr><td><strong>Retry</strong></td><td>retry</td><td>повтор запроса после временной ошибки, обычно с паузой</td></tr>
+          <tr><td><strong>Retry storm</strong></td><td>retry storm</td><td>шторм повторов: лавина ретраев добивает уже перегруженную зависимость</td></tr>
           <tr><td><strong>Saga</strong></td><td>saga</td><td>распределённая транзакция из шагов с компенсациями</td></tr>
+          <tr><td><strong>Semaphore</strong></td><td>semaphore</td><td>семафор: счётчик слотов, ограничивает число одновременных операций</td></tr>
           <tr><td><strong>Service Layer</strong></td><td>service layer</td><td>слой сервисов: сценарии приложения поверх домена</td></tr>
           <tr><td><strong>Service Locator</strong></td><td>service locator</td><td>локатор служб: объект сам достаёт зависимости из контейнера — антипаттерн</td></tr>
           <tr><td><strong>Singleton</strong></td><td>singleton</td><td>одиночка: единственный экземпляр класса и глобальная точка доступа</td></tr>
@@ -194,6 +200,8 @@
           <tr><td><strong>State</strong></td><td>state</td><td>состояние: поведение зависит от состояния, переходы явные</td></tr>
           <tr><td><strong>Strategy</strong></td><td>strategy</td><td>стратегия: подменяемая реализация одного действия</td></tr>
           <tr><td><strong>Template Method</strong></td><td>template method</td><td>шаблонный метод: базовый класс задаёт скелет, наследники — шаги</td></tr>
+          <tr><td><strong>Timeout</strong></td><td>timeout</td><td>таймаут: предел ожидания ответа — дальше не ждём и считаем вызов неудачным</td></tr>
+          <tr><td><strong>Token bucket</strong></td><td>token bucket</td><td>ведро жетонов: ёмкость на всплеск плюс скорость пополнения для rate limiting</td></tr>
           <tr><td><strong>UI</strong></td><td>User Interface</td><td>пользовательский интерфейс: экраны, кнопки, шаблоны</td></tr>
           <tr><td><strong>Unit of Work</strong></td><td>unit of work</td><td>единица работы: изменения собираются и фиксируются одной транзакцией</td></tr>
           <tr><td><strong>Value Object</strong></td><td>value object</td><td>объект-значение: неизменяемый, сравнивается по значению</td></tr>

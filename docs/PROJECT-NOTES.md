@@ -57,7 +57,8 @@ SenjorDeveloper/
 ├── CQRS.html                  неделя 5: команды, проекции, цена
 ├── EventPatterns.html         неделя 5: Event Sourcing, Pub-Sub
 ├── SagaMicrokernel.html       неделя 5: Saga, Microkernel
-├── Resilience.html         неделя 6: отказоустойчивость и согласованность
+├── ResiliencePatterns.html    неделя 6: паттерны отказоустойчивости «с нуля»
+├── Resilience.html         неделя 6: отказоустойчивость и согласованность (шпаргалка)
 ├── Observability.html      неделя 6: метрики, логи, трейсы
 ├── ArchitectureDocs.html   неделя 7: C4, ADR, диаграммы
 ├── DistributedSystems.html неделя 7: LB, sidecar, 2PC
@@ -119,7 +120,8 @@ SenjorDeveloper/
 | `CQRS.html` | Компетенция 6, данные: CQRS «с нуля» — витрина и склад, маршрут команды, код write side / проекции / query, цена согласованности, связка с Event Sourcing |
 | `EventPatterns.html` | Компетенция 6, события: Event Sourcing как бухгалтерская книга (event store, replay, снапшоты), Pub-Sub как радиостанция, отличие от очереди и аудит-лога |
 | `SagaMicrokernel.html` | Компетенция 6, сценарии: Saga с компенсациями (хореография vs оркестрация, против 2PC), Microkernel с плагинами кодеков, уровни «между» и «внутри» |
-| `Resilience.html` | Компетенция 6: timeout, retry, circuit breaker, fallback, bulkhead, конкурентность, Saga vs 2PC, видео-пайплайн |
+| `ResiliencePatterns.html` | Компетенция 6, отказоустойчивость «с нуля»: timeout, retry (идемпотентность, backoff, jitter), circuit breaker (Closed → Open → Half-open), fallback, bulkhead, rate limiting (алгоритмы, Redis, 429); общие примеры, код, связка |
+| `Resilience.html` | Компетенция 6, шпаргалка: паттерны отказоустойчивости кратко, конкурентность, Saga vs 2PC, видео-пайплайн |
 | `Observability.html` | Компетенция 6: метрики, логи, трейсы, golden signals, SLO, требования к логам и безопасность |
 | `ArchitectureDocs.html` | Компетенция 6: C4, ADR, diagrams-as-code, процесс поддержки документации |
 | `DistributedSystems.html` | Компетенция 6: L4/L7, алгоритмы LB, sidecar, 2PC vs Saga, разделение запросов |
@@ -243,7 +245,7 @@ ID чекбоксов уникальны по страницам: `w1…w12`, `s
 `sk1…sk5`, `ds1…ds5`, `gt1…gt5`, `gl1…gl5`, `doc1…doc5`, `qa1…qa5`, `alg1…alg8`,
 `algp1…algp5` (страница практики), `pat1…pat8`, `patc1…patc6` (каталог), `gw1…gw6` (шлюз), `pp1…pp6` (экран), `cqrs1…cqrs6` (чтение и запись), `evs1…evs6` (события), `sag1…sag6` (сага), `lg1…lg5`, `aiq1…aiq5`, `rag1…rag5`,
 `gdpr1…gdpr5`, `ddd1…ddd5`,
-`style1…style5`, `res1…res5`, `obs1…obs5`, `archdoc1…archdoc5`, `dist1…dist5`,
+`style1…style5`, `res1…res5`, `rp1…rp6` (отказоустойчивость), `obs1…obs5`, `archdoc1…archdoc5`, `dist1…dist5`,
 `dbg1…dbg5`, `cdn1…cdn5`, `k8s1…k8s5`, `kafka1…kafka5`, `proto1…proto5`,
 `apirel1…apirel5`, `auth1…auth5`, `sec1…sec5`, `dbtx1…dbtx5`, `dbs1…dbs5`,
 `mock1…mock5`, `pg1…pg5`, `evt1…evt5` в материалах. Новые страницы продолжают
@@ -323,7 +325,7 @@ node --check assets\home.js
 - Пройти материалы недель 1–12: устные ответы, чекбоксы, закрытие пробелов.
 - Проработать алгоритмы: `Algorithms.html` (теория), затем `AlgorithmsPractice.html` (задачи с кодом, LRU, rate limiter, профилирование).
 - Проработать паттерны: `Patterns.html` (что это, виды, антипаттерны), затем `PatternsCatalog.html` (29 паттернов с кодом).
-- Проработать экран и стили: `PresentationPatterns.html` (MVC/MVP/MVVM), затем `CQRS.html` (команды, проекции, цена), затем `EventPatterns.html` и `SagaMicrokernel.html`, затем `ArchitectureStyles.html` — шпаргалка для повторения.
+- Проработать экран и стили: `PresentationPatterns.html` (MVC/MVP/MVVM), затем `CQRS.html` (команды, проекции, цена), затем `EventPatterns.html` и `SagaMicrokernel.html`, затем `ArchitectureStyles.html` — шпаргалка для повторения. Затем отказоустойчивость: `ResiliencePatterns.html` → `Resilience.html`.
 - Проработать границу: `ApiGateway.html` — маршрут запроса, три подпаттерна, BFF, ingress и mesh.
 - Проработать дополнительные темы `PostgresInternals.html` и `EventDrivenKafka.html`.
 - Провести три mock-интервью по `MockInterviews.html`, заполнить scorecard.

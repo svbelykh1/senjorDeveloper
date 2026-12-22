@@ -40,6 +40,7 @@
     sagapatterns: ['sag1', 'sag2', 'sag3', 'sag4', 'sag5', 'sag6'],
     archstyles: ['style1', 'style2', 'style3', 'style4', 'style5'],
     resilience: ['res1', 'res2', 'res3', 'res4', 'res5'],
+    respat: ['rp1', 'rp2', 'rp3', 'rp4', 'rp5', 'rp6'],
     observability: ['obs1', 'obs2', 'obs3', 'obs4', 'obs5'],
     archdocs: ['archdoc1', 'archdoc2', 'archdoc3', 'archdoc4', 'archdoc5'],
     distsys: ['dist1', 'dist2', 'dist3', 'dist4', 'dist5'],
