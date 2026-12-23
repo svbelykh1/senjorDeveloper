@@ -119,7 +119,7 @@ SenjorDeveloper/
 | `PresentationPatterns.html` | Компетенция 6, экран: MVC, MVP и MVVM «с нуля» — аналогии, маршрут запроса, код «толстый и тонкий контроллер», биндинг, сравнение, ответы для интервью |
 | `CQRS.html` | Компетенция 6, данные: CQRS «с нуля» — витрина и склад, маршрут команды, код write side / проекции / query, цена согласованности, связка с Event Sourcing |
 | `EventPatterns.html` | Компетенция 6, события: Event Sourcing как бухгалтерская книга (event store, replay, снапшоты), Pub-Sub как радиостанция, отличие от очереди и аудит-лога |
-| `SagaMicrokernel.html` | Компетенция 6, сценарии: Saga с компенсациями (хореография vs оркестрация, против 2PC), Microkernel с плагинами кодеков, уровни «между» и «внутри» |
+| `SagaMicrokernel.html` | Компетенция 6, сценарии: 2PC (две фазы, почему не в микросервисах, таблица vs Saga), Saga с компенсациями (хореография vs оркестрация), Microkernel с плагинами кодеков, уровни «между» и «внутри» |
 | `ResiliencePatterns.html` | Компетенция 6, отказоустойчивость «с нуля»: timeout, retry (идемпотентность, backoff, jitter), circuit breaker (Closed → Open → Half-open), fallback, bulkhead, rate limiting (алгоритмы, Redis, 429); общие примеры, код, связка |
 | `Resilience.html` | Компетенция 6, шпаргалка: паттерны отказоустойчивости кратко, конкурентность, Saga vs 2PC, видео-пайплайн |
 | `Observability.html` | Компетенция 6: метрики, логи, трейсы, golden signals, SLO, требования к логам и безопасность |
