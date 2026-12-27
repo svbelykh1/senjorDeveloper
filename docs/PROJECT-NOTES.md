@@ -112,7 +112,7 @@ SenjorDeveloper/
 | `PatternsCatalog.html` | Компетенция 5, каталог: 5 порождающих, 7 структурных, 10 поведенческих и 7 корпоративных паттернов; PHP-код для 12 из них, указатель «симптом → паттерн» |
 | `LegacyScenarios.html` | Компетенция 2, неделя 3: оценка legacy, characterization-тесты, швы, Strangler Fig, конкурентность и частичные сбои |
 | `AIQuality.html` | Компетенция 3: ИИ в тестах, ревью и разборе инцидентов, встраивание в CI, риски и метрики |
-| `RAGPrompting.html` | Компетенция 3: RAG-пайплайн, метрики поиска, Chain-of-Thought, структура промптов |
+| `RAGPrompting.html` | Компетенция 3: RAG «с нуля» (две половины, шесть этапов: ingestion, chunking, embeddings, vector DB, retrieval, generation; пример «одного вопроса», где что ломается), метрики поиска, Chain-of-Thought, структура промптов |
 | `PrivacyGDPR.html` | Компетенция 3: принципы GDPR, права субъекта, retention и удаление, PII в LLM, действия при утечке |
 | `DDDCleanArchitecture.html` | Компетенция 6: bounded contexts, строительные блоки DDD, Clean Architecture, порты и адаптеры, домен видео |
 | `ArchitectureStyles.html` | Компетенция 6, шпаргалка: хаб на 4 подробных разбора, сравнительная таблица 8 стилей, выбор, самопроверка |
