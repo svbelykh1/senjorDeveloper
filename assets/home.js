@@ -25,6 +25,7 @@
     gitlab: ['gl1', 'gl2', 'gl3', 'gl4', 'gl5'],
     docs: ['doc1', 'doc2', 'doc3', 'doc4', 'doc5'],
     quality: ['qa1', 'qa2', 'qa3', 'qa4', 'qa5'],
+    algintro: ['algc1', 'algc2', 'algc3', 'algc4', 'algc5', 'algc6'],
     algorithms: ['alg1', 'alg2', 'alg3', 'alg4', 'alg5', 'alg6', 'alg7', 'alg8'],
     algpractice: ['algp1', 'algp2', 'algp3', 'algp4', 'algp5'],
     patterns: ['pat1', 'pat2', 'pat3', 'pat4', 'pat5', 'pat6', 'pat7', 'pat8'],

@@ -76,6 +76,7 @@ GitOperations.html     Неделя 1: cherry-pick, stash, rebase, bisect
 GitLabWorkflow.html    Неделя 1: protected branches, approvals, CI
 TechDocumentation.html Неделя 1: README, ADR, runbook, OpenAPI
 QualityAssurance.html Неделя 2: тесты, нагрузка, SonarQube, CI/CD
+AlgorithmsIntro.html     Блок 4: алгоритмы и структуры данных с нуля, с картинками
 Algorithms.html        Блок 4: сложность, структуры, B+tree, память
 AlgorithmsPractice.html Блок 4: задачи с кодом, LRU, rate limiter, профилирование
 Patterns.html          Блок 5: паттерны, виды, антипаттерны, ООП vs ФП, DI

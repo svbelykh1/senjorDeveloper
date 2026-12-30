@@ -1368,3 +1368,46 @@ details.bank[open] > summary{
   .weeks tr.done td:nth-child(2){text-decoration:none}
   .home,.search-row{display:none}
 }
+
+/* ============================================================
+   Иллюстрации к разборам (inline SVG) — AlgorithmsIntro и др.
+   ============================================================ */
+.fig{
+  margin:22px 0 26px;
+  padding:16px 18px 12px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--surface);
+}
+.fig svg{
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:760px;
+  margin:0 auto;
+}
+.fig figcaption{
+  margin-top:8px;
+  font-size:13px;
+  color:var(--muted);
+  text-align:center;
+}
+.fig .box{fill:var(--surface-2);stroke:var(--line);stroke-width:1.5}
+.fig .box-key{fill:var(--accent-soft);stroke:var(--muted);stroke-width:1.8}
+.fig .box-dim{fill:var(--surface-2);stroke:var(--line);stroke-width:1.5;opacity:.35}
+.fig .t{fill:var(--ink);font-size:15px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.fig .ts{fill:var(--muted);font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.fig .tl{fill:var(--ink-2);font-size:13px}
+.fig .tk{fill:var(--ink);font-size:14px;font-weight:600}
+.fig .ln{stroke:var(--line);stroke-width:1.5;fill:none}
+.fig .arr{fill:var(--muted)}
+.fig .ax{stroke:var(--line);stroke-width:1.5}
+.fig .c1{stroke:var(--ok);stroke-width:2.2;fill:none}
+.fig .c2{stroke:var(--accent);stroke-width:2.2;fill:none}
+.fig .c3{stroke:var(--ink);stroke-width:2.2;fill:none}
+.fig .c4{stroke:var(--warn);stroke-width:2.2;fill:none}
+.fig .c5{stroke:var(--muted);stroke-width:2.2;stroke-dasharray:6 4;fill:none}
+
+@media print{
+  .fig{break-inside:avoid}
+}

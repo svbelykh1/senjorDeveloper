@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Алгоритмы и структуры данных с нуля — простыми словами</title>
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Компетенция 4 · Алгоритмы · неделя 3</p>
+    <h1>Алгоритмы и структуры данных с нуля</h1>
+    <p class="lead">
+      Алгоритм — это рецепт, структура данных — посуда. Разбираем на пальцах:
+      что такое O-большое, какие бывают структуры, как работает поиск и сортировка —
+      с картинками и примерами из бэкенда. Подробная теория — в
+      <a href="Algorithms.html">Algorithms.html</a>.
+    </p>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="home" href="index.html" aria-label="На главную" title="Главная">⌂</a>
+    <a class="back" href="planSenjor.html">← К плану</a>
+    <ul>
+      <li><a href="#why">Зачем</a></li>
+      <li><a href="#what">Основы</a></li>
+      <li><a href="#bigo">Скорость</a></li>
+      <li><a href="#structures">Структуры</a></li>
+      <li><a href="#search">Поиск</a></li>
+      <li><a href="#sort">Сортировка</a></li>
+      <li><a href="#how">Задача</a></li>
+      <li><a href="#check">Проверка</a></li>
+      <li><a href="Glossary.html">Словарь</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему">
+      <span class="ico" id="themeIcon">☾</span><span id="themeLabel">Тёмная</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<section id="why">
+  <div class="wrap">
+    <h2><span class="badge">1</span> Зачем это понимать</h2>
+
+    <p>На тестовых данных всё работает. Проблема начинается, когда записей
+    не десять, а десять тысяч. Два решения одной задачи могут отличаться
+    не «на чуть-чуть», а в тысячу раз.</p>
+
+    <p><strong>Пример.</strong> Есть ли в списке из 10 000 id повтор? Если сравнивать
+    каждый элемент с каждым — это 10 000 × 10 000 = <strong>100 миллионов</strong>
+    сравнений. Если запоминать увиденные в хеш-таблице — <strong>один проход</strong>
+    и 10 000 шагов. Код в обоих случаях занимает пять строк, а разница — в минуты
+    против миллисекунд.</p>
+
+    <p>Второй пример — база данных. Без индекса она честно читает всю таблицу,
+    чтобы найти одну строку. С индексом — заглядывает в дерево и находит за
+    несколько шагов. Это тоже алгоритмы — просто спрятанные внутри Postgres.</p>
+
+    <div class="idea">
+      <span class="lbl">Аналогия</span>
+      Алгоритм — это рецепт, а структура данных — посуда. Суп можно варить
+      в кастрюле, а можно в чайной чашке: рецепт один, а накормить роту
+      не выйдет. И наоборот: кастрюля не спасёт, если рецепт — «сначала варим
+      три часа, потом добавляем всё остальное».
+    </div>
+
+    <p>На Senior-интервью алгоритмы — это <strong>не олимпиадные задачи</strong>.
+    Проверяют другое: умеешь ли ты выбрать инструмент под задачу и понимаешь ли цену
+    решения. «Здесь хеш-таблица, потому что нужен поиск по ключу за O(1)» —
+    это и есть нужный уровень.</p>
+
+    <div class="callout">
+      <strong>Главная мысль.</strong> Сначала задача и размер данных — потом выбор
+      структуры. «Лучшей» структуры нет: есть подходящая под частые операции.
+    </div>
+  </div>
+</section>
+
+<section id="what">
+  <div class="wrap">
+    <h2><span class="badge">2</span> Алгоритм и структура данных</h2>
+
+    <p><strong>Алгоритм</strong> — конечная последовательность шагов для решения
+    задачи. Найти максимум в списке: пройти все элементы, запомнить наибольший.
+    Отсортировать: расположить по порядку. Найти дорогу: перебрать маршруты
+    от дешёвого к дорогому.</p>
+
+    <p><strong>Структура данных</strong> — способ организовать данные так, чтобы
+    нужные операции были быстрыми. Список, таблица «ключ → значение», дерево,
+    очередь, стек — всё это способы разложить одни и те же данные по-разному.</p>
+
+    <p>Работают они только вместе: <strong>алгоритм — это «что делать»,
+    структура — «с чем»</strong>. Один и тот же поиск книги в комнате может занять
+    секунду или час — смотря как разложены книги.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Как разложены книги</th><th>Как ищем</th><th>Сколько шагов</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Кучей на полу</td><td>Перебираем все подряд</td><td>O(n) — как повезёт</td></tr>
+          <tr><td>На полке по алфавиту</td><td>Открываем середину и делим пополам</td><td>O(log n) — ~10 на тысяче книг</td></tr>
+          <tr><td>Записано в каталоге: «книга → полка 7»</td><td>Смотрим номер полки и идём туда</td><td>O(1) — один шаг</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Вопрос, который решает всё:</strong> какие операции будут частыми?
+      Если часто ищем по ключу — хеш-таблица. Если важен порядок — дерево или
+      отсортированный массив. Если «первым пришёл — первым ушёл» — очередь.
+    </div>
+  </div>
+</section>
+
+<section id="bigo">
+  <div class="wrap">
+    <h2><span class="badge">3</span> Скорость на пальцах: O-большое</h2>
+
+    <p>Такую запись называют <strong>Big-O</strong> (Big-O notation — «запись порядка
+    роста»). <strong>O(n)</strong> читается «о от эн» и отвечает не на вопрос
+    «сколько это секунд», а на вопрос <strong>«как растёт число шагов, когда данных
+    становится больше?»</strong>. Если записей стало в два раза больше и шагов тоже
+    в два раза больше — это O(n). Если при удвоении данных добавляется один шаг —
+    O(log n). Если число шагов вообще не зависит от размера — O(1).</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Запись</th><th>Что значит</th><th>Пример</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>O(1)</strong></td><td>Одно действие, от размера не зависит</td><td>Взять элемент по индексу, найти по ключу в хеш-таблице</td></tr>
+          <tr><td><strong>O(log n)</strong></td><td>Каждый шаг отбрасывает половину</td><td>Бинарный поиск, поиск по индексу B-tree</td></tr>
+          <tr><td><strong>O(n)</strong></td><td>Один проход по всем элементам</td><td>Найти максимум, отфильтровать список</td></tr>
+          <tr><td><strong>O(n log n)</strong></td><td>Хорошая сортировка</td><td><code>sort()</code> по массиву</td></tr>
+          <tr><td><strong>O(n²)</strong></td><td>Вложенный проход: каждый с каждым</td><td>Сравнить все пары</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+<pre class="cmd">// O(n): один проход — 1 000 записей → 1 000 шагов
+foreach ($orders as $order) {
+    $total += $order-&gt;amount;
+}
+
+// O(n²): каждый с каждым — 1 000 записей → 1 000 000 шагов
+foreach ($orders as $a) {
+    foreach ($orders as $b) {
+        // сравнить $a и $b
+    }
+}</pre>
+
+    <figure class="fig">
+      <svg viewBox="0 0 760 250" role="img" aria-label="График роста сложностей: O(1), O(log n), O(n), O(n log n), O(n в квадрате)">
+        <line class="ax" x1="60" y1="210" x2="620" y2="210"/>
+        <line class="ax" x1="60" y1="210" x2="60" y2="26"/>
+        <text class="ts" x="66" y="22">число операций</text>
+        <text class="ts" x="560" y="232">размер данных n</text>
+
+        <line class="c1" x1="60" y1="196" x2="620" y2="196"/>
+        <polyline class="c2" points="60,202 200,193 360,186 500,181 620,178"/>
+        <line class="c3" x1="60" y1="202" x2="620" y2="130"/>
+        <polyline class="c4" points="60,202 200,172 360,142 500,108 620,82"/>
+        <polyline class="c5" points="60,202 130,196 200,181 270,154 330,118 380,80 420,42 452,20"/>
+
+        <text class="ts" x="630" y="200">O(1)</text>
+        <text class="ts" x="630" y="182">O(log n)</text>
+        <text class="ts" x="630" y="134">O(n)</text>
+        <text class="ts" x="630" y="86">O(n log n)</text>
+        <text class="ts" x="462" y="24">O(n²)</text>
+      </svg>
+      <figcaption>Чем круче кривая, тем быстрее растёт число операций при росте данных.
+      O(log n) и O(1) почти не замечают роста n.</figcaption>
+    </figure>
+
+    <h3>Что это значит на числах</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Сложность</th><th>n = 1 000</th><th>n = 1 000 000</th><th>Ощущение</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>O(1)</strong></td><td>1</td><td>1</td><td>мгновенно</td></tr>
+          <tr><td><strong>O(log n)</strong></td><td>≈ 10</td><td>≈ 20</td><td>мгновенно</td></tr>
+          <tr><td><strong>O(n)</strong></td><td>1 000</td><td>1 000 000</td><td>быстро</td></tr>
+          <tr><td><strong>O(n log n)</strong></td><td>≈ 10 000</td><td>≈ 20 000 000</td><td>терпимо</td></tr>
+          <tr><td><strong>O(n²)</strong></td><td>1 000 000</td><td>10¹²</td><td>никогда не дождёмся</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Отсюда практический вывод: миллион записей бинарным поиском — это двадцать шагов,
+    а полным перебором — миллион. Разница не «чуть быстрее», а «отвечает за миллисекунды
+    или не отвечает вовсе».</p>
+
+    <ul>
+      <li><strong>Константы не важны.</strong> 200 шагов и 100 шагов — оба O(n). Важна
+      форма роста, а не точное число.</li>
+      <li><strong>Средний и худший случай.</strong> Хеш-таблица в среднем O(1), но при
+      плохой хеш-функции и куче коллизий — O(n). Поэтому говорят «в среднем O(1)».</li>
+      <li><strong>Память тоже считают.</strong> Решение может быть быстрым, но требовать
+      O(n) дополнительной памяти — новый массив на миллион элементов.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>O(n) — не значит «плохо».</strong> Миллион простых шагов на PHP быстрее,
+      чем один поход в базу под блокировкой. O-большое — язык, на котором говорят
+      о цене решения, а не приговор.
+    </div>
+  </div>
+</section>
+
+<section id="structures">
+  <div class="wrap">
+    <h2><span class="badge">4</span> Структуры данных: что встречается в бэкенде</h2>
+
+    <p>Ниже — не «все структуры из учебника», а те, что реально встречаются
+    в бэкенде каждый день. У каждой — аналогия, цена операций и место, где она живёт.</p>
+
+    <h3>Массив (array)</h3>
+
+    <p><strong>Что это.</strong> Полка с пронумерованными ячейками: за каждой дверцей
+    ровно один элемент. Номер ячейки — <strong>индекс</strong>, считается с нуля.</p>
+
+    <p><strong>Цена операций.</strong> Взять по индексу — <code>O(1)</code>: номер
+    ячейки сразу говорит, куда идти. Найти значение — <code>O(n)</code>: перебираем
+    все. Вставить или удалить в середину — <code>O(n)</code>: нужно сдвинуть хвост.
+    В конец — быстро (амортизировано <code>O(1)</code>).</p>
+
+    <p><strong>Где встречается.</strong> Списки в JSON-ответах API, аргументы функций,
+    строки. В PHP <code>array</code> — хитрый гибрид: он сразу и упорядоченный список,
+    и ассоциативный словарь; но классическая «полка по номеру» — это про него.</p>
+
+    <h3>Связный список (linked list)</h3>
+
+    <p><strong>Что это.</strong> Цепочка вагонов: у каждого узла — значение и стрелка
+    на следующий. Вагоны не обязаны стоять рядом в памяти.</p>
+
+    <p><strong>Цена операций.</strong> Дойти до i-го элемента — <code>O(n)</code>:
+    нужно пройти по стрелкам. Зато вставить или удалить узел, когда ты уже стоишь
+    рядом, — <code>O(1)</code>: поменять одну стрелку.</p>
+
+    <p><strong>Где встречается.</strong> Напрямую в PHP — редко; идея «узлов со
+    ссылками» живёт внутри LRU-кэша, очередей и других структур.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 760 215" role="img" aria-label="Массив: ячейки подряд с индексами. Связный список: узлы со стрелками на следующий">
+        <text class="tk" x="16" y="50">Массив</text>
+        <text class="ts" x="148" y="16" text-anchor="middle">0</text>
+        <text class="ts" x="208" y="16" text-anchor="middle">1</text>
+        <text class="ts" x="268" y="16" text-anchor="middle">2</text>
+        <text class="ts" x="328" y="16" text-anchor="middle">3</text>
+        <text class="ts" x="388" y="16" text-anchor="middle">4</text>
+
+        <rect class="box" x="120" y="24" width="56" height="44" rx="6"/>
+        <rect class="box" x="180" y="24" width="56" height="44" rx="6"/>
+        <rect class="box" x="240" y="24" width="56" height="44" rx="6"/>
+        <rect class="box" x="300" y="24" width="56" height="44" rx="6"/>
+        <rect class="box" x="360" y="24" width="56" height="44" rx="6"/>
+        <text class="t" x="148" y="52" text-anchor="middle">A</text>
+        <text class="t" x="208" y="52" text-anchor="middle">B</text>
+        <text class="t" x="268" y="52" text-anchor="middle">C</text>
+        <text class="t" x="328" y="52" text-anchor="middle">D</text>
+        <text class="t" x="388" y="52" text-anchor="middle">E</text>
+
+        <text class="tl" x="450" y="36">ячейки лежат рядом:</text>
+        <text class="tl" x="450" y="56">доступ по индексу — 1 шаг;</text>
+        <text class="tl" x="450" y="76">вставка в середину — сдвиг хвоста</text>
+
+        <text class="tk" x="16" y="146">Связный</text>
+        <text class="tk" x="16" y="166">список</text>
+
+        <rect class="box" x="120" y="120" width="62" height="44" rx="6"/>
+        <rect class="box" x="232" y="120" width="62" height="44" rx="6"/>
+        <rect class="box" x="344" y="120" width="62" height="44" rx="6"/>
+        <rect class="box" x="456" y="120" width="62" height="44" rx="6"/>
+        <rect class="box" x="568" y="120" width="62" height="44" rx="6"/>
+        <text class="t" x="151" y="148" text-anchor="middle">A</text>
+        <text class="t" x="263" y="148" text-anchor="middle">B</text>
+        <text class="t" x="375" y="148" text-anchor="middle">C</text>
+        <text class="t" x="487" y="148" text-anchor="middle">D</text>
+        <text class="t" x="599" y="148" text-anchor="middle">E</text>
+
+        <line class="ln" x1="186" y1="142" x2="224" y2="142"/>
+        <polygon class="arr" points="224,136 234,142 224,148"/>
+        <line class="ln" x1="298" y1="142" x2="336" y2="142"/>
+        <polygon class="arr" points="336,136 346,142 336,148"/>
+        <line class="ln" x1="410" y1="142" x2="448" y2="142"/>
+        <polygon class="arr" points="448,136 458,142 448,148"/>
+        <line class="ln" x1="522" y1="142" x2="560" y2="142"/>
+        <polygon class="arr" points="560,136 570,142 560,148"/>
+
+        <text class="tl" x="120" y="198">дойти до i-го — i шагов; зато вставить — поменять одну стрелку</text>
+      </svg>
+      <figcaption>Массив: все ячейки подряд, номер = адрес. Связный список: каждый узел помнит только следующего.</figcaption>
+    </figure>
+
+    <h3>Стек и очередь</h3>
+
+    <p><strong>Стек (stack)</strong> — стопка тарелок: положить и забрать можно только
+    <strong>сверху</strong>. Это <strong>LIFO</strong> (Last In, First Out — «последним
+    положил, первым забрал»). Добавить и забрать — <code>O(1)</code>.
+    Где встречается: стек вызовов функций, кнопка «назад», проверка парных скобок,
+    откат изменений.</p>
+
+    <p><strong>Очередь (queue)</strong> — очередь в поликлинике: новый встаёт
+    <strong>в конец</strong>, уходит <strong>первый</strong>. Это <strong>FIFO</strong>
+    (First In, First Out — «первым пришёл, первым вышел»). Добавить и забрать —
+    <code>O(1)</code>. Где встречается: задачи для воркеров, Kafka, обработка писем,
+    обход графа в ширину.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 760 215" role="img" aria-label="Стек: тарелки, кладём и берём сверху. Очередь: встаём в конец, уходит первый">
+        <text class="tk" x="40" y="28">Стек (LIFO)</text>
+        <line class="ln" x1="135" y1="38" x2="135" y2="64"/>
+        <polygon class="arr" points="129,62 135,74 141,62"/>
+
+        <rect class="box" x="80" y="154" width="110" height="34" rx="6"/>
+        <rect class="box" x="80" y="116" width="110" height="34" rx="6"/>
+        <rect class="box-key" x="80" y="78" width="110" height="34" rx="6"/>
+        <text class="t" x="135" y="176" text-anchor="middle">A</text>
+        <text class="t" x="135" y="138" text-anchor="middle">B</text>
+        <text class="t" x="135" y="100" text-anchor="middle">C</text>
+        <text class="ts" x="40" y="198">последним положил — первым забрал</text>
+
+        <text class="tk" x="430" y="28">Очередь (FIFO)</text>
+        <text class="ts" x="640" y="46" text-anchor="end">новый — в конец</text>
+        <line class="ln" x1="648" y1="54" x2="648" y2="74"/>
+        <polygon class="arr" points="642,72 648,82 654,72"/>
+
+        <rect class="box" x="440" y="86" width="56" height="44" rx="6"/>
+        <rect class="box" x="500" y="86" width="56" height="44" rx="6"/>
+        <rect class="box" x="560" y="86" width="56" height="44" rx="6"/>
+        <rect class="box-key" x="620" y="86" width="56" height="44" rx="6"/>
+        <text class="t" x="468" y="114" text-anchor="middle">A</text>
+        <text class="t" x="528" y="114" text-anchor="middle">B</text>
+        <text class="t" x="588" y="114" text-anchor="middle">C</text>
+        <text class="t" x="648" y="114" text-anchor="middle">D</text>
+
+        <line class="ln" x1="432" y1="108" x2="406" y2="108"/>
+        <polygon class="arr" points="406,102 394,108 406,114"/>
+        <text class="ts" x="404" y="134" text-anchor="middle">забрали</text>
+        <text class="ts" x="430" y="198">первым пришёл — первым вышел</text>
+      </svg>
+      <figcaption>Стек живёт по принципу «последний пришёл — первый вышел», очередь — «первый пришёл — первый вышел».</figcaption>
+    </figure>
+
+    <h3>Хеш-таблица (hash table)</h3>
+
+    <p><strong>Что это.</strong> Шкаф с ящиками: у каждого ящика есть ярлык (ключ),
+    внутри — значение. Чтобы найти нужный ящик, не перебирают все подряд —
+    <strong>вычисляют его номер</strong>: ключ пропускают через хеш-функцию и получают
+    номер корзины.</p>
+
+    <p><strong>Цена операций.</strong> Поиск, вставка и удаление — <code>O(1)</code>
+    в среднем. Но: порядок ключей не гарантируется, а при плохой хеш-функции
+    и коллизиях (два ключа попали в одну корзину) всё может испортиться до
+    <code>O(n)</code>.</p>
+
+    <p><strong>Где встречается.</strong> В PHP — любой ассоциативный массив
+    <code>['user_42' =&gt; 'Иван']</code>, в Redis — хеши, в коде — кэши, словари,
+    подсчёт частот, «встречалось ли уже», группировка.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Хеш-таблица: ключ проходит через hash и попадает в нужную корзину">
+        <text class="ts" x="22" y="92">ключ</text>
+        <rect class="box" x="20" y="102" width="130" height="40" rx="8"/>
+        <text class="t" x="85" y="128" text-anchor="middle">user_42</text>
+
+        <line class="ln" x1="154" y1="122" x2="198" y2="122"/>
+        <polygon class="arr" points="196,116 208,122 196,128"/>
+
+        <text class="ts" x="218" y="88">функция</text>
+        <rect class="box-key" x="216" y="96" width="110" height="52" rx="8"/>
+        <text class="t" x="271" y="120" text-anchor="middle">hash()</text>
+        <text class="ts" x="271" y="138" text-anchor="middle">→ номер</text>
+
+        <text class="ts" x="420" y="16">корзины</text>
+        <rect class="box" x="420" y="24" width="230" height="22" rx="5"/>
+        <rect class="box" x="420" y="51" width="230" height="22" rx="5"/>
+        <rect class="box" x="420" y="78" width="230" height="22" rx="5"/>
+        <rect class="box" x="420" y="105" width="230" height="22" rx="5"/>
+        <rect class="box" x="420" y="132" width="230" height="22" rx="5"/>
+        <rect class="box" x="420" y="159" width="230" height="22" rx="5"/>
+        <rect class="box" x="420" y="186" width="230" height="22" rx="5"/>
+        <rect class="box-key" x="420" y="213" width="230" height="22" rx="5"/>
+
+        <text class="ts" x="432" y="40">0</text>
+        <text class="ts" x="432" y="67">1</text>
+        <text class="ts" x="432" y="94">2</text>
+        <text class="ts" x="432" y="121">3</text>
+        <text class="ts" x="432" y="148">4</text>
+        <text class="ts" x="432" y="175">5</text>
+        <text class="ts" x="432" y="202">6</text>
+        <text class="ts" x="432" y="229">7</text>
+        <text class="tl" x="462" y="229">user_42 → Иван</text>
+
+        <polyline class="ln" points="326,122 392,122 392,224 410,224"/>
+        <polygon class="arr" points="408,218 420,224 408,230"/>
+
+        <text class="ts" x="20" y="210">hash(ключ) сразу говорит номер корзины</text>
+      </svg>
+      <figcaption>Ключ проходит через hash() и превращается в номер корзины: перебирать все ящики не нужно. В среднем O(1).</figcaption>
+    </figure>
+
+    <h3>Двоичное дерево поиска (BST)</h3>
+
+    <p><strong>Определение.</strong> Двоичное дерево поиска (binary search tree, BST) —
+    это структура данных из узлов со связями «родитель — дети». У каждого узла
+    <strong>один ключ</strong> и <strong>не больше двух детей</strong> (левый и правый),
+    и выполняется правило:</p>
+
+    <ul>
+      <li>всё в <strong>левом</strong> поддереве <strong>меньше</strong> ключа узла;</li>
+      <li>всё в <strong>правом</strong> поддереве <strong>больше</strong> ключа узла.</li>
+    </ul>
+
+    <p>Поэтому поиск похож на игру «больше — меньше»: сравниваем искомое число с ключом
+    в текущем узле — меньше, значит идём к левому ребёнку; больше — к правому; равно —
+    нашли. Каждый шаг отбрасывает половину дерева.</p>
+
+    <p><strong>Пример с картинки.</strong> Ищем <code>6</code>: в корне <code>8</code> —
+    6 меньше, идём налево; в узле <code>4</code> — 6 больше, идём направо; в узле
+    <code>6</code> — совпало. Всего три шага (этот путь подсвечен на картинке).</p>
+
+    <p><strong>Цена операций.</strong> У сбалансированного дерева поиск, вставка
+    и удаление — <code>O(log n)</code>: каждый шаг отбрасывает половину. Если дерево
+    не балансировать, оно может выродиться в список и стать <code>O(n)</code>.</p>
+
+    <p><strong>Где встречается.</strong> В памяти процесса: учебные задачи, упорядоченные
+    структуры. Это <em>не</em> то, на чём держатся индексы баз данных — там B-tree
+    (о нём ниже).</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Двоичное дерево поиска: слева меньше, справа больше">
+        <line class="ln" x1="320" y1="40" x2="220" y2="105"/>
+        <line class="ln" x1="320" y1="40" x2="420" y2="105"/>
+        <line class="ln" x1="220" y1="105" x2="160" y2="175"/>
+        <line class="ln" x1="220" y1="105" x2="280" y2="175"/>
+        <line class="ln" x1="420" y1="105" x2="370" y2="175"/>
+        <line class="ln" x1="420" y1="105" x2="470" y2="175"/>
+
+        <circle class="box-key" cx="320" cy="40" r="18"/>
+        <circle class="box-key" cx="220" cy="105" r="18"/>
+        <circle class="box" cx="420" cy="105" r="18"/>
+        <circle class="box" cx="160" cy="175" r="18"/>
+        <circle class="box-key" cx="280" cy="175" r="18"/>
+        <circle class="box" cx="370" cy="175" r="18"/>
+        <circle class="box" cx="470" cy="175" r="18"/>
+
+        <text class="t" x="320" y="45" text-anchor="middle">8</text>
+        <text class="t" x="220" y="110" text-anchor="middle">4</text>
+        <text class="t" x="420" y="110" text-anchor="middle">12</text>
+        <text class="t" x="160" y="180" text-anchor="middle">2</text>
+        <text class="t" x="280" y="180" text-anchor="middle">6</text>
+        <text class="t" x="370" y="180" text-anchor="middle">10</text>
+        <text class="t" x="470" y="180" text-anchor="middle">14</text>
+
+        <text class="tk" x="540" y="64">Ищем 6:</text>
+        <text class="tl" x="540" y="86">6 &lt; 8 → налево</text>
+        <text class="tl" x="540" y="104">6 &gt; 4 → направо</text>
+        <text class="tl" x="540" y="122">6 = 6 → нашли</text>
+        <text class="tl" x="540" y="160">15 элементов → 4 шага</text>
+      </svg>
+      <figcaption>Двоичное дерево поиска (BST): у каждого узла один ключ и не больше двух детей; слева — меньше, справа — больше. Ищем 6: 8 → 4 → 6 — три шага. Поэтому поиск O(log n).</figcaption>
+    </figure>
+
+    <h3>B-tree — многоходовое дерево для индексов БД (не бинарное)</h3>
+
+    <p><strong>Что это.</strong> Другая структура того же семейства «деревья поиска».
+    В одном узле B-tree <strong>много ключей и много детей</strong> — десятки или сотни,
+    а не один ключ и двое детей. Буква «B» не означает «binary». Идея «меньше — левее,
+    больше — правее» та же, просто развилок не два, а сотни: между соседними ключами
+    узла лежит свой диапазон значений.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 760 240" role="img" aria-label="B-tree: в корне три ключа и четыре ребёнка, листья с диапазонами значений">
+        <text class="tl" x="20" y="46">узел: 3 ключа</text>
+        <text class="tl" x="20" y="64">и 4 ребёнка —</text>
+        <text class="tl" x="20" y="82">не двое детей</text>
+
+        <text class="tl" x="530" y="46">один узел ≈</text>
+        <text class="tl" x="530" y="64">одна страница</text>
+        <text class="tl" x="530" y="82">диска (8 КБ)</text>
+
+        <line class="ln" x1="250" y1="80" x2="152" y2="150"/>
+        <line class="ln" x1="337" y1="80" x2="304" y2="150"/>
+        <line class="ln" x1="424" y1="80" x2="456" y2="150"/>
+        <line class="ln" x1="510" y1="80" x2="608" y2="150"/>
+
+        <rect class="box-key" x="250" y="30" width="260" height="50" rx="8"/>
+        <line class="ln" x1="337" y1="30" x2="337" y2="80"/>
+        <line class="ln" x1="424" y1="30" x2="424" y2="80"/>
+        <text class="t" x="293" y="61" text-anchor="middle">10</text>
+        <text class="t" x="380" y="61" text-anchor="middle">20</text>
+        <text class="t" x="467" y="61" text-anchor="middle">30</text>
+
+        <rect class="box" x="87" y="150" width="130" height="50" rx="8"/>
+        <rect class="box" x="239" y="150" width="130" height="50" rx="8"/>
+        <rect class="box" x="391" y="150" width="130" height="50" rx="8"/>
+        <rect class="box" x="543" y="150" width="130" height="50" rx="8"/>
+
+        <text class="t" x="152" y="180" text-anchor="middle">3, 7</text>
+        <text class="t" x="304" y="180" text-anchor="middle">12, 15</text>
+        <text class="t" x="456" y="180" text-anchor="middle">22, 26</text>
+        <text class="t" x="608" y="180" text-anchor="middle">35, 40</text>
+
+        <text class="ts" x="152" y="222" text-anchor="middle">меньше 10</text>
+        <text class="ts" x="304" y="222" text-anchor="middle">10–20</text>
+        <text class="ts" x="456" y="222" text-anchor="middle">20–30</text>
+        <text class="ts" x="608" y="222" text-anchor="middle">больше 30</text>
+      </svg>
+      <figcaption>B-tree: в одном узле несколько ключей (10, 20, 30) и четыре ребёнка — по одному на каждый диапазон. Все листья на одном уровне, поэтому дерево сбалансировано.</figcaption>
+    </figure>
+
+    <p><strong>Почему так.</strong> Диск читается блоками (страницами по 8 КБ), и выгодно
+    за одно обращение прочитать сразу много ключей. Поэтому дерево получается «толстым
+    и низким»: миллион строк укладывается в 3–4 уровня — 3–4 чтения страниц вместо
+    ~20 спусков по двоичному дереву. <strong>Индексы в базах данных — это B-tree</strong>,
+    а точнее B+tree: в промежуточных узлах только ключи-разделители, все данные —
+    в листьях, и листья связаны между собой для диапазонных запросов.</p>
+
+    <p><strong>Где встречается.</strong> Индексы PostgreSQL и MySQL, файловые системы,
+    «найти все записи в диапазоне дат».</p>
+
+    <h3>Куча (heap)</h3>
+
+    <p><strong>Что это.</strong> Очередь с приоритетом: в дереве-куче родитель всегда
+    больше (или всегда меньше) своих детей, поэтому <strong>самый главный элемент всегда
+    наверху</strong>.</p>
+
+    <p><strong>Почему такие цены.</strong> Куча — полное двоичное дерево, его высота
+    <code>log₂ n</code> (у миллиона элементов — около 20 уровней). Отсюда всё:</p>
+
+    <ul>
+      <li><strong>Посмотреть максимум — <code>O(1)</code>:</strong> он всегда в корне
+      (в массиве — <code>$a[0]</code>), искать не нужно.</li>
+      <li><strong>Добавить — <code>O(log n)</code>:</strong> ставим элемент в конец
+      массива (форма дерева сохранена) и «всплываем» — меняемся с родителем, пока
+      новый элемент больше. Путь от листа до корня не длиннее высоты, то есть
+      <code>log₂ n</code>.</li>
+      <li><strong>Забрать верхний — <code>O(log n)</code>:</strong> на место корня
+      ставим последний элемент и «просеиваем вниз» — меняемся с большим из детей,
+      пока он не встанет на место. Путь до листа тоже не длиннее высоты.</li>
+      <li><strong>Найти произвольный — <code>O(n)</code>:</strong> порядка «слева
+      меньше, справа больше», как в дереве поиска, в куче нет — только «родитель
+      больше детей». В какую ветку идти за числом, неизвестно, поэтому в худшем
+      случае перебираем всё.</li>
+    </ul>
+
+    <p><strong>Где встречается.</strong> Планировщики задач, «топ-10 из миллиона»,
+    алгоритм Дейкстры, всё, где важно «сначала самое срочное».</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Куча: в корне максимум, в памяти массив, где дети узла i — это 2i+1 и 2i+2">
+        <line class="ln" x1="160" y1="45" x2="85" y2="120"/>
+        <line class="ln" x1="160" y1="45" x2="235" y2="120"/>
+        <line class="ln" x1="85" y1="120" x2="45" y2="195"/>
+        <line class="ln" x1="85" y1="120" x2="125" y2="195"/>
+        <line class="ln" x1="235" y1="120" x2="195" y2="195"/>
+        <line class="ln" x1="235" y1="120" x2="275" y2="195"/>
+
+        <circle class="box-key" cx="160" cy="45" r="20"/>
+        <circle class="box" cx="85" cy="120" r="20"/>
+        <circle class="box" cx="235" cy="120" r="20"/>
+        <circle class="box" cx="45" cy="195" r="20"/>
+        <circle class="box" cx="125" cy="195" r="20"/>
+        <circle class="box" cx="195" cy="195" r="20"/>
+        <circle class="box" cx="275" cy="195" r="20"/>
+
+        <text class="t" x="160" y="50" text-anchor="middle">9</text>
+        <text class="t" x="85" y="125" text-anchor="middle">7</text>
+        <text class="t" x="235" y="125" text-anchor="middle">8</text>
+        <text class="t" x="45" y="200" text-anchor="middle">4</text>
+        <text class="t" x="125" y="200" text-anchor="middle">5</text>
+        <text class="t" x="195" y="200" text-anchor="middle">2</text>
+        <text class="t" x="275" y="200" text-anchor="middle">1</text>
+        <text class="ts" x="160" y="240" text-anchor="middle">корень — максимум</text>
+
+        <text class="tk" x="380" y="34">Та же куча — в массиве:</text>
+        <text class="ts" x="403" y="66" text-anchor="middle">0</text>
+        <text class="ts" x="453" y="66" text-anchor="middle">1</text>
+        <text class="ts" x="503" y="66" text-anchor="middle">2</text>
+        <text class="ts" x="553" y="66" text-anchor="middle">3</text>
+        <text class="ts" x="603" y="66" text-anchor="middle">4</text>
+        <text class="ts" x="653" y="66" text-anchor="middle">5</text>
+        <text class="ts" x="703" y="66" text-anchor="middle">6</text>
+
+        <rect class="box-key" x="380" y="74" width="46" height="44" rx="6"/>
+        <rect class="box" x="430" y="74" width="46" height="44" rx="6"/>
+        <rect class="box" x="480" y="74" width="46" height="44" rx="6"/>
+        <rect class="box" x="530" y="74" width="46" height="44" rx="6"/>
+        <rect class="box" x="580" y="74" width="46" height="44" rx="6"/>
+        <rect class="box" x="630" y="74" width="46" height="44" rx="6"/>
+        <rect class="box" x="680" y="74" width="46" height="44" rx="6"/>
+
+        <text class="t" x="403" y="102" text-anchor="middle">9</text>
+        <text class="t" x="453" y="102" text-anchor="middle">7</text>
+        <text class="t" x="503" y="102" text-anchor="middle">8</text>
+        <text class="t" x="553" y="102" text-anchor="middle">4</text>
+        <text class="t" x="603" y="102" text-anchor="middle">5</text>
+        <text class="t" x="653" y="102" text-anchor="middle">2</text>
+        <text class="t" x="703" y="102" text-anchor="middle">1</text>
+
+        <text class="tl" x="380" y="156">дети узла с индексом i — это</text>
+        <text class="tl" x="380" y="176">2i + 1 и 2i + 2</text>
+        <text class="tl" x="380" y="212">самый большой элемент —</text>
+        <text class="tl" x="380" y="230">всегда наверху, его видно за O(1)</text>
+      </svg>
+      <figcaption>Куча (max-heap): в корне всегда максимум. В памяти — обычный массив: дети узла i лежат по индексам 2i+1 и 2i+2.</figcaption>
+    </figure>
+
+    <h3>Граф (graph)</h3>
+
+    <p><strong>Что это.</strong> Карта: <strong>вершины</strong> — города, люди или
+    сервисы, <strong>рёбра</strong> — дороги, дружба или вызовы между ними.</p>
+
+    <p><strong>Как обходят.</strong> <strong>BFS</strong> (обход в ширину) идёт
+    по слоям от стартовой вершины — находит путь с наименьшим числом шагов.
+    <strong>DFS</strong> (обход в глубину) уходит по одной ветке до конца и
+    возвращается назад. Оба — <code>O(V + E)</code>: обойти все вершины и рёбра.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 760 285" role="img" aria-label="Граф и обход в ширину: A — старт, B и C — слой 1, D, E, F — слой 2, G — слой 3">
+        <text class="ts" x="120" y="22" text-anchor="middle">шаг 0</text>
+        <text class="ts" x="270" y="22" text-anchor="middle">шаг 1</text>
+        <text class="ts" x="430" y="22" text-anchor="middle">шаг 2</text>
+        <text class="ts" x="590" y="22" text-anchor="middle">шаг 3</text>
+
+        <line class="ln" x1="120" y1="130" x2="270" y2="70"/>
+        <line class="ln" x1="120" y1="130" x2="270" y2="190"/>
+        <line class="ln" x1="270" y1="70" x2="430" y2="45"/>
+        <line class="ln" x1="270" y1="70" x2="430" y2="130"/>
+        <line class="ln" x1="270" y1="190" x2="430" y2="130"/>
+        <line class="ln" x1="270" y1="190" x2="430" y2="215"/>
+        <line class="ln" x1="430" y1="130" x2="590" y2="130"/>
+
+        <circle class="box-key" cx="120" cy="130" r="20"/>
+        <circle class="box" cx="270" cy="70" r="20"/>
+        <circle class="box" cx="270" cy="190" r="20"/>
+        <circle class="box" cx="430" cy="45" r="20"/>
+        <circle class="box" cx="430" cy="130" r="20"/>
+        <circle class="box" cx="430" cy="215" r="20"/>
+        <circle class="box" cx="590" cy="130" r="20"/>
+
+        <text class="t" x="120" y="135" text-anchor="middle">A</text>
+        <text class="t" x="270" y="75" text-anchor="middle">B</text>
+        <text class="t" x="270" y="195" text-anchor="middle">C</text>
+        <text class="t" x="430" y="50" text-anchor="middle">D</text>
+        <text class="t" x="430" y="135" text-anchor="middle">E</text>
+        <text class="t" x="430" y="220" text-anchor="middle">F</text>
+        <text class="t" x="590" y="135" text-anchor="middle">G</text>
+
+        <text class="tl" x="40" y="266">BFS из A по слоям: A → B, C → D, E, F → G</text>
+      </svg>
+      <figcaption>Граф: вершины A–G и рёбра. BFS (в ширину) идёт по слоям от стартовой вершины через очередь и находит путь с наименьшим числом шагов; DFS уходит в глубину через стек или рекурсию.</figcaption>
+    </figure>
+
+    <p><strong>Где встречается.</strong> Рекомендации «похожие видео», социальные
+    связи, зависимости сервисов, маршруты, «кто кого вызывает».</p>
+
+    <h3>Шпаргалка: какую структуру выбрать</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Структура</th><th>Быстро</th><th>Медленно</th><th>Где в бэкенде</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Массив</strong></td><td>доступ по индексу O(1), в конец</td><td>вставка в середину O(n)</td><td>списки в API и JSON</td></tr>
+          <tr><td><strong>Связный список</strong></td><td>вставить/удалить у известного узла</td><td>дойти до i-го O(n)</td><td>LRU-кэш, внутренности очередей</td></tr>
+          <tr><td><strong>Стек</strong></td><td>положить/забрать O(1)</td><td>поиск O(n)</td><td>вызовы функций, скобки, «назад»</td></tr>
+          <tr><td><strong>Очередь</strong></td><td>положить/забрать O(1)</td><td>поиск O(n)</td><td>воркеры, Kafka, BFS</td></tr>
+          <tr><td><strong>Хеш-таблица</strong></td><td>поиск по ключу O(1) в среднем</td><td>порядок не гарантируется; коллизии — O(n)</td><td>кэш, словари, дедупликация</td></tr>
+          <tr><td><strong>Двоичное дерево поиска (BST)</strong></td><td>поиск O(log n) у сбалансированного</td><td>без балансировки вырождается в список — O(n)</td><td>структуры в памяти</td></tr>
+          <tr><td><strong>B-tree / B+tree</strong></td><td>поиск и диапазон O(log n), высота 3–4</td><td>вставка/удаление дороже — деление страниц</td><td>индексы баз данных, файловые системы</td></tr>
+          <tr><td><strong>Куча</strong></td><td>минимум/максимум O(1)</td><td>поиск произвольного O(n)</td><td>приоритеты, топ-K</td></tr>
+          <tr><td><strong>Граф</strong></td><td>обход O(V + E)</td><td>перебор всех путей — экспоненциально</td><td>рекомендации, зависимости сервисов, маршруты</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Правило выбора.</strong> Спроси: «какая операция будет чаще всего?»
+      Частый поиск по ключу — хеш-таблица. Нужен порядок и диапазоны — дерево.
+      Важен «самый приоритетный» — куча. Порядок поступления — стек или очередь.
+      Просто список по порядку — массив.
+    </div>
+  </div>
+</section>
+
+<section id="search">
+  <div class="wrap">
+    <h2><span class="badge">5</span> Поиск: как искать быстро</h2>
+
+    <p><strong>Линейный поиск — O(n).</strong> Смотрим элементы по одному, пока
+    не найдём. Работает всегда и на любых данных; на маленьких списках медленным
+    не считается.</p>
+
+    <p><strong>Бинарный поиск — O(log n).</strong> Работает <strong>только на
+    отсортированных данных</strong>: берём середину — если это не то, отбрасываем ту
+    половину, где ответа точно нет, и повторяем. Тысяча элементов — 10 шагов,
+    миллион — 20. Аналогия: «угадай число от 1 до 1000» — ты угадаешь его за
+    10 вопросов «больше или меньше», а не за 1000 попыток.</p>
+
+    <p><strong>Не путать три вещи:</strong> <em>бинарный поиск</em> — алгоритм по
+    отсортированному массиву; <em>двоичное дерево поиска</em> — структура данных, где
+    у узла один ключ и двое детей; <em>B-tree</em> — сбалансированное многоходовое
+    дерево, где у узла много ключей и детей (его и используют в индексах БД).</p>
+
+<pre class="cmd">function binarySearch(array $a, int $target): int
+{
+    $lo = 0;
+    $hi = count($a) - 1;
+
+    while ($lo &lt;= $hi) {
+        $mid = intdiv($lo + $hi, 2);
+
+        if ($a[$mid] === $target) {
+            return $mid;                 // нашли
+        }
+        if ($a[$mid] &lt; $target) {
+            $lo = $mid + 1;              // ищем в правой половине
+        } else {
+            $hi = $mid - 1;              // ищем в левой половине
+        }
+    }
+
+    return -1;                           // такого элемента нет
+}</pre>
+
+    <figure class="fig">
+      <svg viewBox="0 0 760 215" role="img" aria-label="Бинарный поиск: каждый шаг отбрасывает половину">
+        <text class="tl" x="40" y="20">Ищем 11. Середина — 8: 11 правее, левую половину отбрасываем.</text>
+        <rect class="box-dim" x="40" y="30" width="44" height="40" rx="5"/>
+        <rect class="box-dim" x="86" y="30" width="44" height="40" rx="5"/>
+        <rect class="box-dim" x="132" y="30" width="44" height="40" rx="5"/>
+        <rect class="box-dim" x="178" y="30" width="44" height="40" rx="5"/>
+        <rect class="box-dim" x="224" y="30" width="44" height="40" rx="5"/>
+        <rect class="box-dim" x="270" y="30" width="44" height="40" rx="5"/>
+        <rect class="box-dim" x="316" y="30" width="44" height="40" rx="5"/>
+        <rect class="box-key" x="362" y="30" width="44" height="40" rx="5"/>
+        <rect class="box" x="408" y="30" width="44" height="40" rx="5"/>
+        <rect class="box" x="454" y="30" width="44" height="40" rx="5"/>
+        <rect class="box" x="500" y="30" width="44" height="40" rx="5"/>
+        <rect class="box" x="546" y="30" width="44" height="40" rx="5"/>
+        <rect class="box" x="592" y="30" width="44" height="40" rx="5"/>
+        <rect class="box" x="638" y="30" width="44" height="40" rx="5"/>
+        <rect class="box" x="684" y="30" width="44" height="40" rx="5"/>
+
+        <text class="t" x="62" y="57" text-anchor="middle">1</text>
+        <text class="t" x="108" y="57" text-anchor="middle">2</text>
+        <text class="t" x="154" y="57" text-anchor="middle">3</text>
+        <text class="t" x="200" y="57" text-anchor="middle">4</text>
+        <text class="t" x="246" y="57" text-anchor="middle">5</text>
+        <text class="t" x="292" y="57" text-anchor="middle">6</text>
+        <text class="t" x="338" y="57" text-anchor="middle">7</text>
+        <text class="t" x="384" y="57" text-anchor="middle">8</text>
+        <text class="t" x="430" y="57" text-anchor="middle">9</text>
+        <text class="t" x="476" y="57" text-anchor="middle">10</text>
+        <text class="t" x="522" y="57" text-anchor="middle">11</text>
+        <text class="t" x="568" y="57" text-anchor="middle">12</text>
+        <text class="t" x="614" y="57" text-anchor="middle">13</text>
+        <text class="t" x="660" y="57" text-anchor="middle">14</text>
+        <text class="t" x="706" y="57" text-anchor="middle">15</text>
+
+        <text class="tl" x="40" y="90">Осталось 9–15. Середина — 12: 11 левее, правую половину отбрасываем.</text>
+        <rect class="box-dim" x="408" y="100" width="44" height="40" rx="5"/>
+        <rect class="box-dim" x="454" y="100" width="44" height="40" rx="5"/>
+        <rect class="box-dim" x="500" y="100" width="44" height="40" rx="5"/>
+        <rect class="box-key" x="546" y="100" width="44" height="40" rx="5"/>
+        <rect class="box" x="592" y="100" width="44" height="40" rx="5"/>
+        <rect class="box" x="638" y="100" width="44" height="40" rx="5"/>
+        <rect class="box" x="684" y="100" width="44" height="40" rx="5"/>
+
+        <text class="t" x="430" y="127" text-anchor="middle">9</text>
+        <text class="t" x="476" y="127" text-anchor="middle">10</text>
+        <text class="t" x="522" y="127" text-anchor="middle">11</text>
+        <text class="t" x="568" y="127" text-anchor="middle">12</text>
+        <text class="t" x="614" y="127" text-anchor="middle">13</text>
+        <text class="t" x="660" y="127" text-anchor="middle">14</text>
+        <text class="t" x="706" y="127" text-anchor="middle">15</text>
+
+        <text class="tl" x="40" y="157">Осталось 9–11. Середина — 10: 11 правее. Осталось 11 — нашли за 4 шага.</text>
+        <rect class="box-dim" x="408" y="165" width="44" height="40" rx="5"/>
+        <rect class="box-dim" x="454" y="165" width="44" height="40" rx="5"/>
+        <rect class="box-key" x="500" y="165" width="44" height="40" rx="5"/>
+
+        <text class="t" x="430" y="192" text-anchor="middle">9</text>
+        <text class="t" x="476" y="192" text-anchor="middle">10</text>
+        <text class="t" x="522" y="192" text-anchor="middle">11</text>
+      </svg>
+      <figcaption>Бинарный поиск: каждый шаг отбрасывает половину оставшихся элементов. 15 элементов — 4 шага, миллион — 20.</figcaption>
+    </figure>
+
+    <p><strong>Поиск по ключу — O(1).</strong> Если ищем не «где-то в массиве», а
+    по конкретному ключу (id, email), берём хеш-таблицу — она сразу говорит, в какой
+    корзине значение.</p>
+
+    <p><strong>А в базе данных?</strong> Без индекса база читает таблицу целиком —
+    <code>Seq Scan</code>, это <code>O(n)</code>. С индексом идёт по дереву —
+    <code>O(log n)</code>. Если по полю часто ищут или сортируют — нужен индекс;
+    <code>EXPLAIN ANALYZE</code> показывает, что было на самом деле.</p>
+
+    <h3>Приём «два указателя»</h3>
+
+    <p>На <strong>отсортированном</strong> массиве пару элементов с нужной суммой
+    можно найти за один проход <code>O(n)</code>, а не перебором всех пар
+    <code>O(n²)</code>: ставим указатель в начало и в конец. Сумма мала — сдвигаем
+    левый указатель вправо, велика — правый влево.</p>
+
+    <div class="callout">
+      <strong>Спроси себя до кода:</strong> данные отсортированы? Ищем значение,
+      ключ или диапазон? Если по значению в неотсортированном списке — только полный
+      просмотр <code>O(n)</code>; если по ключу — хеш; если нужен диапазон — дерево
+      или отсортированный массив.
+    </div>
+  </div>
+</section>
+
+<section id="sort">
+  <div class="wrap">
+    <h2><span class="badge">6</span> Сортировка: зачем и почему O(n log n)</h2>
+
+    <p><strong>Зачем сортировать.</strong> Чтобы потом быстро искать бинарным поиском,
+    выводить «самые новые», получать топ-10, показывать по порядку. Сортировка —
+    подготовка данных к быстрым вопросам.</p>
+
+    <h3>От O(n²) к O(n log n)</h3>
+
+    <p><strong>Пузырьковая и сортировка вставками — O(n²).</strong> Каждый элемент
+    сравнивается с каждым. Понятны для обучения и нормальны для маленьких массивов,
+    но на 10 000 элементов это уже миллионы операций.</p>
+
+    <p><strong>Быстрая (quicksort), слиянием (merge sort), пирамидальная
+    (heapsort) — O(n log n).</strong> Общая идея — <strong>«разделяй и властвуй»</strong>:
+    большую задачу делим на две поменьше, решаем каждую, потом собираем результат.</p>
+
+    <p>В сортировке слиянием это видно буквально: делим массив пополам, пока в кусках
+    не останется по одному элементу (один элемент уже отсортирован), а потом
+    <strong>сливаем</strong> пары отсортированных кусков: идём по двум спискам и каждый
+    раз берём меньший.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 760 160" role="img" aria-label="Слияние двух отсортированных половин в один отсортированный массив">
+        <text class="ts" x="20" y="42">половина 1</text>
+        <rect class="box" x="120" y="16" width="42" height="36" rx="5"/>
+        <rect class="box" x="166" y="16" width="42" height="36" rx="5"/>
+        <rect class="box" x="212" y="16" width="42" height="36" rx="5"/>
+        <text class="t" x="141" y="40" text-anchor="middle">1</text>
+        <text class="t" x="187" y="40" text-anchor="middle">4</text>
+        <text class="t" x="233" y="40" text-anchor="middle">6</text>
+
+        <text class="ts" x="20" y="104">половина 2</text>
+        <rect class="box" x="120" y="78" width="42" height="36" rx="5"/>
+        <rect class="box" x="166" y="78" width="42" height="36" rx="5"/>
+        <rect class="box" x="212" y="78" width="42" height="36" rx="5"/>
+        <text class="t" x="141" y="102" text-anchor="middle">2</text>
+        <text class="t" x="187" y="102" text-anchor="middle">3</text>
+        <text class="t" x="233" y="102" text-anchor="middle">9</text>
+
+        <line class="ln" x1="270" y1="64" x2="330" y2="64"/>
+        <polygon class="arr" points="328,58 342,64 328,70"/>
+
+        <text class="ts" x="360" y="14">результат слияния</text>
+        <rect class="box-key" x="360" y="26" width="40" height="36" rx="5"/>
+        <rect class="box-key" x="406" y="26" width="40" height="36" rx="5"/>
+        <rect class="box-key" x="452" y="26" width="40" height="36" rx="5"/>
+        <rect class="box-key" x="498" y="26" width="40" height="36" rx="5"/>
+        <rect class="box-key" x="544" y="26" width="40" height="36" rx="5"/>
+        <rect class="box-key" x="590" y="26" width="40" height="36" rx="5"/>
+        <text class="t" x="380" y="50" text-anchor="middle">1</text>
+        <text class="t" x="426" y="50" text-anchor="middle">2</text>
+        <text class="t" x="472" y="50" text-anchor="middle">3</text>
+        <text class="t" x="518" y="50" text-anchor="middle">4</text>
+        <text class="t" x="564" y="50" text-anchor="middle">6</text>
+        <text class="t" x="610" y="50" text-anchor="middle">9</text>
+      </svg>
+      <figcaption>Слияние двух отсортированных половин: идём по двум спискам и каждый раз берём меньший. «Разделяй и властвуй» — делить пополам, пока не останется по одному элементу.</figcaption>
+    </figure>
+
+    <p><strong>В PHP</strong> <code>sort()</code> и <code>usort()</code> уже внутри
+    O(n log n) — свою сортировку писать приходится редко, но сложность надо знать:
+    она объясняет, почему сортировка миллиона элементов — это нормально, а миллиарда —
+    нет.</p>
+
+    <p><strong>Сортировать в PHP или в базе?</strong> Если данные уже в базе —
+    <code>ORDER BY</code> по индексированному полю бесплатен (индекс и так хранит
+    порядок). Сортировка огромного массива в памяти PHP — лишняя работа и память;
+    лучше поручить базе или не сортировать вовсе.</p>
+
+    <p><strong>Стабильность.</strong> Устойчивая (стабильная) сортировка сохраняет
+    порядок равных элементов: если два заказа с одинаковой датой, они останутся
+    в том порядке, в каком были. Это важно, когда сортируют «по двум полям подряд».</p>
+
+    <div class="callout">
+      <strong>Не сортируй, когда не нужно.</strong> Максимум списка находится одним
+      проходом за <code>O(n)</code> — сортировка для этого не нужна. Топ-10 из
+      миллиона — куча за <code>O(n log k)</code>, а не полная сортировка
+      <code>O(n log n)</code>.
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2><span class="badge">7</span> Как решать задачу (и что говорить на интервью)</h2>
+
+    <ol>
+      <li><strong>Пойми задачу и масштаб.</strong> Сколько элементов: 100 или
+      10 000 000? Что чаще делаем: ищем, добавляем, сортируем?</li>
+      <li><strong>Реши «в лоб».</strong> Простой перебор <code>O(n²)</code> —
+      это уже работающее решение. Не начинай с оптимизации.</li>
+      <li><strong>Найди, что повторяется.</strong> Ищем что-то — хеш-таблица. Нужен
+      порядок — сортировка или дерево. Важен приоритет — куча. Нужен обход связей —
+      граф.</li>
+      <li><strong>Оцени время и память.</strong> Скажи вслух: «здесь <code>O(n)</code>
+      по времени и <code>O(n)</code> памяти, потому что храним увиденные id».</li>
+      <li><strong>Проверь крайние случаи.</strong> Пустой список, один элемент,
+      дубликаты, отрицательные числа, элемент не найден.</li>
+    </ol>
+
+    <h3>Частые приёмы</h3>
+
+    <ul>
+      <li><strong>Хеш-множество</strong> — «встречалось ли уже?», «есть ли пара».
+      Один проход <code>O(n)</code> вместо вложенных циклов <code>O(n²)</code>.</li>
+      <li><strong>Два указателя</strong> — отсортированный массив: пара с суммой,
+      палиндром, «слить два списка».</li>
+      <li><strong>Скользящее окно</strong> — непрерывный кусок массива: «максимальная
+      сумма k подряд», «подстрока без повторов».</li>
+      <li><strong>Стек</strong> — парные скобки, отмена, обход в глубину.</li>
+      <li><strong>Куча</strong> — топ-K, приоритеты, планировщик.</li>
+      <li><strong>BFS / DFS</strong> — графы: кратчайший путь по числу шагов, связи,
+      зависимости.</li>
+    </ul>
+
+    <p><strong>Пример: есть ли повтор в списке id.</strong> «В лоб» — сравнивать
+    каждую пару <code>O(n²)</code>. С хеш-множеством — один проход:</p>
+
+<pre class="cmd">$seen = [];
+
+foreach ($ids as $id) {
+    if (isset($seen[$id])) {
+        return $id;          // уже встречался — это повтор
+    }
+    $seen[$id] = true;       // запомнили увиденный id
+}</pre>
+
+    <p>Для 10 000 id это 10 000 шагов вместо 100 миллионов.</p>
+
+    <div class="callout">
+      <strong>Как звучит сильный ответ на интервью:</strong> «Здесь нужен поиск
+      по ключу — беру хеш-таблицу, <code>O(n)</code> по времени и <code>O(n)</code>
+      по памяти. Если нужен ещё и порядок — добавлю сортировку <code>O(n log n)</code>
+      или дерево. Полный перебор всех пар <code>O(n²)</code> не подходит: на
+      миллионе это десять в двенадцатой операций».
+    </div>
+  </div>
+</section>
+
+<!-- glossary:start -->
+<section id="glossary">
+  <div class="wrap">
+    <h2><span class="badge">i</span> Словарь терминов</h2>
+    <p class="sub">
+      Расшифровки и перевод терминов, которые встречаются на этой странице.
+      Полный список — в <a href="Glossary.html">общем словаре проекта</a>.
+    </p>
+    <div class="table-wrap">
+      <table class="terms terms-expand">
+        <thead>
+          <tr><th>Термин</th><th>Расшифровка</th><th>По-русски</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>API</strong></td><td>Application Programming Interface</td><td>программный интерфейс: методы, через которые сервисы общаются</td></tr>
+          <tr><td><strong>array</strong></td><td>array</td><td>массив: данные подряд, доступ по индексу за O(1)</td></tr>
+          <tr><td><strong>B-tree</strong></td><td>B-tree</td><td>сбалансированное дерево с несколькими ключами в узле: основа индексов баз данных</td></tr>
+          <tr><td><strong>Big-O</strong></td><td>Big-O notation</td><td>запись порядка роста: как растёт число операций при росте данных</td></tr>
+          <tr><td><strong>EXPLAIN</strong></td><td>query plan</td><td>план выполнения запроса: как база ищет данные</td></tr>
+          <tr><td><strong>FIFO</strong></td><td>First In, First Out</td><td>«первым пришёл — первым вышел»: очередь</td></tr>
+          <tr><td><strong>graph</strong></td><td>graph</td><td>граф: вершины и рёбра — связи между объектами</td></tr>
+          <tr><td><strong>hash table</strong></td><td>hash table</td><td>хеш-таблица: доступ по ключу за O(1) в среднем</td></tr>
+          <tr><td><strong>heap</strong></td><td>binary heap</td><td>куча: дерево, где корень — минимум или максимум</td></tr>
+          <tr><td><strong>JSON</strong></td><td>JavaScript Object Notation</td><td>текстовый формат обмена данными</td></tr>
+          <tr><td><strong>Kafka</strong></td><td>Apache Kafka</td><td>распределённый журнал событий</td></tr>
+          <tr><td><strong>LIFO</strong></td><td>Last In, First Out</td><td>«последним пришёл — первым вышел»: стек</td></tr>
+          <tr><td><strong>linked list</strong></td><td>linked list</td><td>связный список: узлы со ссылкой на следующий</td></tr>
+          <tr><td><strong>LRU</strong></td><td>Least Recently Used</td><td>вытеснение давно использованных записей из кэша</td></tr>
+          <tr><td><strong>queue</strong></td><td>queue</td><td>очередь: добавление в конец, извлечение из начала</td></tr>
+          <tr><td><strong>stack</strong></td><td>stack</td><td>стек: добавление и извлечение с одного конца — «последним положил, первым забрал»</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<!-- glossary:end -->
+
+<section id="check">
+  <div class="wrap">
+    <h2><span class="badge">8</span> Вопросы и самопроверка</h2>
+
+    <p class="sub">
+      У каждого вопроса два ответа: <strong>модельный</strong> — структура и
+      формулировки для интервью, и <strong>«своими словами»</strong> — как это
+      звучит вживую.
+    </p>
+
+    <div class="qa">
+      <div class="q"><span class="num">01</span><span>Что такое алгоритм и структура данных? Зачем думать о них вместе?</span></div>
+      <p class="a">«Алгоритм — последовательность шагов для решения задачи.
+      Структура данных — способ организовать данные под частые операции. Один
+      и тот же алгоритм на разных структурах работает с разной скоростью: поиск
+      в куче книг — O(n), на полке по алфавиту — O(log n), по каталогу — O(1).
+      Поэтому сначала смотрим, какие операции частые, потом выбираем структуру».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Рецепт и посуда. Рецепт один, а суп в чайной чашке на роту не сваришь.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">02</span><span>Что значит O(n), O(log n), O(n²)?</span></div>
+      <p class="a">«O-большое показывает, как растёт число шагов с ростом данных.
+      O(1) — не зависит от размера. O(log n) — каждый шаг отбрасывает половину:
+      1 000 000 элементов — 20 шагов. O(n) — один проход по всем. O(n²) —
+      вложенный проход, каждый с каждым: 10 000 элементов — 100 миллионов шагов.
+      Мы говорим про форму роста, а не про секунды».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Когда данных станет в десять раз больше — работа вырастет в десять раз
+        (O(n)) или в сто (O(n²)), или почти не вырастет (O(log n)).</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">03</span><span>Чем массив отличается от связного списка?</span></div>
+      <p class="a">«Массив — ячейки подряд: доступ по индексу O(1), но вставка
+      в середину O(n) — сдвигать хвост. Связный список — узлы со стрелкой на
+      следующий: дойти до i-го O(n), зато вставить рядом с известным узлом O(1).
+      Поэтому массив — для чтения по индексу, список — когда часто вставляем
+      и удаляем в середине».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Массив — ряд стульев: сесть на любой быстро, но втиснуться в середину
+        сложно. Список — хоровод: дойти до нужного долго, зато перестроиться легко.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">04</span><span>Зачем нужны стек, очередь и хеш-таблица? По примеру.</span></div>
+      <p class="a">«Стек — LIFO: последний пришёл — первый вышел; стек вызовов,
+      проверка скобок. Очередь — FIFO: первым пришёл — первым вышел; задачи
+      воркерам, Kafka. Хеш-таблица — поиск по ключу в среднем за O(1): кэш,
+      словари, проверка „встречалось ли уже“; в PHP это ассоциативный массив».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Стек — стопка тарелок, очередь — поликлиника, хеш-таблица — шкаф
+        с подписанными ящиками.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">05</span><span>Как работает бинарный поиск и почему он только на отсортированных данных?</span></div>
+      <p class="a">«Смотрим середину: если не совпало — отбрасываем ту половину,
+      где ответа быть не может. Это возможно, только если данные упорядочены —
+      иначе нельзя сказать, в какой половине искать. 15 элементов — 4 шага,
+      миллион — 20. Поэтому индекс в базе — это тоже дерево, по которому идут
+      за O(log n), а без индекса — полный проход O(n)».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Угадай число от 1 до 1000: «больше или меньше» — и хватает 10 вопросов,
+        но только если числа лежат по порядку.</p>
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="q"><span class="num">06</span><span>Почему хорошая сортировка — O(n log n)? И когда сортировать не нужно?</span></div>
+      <p class="a">«Идея „разделяй и властвуй“: делим массив пополам, сортируем
+      половины рекурсивно, затем сливаем два отсортированных списка за линейный
+      проход. Получается O(n log n). Сортировка на 10 000 — нормально, на
+      миллиарде — нет. И не сортируй зря: максимум находится за O(n) одним
+      проходом, топ-K — кучей O(n log k)».</p>
+      <div class="own">
+        <span class="own-tag">Своими словами</span>
+        <p>Чтобы найти самое большое число, не нужно выстраивать всех по росту —
+        достаточно пройтись и запомнить максимум.</p>
+      </div>
+    </div>
+
+    <p class="sub" style="margin:24px 0 14px">
+      Ответь вслух, не подглядывая.
+      <span class="progress" id="checkProgress">0 / 6</span>
+    </p>
+
+    <ul class="checklist">
+      <li><input type="checkbox" class="check-item" id="algc1" data-id="algc1"><label for="algc1">Объясни, что такое O-большое и чем O(log n) отличается от O(n)</label></li>
+      <li><input type="checkbox" class="check-item" id="algc2" data-id="algc2"><label for="algc2">Расскажи про массив, связный список, стек и очередь с примерами</label></li>
+      <li><input type="checkbox" class="check-item" id="algc3" data-id="algc3"><label for="algc3">Как работает хеш-таблица и почему поиск по ключу в среднем O(1)</label></li>
+      <li><input type="checkbox" class="check-item" id="algc4" data-id="algc4"><label for="algc4">Зачем нужны деревья и B-tree в индексах баз данных</label></li>
+      <li><input type="checkbox" class="check-item" id="algc5" data-id="algc5"><label for="algc5">Как работает бинарный поиск и сколько шагов нужно для миллиона</label></li>
+      <li><input type="checkbox" class="check-item" id="algc6" data-id="algc6"><label for="algc6">Назови идею сортировки O(n log n) и случаи, когда сортировать не нужно</label></li>
+    </ul>
+
+    <div class="callout">
+      <strong>Если запомнить одно:</strong> алгоритм — это шаги, структура данных —
+      организация данных под частые операции. O-большое — язык, на котором говорят
+      о цене решения. Для большинства бэкенд-задач достаточно понимать пять вещей:
+      массив, хеш-таблица, стек и очередь, дерево индекса и куча для приоритетов.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Компетенция «Алгоритмы» ·
+    <a href="Algorithms.html">Подробная теория алгоритмов</a> ·
+    <a href="AlgorithmsPractice.html">Задачи с кодом и LRU-кэш</a> ·
+    <a href="Glossary.html">Словарь</a> · <a href="index.html">Главная</a> ·
+    <a href="planSenjor.html">Вернуться к плану</a>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+
+</body>
+</html>
